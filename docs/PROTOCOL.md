@@ -1,0 +1,233 @@
+# Sonicare HX991X Bluetooth protocol
+
+Result: a private app can read the sessions, the timer, the pressure and the brush head use of this brush, and set its
+clock. Mode and intensity cannot be set. Motion gave no data. The open points are at the end.
+
+- **Brush:** DiamondClean 9000 HX991A. It reports model `HX991X`, firmware 1.7.3.
+- **Test date:** 2026-12-25, from a Mac with CoreBluetooth and [the probe](../probe/SonicareProbe.swift).
+- **App facts:** second-hand, mostly from public notes whose authors read the official Android app 10.21.1. The
+  cross-check below compares them with other sources.
+
+## What the official app reads
+
+| Data | Characteristic | Result on this brush |
+| --- | --- | --- |
+| Battery | `2A19` | Works, with live updates. Accuracy not checked: 27, 37 and 36 % within 6 minutes |
+| Model, serial, firmware | `2A24`, `2A25`, `2A26` | Works |
+| State, timer, mode, intensity, target time | `4010`, `4082`, `4090`, `4080`, `40B0`, `4091` | Reads work. State and timer updates seen live |
+| Quadrant pacer | `40A0` | Works: a new segment every 20 s in Clean mode |
+| Live pressure | `4130` | Works, 10 values per second |
+| Handle temperature | `4130` | Works, 1 value per second |
+| Live motion | `4130` | No data with mask 4 or mask 7 |
+| Stored sessions | `40D0` to `4110` | Works |
+| Too much pressure, per session | record type 5 | Works |
+| Brush head ID and use, per session | record type 4 | Works |
+| Attached brush head | `4210` to `42C0` | Works with a head that has a chip: ID, kind, use and limit. All zeros without a head |
+
+## What the official app sets
+
+| Setting | Characteristic | Result on this brush |
+| --- | --- | --- |
+| Clock | `4050` | Works. The value was still correct after a new connection |
+| Live sensors on and off | `4120` | Works |
+| Session to read | `40D5`, `40E0`, `4110` | Works |
+| Mode | `4022` | Not possible: read-only |
+| Intensity | `40B0` | Not possible: read and notify only |
+| Handle settings | `4420` | Has the write property. Not tested. Value is `00000000` |
+
+Philips describes intensity changes in the app [only for the Prestige 9900][intensity].
+This agrees with the read-only properties here.
+
+## Cross-check with the official app
+
+Sources: the [App Store text][store] of app 11.0.0, the [DiamondClean 9000 manual][manual], Philips support, notes on
+the Android app 10.21.1, and [python-sonicare](https://github.com/joushx/python-sonicare) (decompiled app, tested on an
+HX991X with firmware 1.7.3). We did not inspect the app itself.
+
+### Agrees with our captures
+
+| Philips or app code | Our captures |
+| --- | --- |
+| Manual: the app shows sessions, brushing time, pressure and brush head use | All four are in the stored records |
+| App Store: "DiamondClean 9000" is in the lowest group, without a mouth map | No motion data |
+| App code: mode list Clean, White, Gum Care, Deep Clean, with IDs 0, 1, 2, 4 | `4022` is `00 01 02 04` |
+| Manual: Clean 2:00, White+ 2:40, Deep Clean+ 3:00, Clean segments of 20 s | Same targets, new segment every 20 s |
+| Manual: after a pause of 30 s the timer resets | Agrees: the session was listed 36 s after the stop, not after 6.8 s |
+| Support: intensity change in the app is "Prestige only" | `40B0` is read-only |
+| App code: fetches records with `40D5`, `40E0`, `4110` | Works for one session at a time (`00`). `01` (all) not tested |
+
+The App Store text also names a "Next-Generation DiamondClean 9000" in the highest group. This brush is the older one:
+it has the four modes and the mode button of the manual, and it sends no motion data.
+
+### Deep Clean+ is shorter while connected
+
+The manual gives 3 minutes without the app and 2 minutes with it. The brush does this by itself on a connection:
+
+- **Connected (session 8):** `4091` was 120 s and the segment changed every 20 s. The probe had only read values and
+  subscribed. It had written nothing.
+- **Not connected (sessions 3 and 4):** the stored target is 180 s.
+
+These sessions also differ in the clock, which was set between them. A new Deep Clean+ session without a connection would
+exclude this cause. For an app this means: a connection that stays open in the background shortens Deep Clean+.
+
+### Disagrees between sources, settled here
+
+- **Mode and intensity:** the app code writes `4022` and `40B0` on classic models. This brush offers no write property
+  for them. The Android notes do not say for which models the app shows these settings.
+- **Session clock:** python-sonicare calls it the end time, the Android notes the start time. It is the start.
+- **Sensor mask:** python-sonicare gives pressure as 4 and motion as 1, the Android notes the opposite. Pressure is 1,
+  and 4 sends nothing. The app writes 5 (pressure and motion). We tested 4 and 7, not 5.
+- **Pressure time in record type 5:** python-sonicare says that the app multiplies the first counter by 0.33. The unit
+  here is 0.01 s: 0.20 s stored against 0.21 s live.
+
+### Not explained yet
+
+- **`40D2`:** both app studies call it the number of stored sessions. Here it was `40D0` + 1 in both reads, with
+  records only for the IDs from 1 to `40D0`. It can also be the next ID. A full session memory would show which.
+- **`4420` bits:** the manual says pressure feedback is on by default, but the value is `00000000`. The Prestige
+  meaning of bit `0200` is therefore not confirmed for this model.
+- **Clock:** the Android notes say that the app sets the clock on every connection. This clock did not hold a date, so
+  the app probably never connected to this brush.
+
+### App functions outside Bluetooth
+
+- **Can be built from the session records:** streaks, reports, diary, Apple Health.
+- **Not replicated:** firmware updates, and the reorder service for brush heads.
+- **Not needed in an app:** EasyStart, the head reminder and pressure feedback. The manual sets them on the charger
+  with the power button: 3, 5 or 7 seconds.
+
+## Connection
+
+- The brush advertises as `Philips Sonicare` when it is awake. A press of the power button wakes it.
+- No pairing prompt was needed. The Mac then listed the brush as a known device, so it probably paired silently.
+- Subscribe to a characteristic immediately after the connection. Other projects report a disconnect after about 6 s
+  without this.
+- macOS gives Bluetooth access per app. The app needs `NSBluetoothAlwaysUsageDescription`.
+
+## Data formats
+
+All numbers are little-endian. Philips characteristics use the base `477ea600-a260-11e4-ae37-0002a5d5xxxx`.
+
+### Values
+
+- **Handle state `4010`:** 0 off, 1 standby, 2 running, 3 charging, 4 shutdown, 7 background. Seen: 1, 2, 7.
+- **Routine state `4082`:** 0 idle, 1 running, 2 paused, 3 complete, 4 ended early. Seen: 0, 1, 2, 4.
+- **Mode `4080`:** 0 Clean (120 s), 1 White+ (160 s), 2 Gum Health, 3 Deep Clean+ (180 s). Seen live: 0. Seen in
+  sessions: 0, 1, 3. The IDs in `4022` use other numbers: there, Deep Clean+ is 4.
+- **Intensity `40B0`:** 0 low, 1 medium, 2 high. Seen: 2.
+
+### Sensor stream
+
+Write a 16-bit mask to `4120`, then read notifications on `4130`. Write `0000` to stop.
+
+| Mask bit | Frame type | Content |
+| --- | --- | --- |
+| 1 | 1 | Bytes 4-5 pressure (signed), byte 6 state: 2 is too much pressure |
+| 2 | 2 | Bytes 4-5 temperature in °C, divided by 256 (signed) |
+| 4, 64 | none | No frames on this brush |
+
+Frames came only while the motor ran. Bytes 0-1 hold the frame type and bytes 2-3 a counter. State 2 occurred at the
+values 300 and 310. The highest value without it was 263. Other projects give the unit as grams. This is not verified.
+
+### Stored sessions
+
+1. Subscribe to `40E0`, `4100` and `4110`.
+2. Write the session ID to `40E0` (2 bytes), then the record type to `40D5` (1 byte), then `00` to `4110`.
+3. The brush sends a header on `40E0`, then the data on `4100`, then a status on `4110`. Status 0 is complete.
+4. Compare the data with the header. When you are done, write `00` to `40D5`.
+
+The app writes `02` to `4110` to cancel (Android notes). We never sent it.
+
+The header has 8 bytes: 0-1 session ID, 2-3 data length, 4-5 always 0, 6-7 checksum. The checksum is CRC-16 with
+polynomial 0x1021 and start value 0xFFFF. Length and checksum leave out byte 0 of the data. They match in all 49
+transfers.
+
+The newest ID is in `40D0`, and the oldest ID seen is 1. ID 0 gives status 1 without data, so the probe stops at ID 1.
+A session was not listed 6.8 s after the motor stopped, but was
+after 36 s. An app must read `40D0` again until the ID changes.
+
+| Record | Layout (byte 0 was always 0, probably a chunk number) |
+| --- | --- |
+| Type 0, 13 bytes: session | 1-4 start clock, 5-6 ID, 7-8 duration s, 9-10 target s, 11 mode, 12 intensity |
+| Type 4, 17 bytes: brush head | 1 head type, 2-8 chip ID, 9-10 use in s, 11-12 ring ID. All zeros: no chip read |
+| Type 5, 10 bytes: pressure | 2-3 too much, 4-5 and 6-7 lower levels, 8-9 total. Unit 0.01 s |
+
+Evidence for these layouts:
+
+- The clock value is the session start: for session 7 it is within 1 s of the motor start that we saw live.
+- Session 7 has 0.20 s of too much pressure. The live stream showed state 2 for 0.21 s.
+- The three pressure levels add up to the total in all six records that were read.
+- The motor counter `4040` rose by 61 s during the 61 s session.
+- Session 8, the first after the clock was set, has the Unix time of the motor start, also within 1 s.
+- The brush ended the paused routine and stored session 8 30.4 s after the motor stopped.
+- Record type 8 (session summary) held only zeros for sessions 7 and 8.
+
+### Brush head wear (BrushSync)
+
+The brush reads a chip in the head. The chip ID and the use come with each stored session (record type 4), so an app
+can show the wear of each head, also when the head is not on the brush.
+
+- **Remaining life:** limit - use, both in seconds. The limit is in `4280` and the use in `4290` while a head is on.
+- **Limit:** 21 600 s (6 hours). philips_sonicare_ble reports the same value for every head seen so far. This is 180
+  sessions of 2 minutes, or 3 months with two sessions per day. The manual also says 3 months.
+- **Result here:** 1527 s of use after session 8. This is 7 % worn, with about 167 sessions of 2 minutes left.
+- **Update:** the use rose from 1478 s to 1527 s when the motor stopped, for a session of 48 s.
+- **The count is probably in the head, not in the handle:** it was 1051 s after session 2, but this handle had stored
+  only 29 s of brushing by then.
+- **Pressure:** the manual says that wear depends on time and pressure. The count rose by about 1 per second of
+  brushing, so it seems to hold time only. The app can add the pressure from record type 5.
+- **Kind of head:** type 1 and ring ID 10. python-sonicare lists them as "Adaptive White" and "Optimal White, black".
+- **Sessions 5 and 7 have no chip ID.** Both stopped early. philips_sonicare_ble says that the brush stores such a
+  session after about 30 s, and without the head if it was removed before. The head still counted session 5.
+
+### Clock
+
+The brush clock counts seconds. Before this test it did not hold a date. Sessions 1 to 7 use that old count,
+also session 7, which started before the clock was set and was listed after it.
+
+- Stamp below 1 500 000 000: Unix time = stamp + offset. The offset is different for each brush: it is the Unix time
+  minus the brush clock, read at the same moment before the clock is set.
+- All other stamps: the value is Unix time. Session 8 confirms this.
+
+An app must read `4050` before it sets the clock. After that, the old offset is lost.
+
+## Do not write without a decision
+
+- **`4010`, `4082`:** writable, and they hold the running state. A write could start the motor.
+- **`4420`:** the known bits come from the Prestige HX999X: `0200` pressure feedback, `0800` scrubbing feedback,
+  `1000` adaptive intensity.
+- **`4410`, `42A6`, `4140`:** writable, meaning unknown.
+- **`a651fff1-…` service:** other projects describe it as the channel for firmware updates.
+
+The probe refuses to write to all of these.
+
+## Open points
+
+- Whether the brush sends motion data at all.
+- What the record types 1, 2, 3, 6 and 7 hold on this brush.
+- What the official app shows as settings for this model. A screenshot of its settings page answers this.
+- Whether `4420` changes a function on this model.
+- Whether Deep Clean+ still has 180 s without a connection, now that the clock is set.
+
+## Probe
+
+Build once, then run a command. Each run writes a capture to `captures/`, which holds the serial number.
+
+```bash
+./probe/build.sh
+```
+
+```bash
+./probe/run.sh dump --wait 120
+```
+
+Other commands: `scan`, `live` (stream while you brush), `watch` (show mode and brush head changes), and `clock` (set
+the brush clock).
+
+## Other sources
+
+- [philips_sonicare_ble](https://github.com/mtheli/philips_sonicare_ble) (MIT), which lists HX991A as tested
+
+[store]: https://apps.apple.com/us/app/philips-sonicare/id1047099766
+[manual]: https://www.documents.philips.com/assets/20250114/ae19712c24954c2090e1b265002e7294.pdf
+[intensity]: https://www.usa.philips.com/c-f/XC000019727/how-do-i-change-the-intensity-settings-on-my-sonicare-toothbrush
