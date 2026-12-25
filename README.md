@@ -7,32 +7,33 @@ An iPhone app for Philips Sonicare toothbrushes with Bluetooth. It shows the bat
 live timer and the stored sessions. Your brushing data stays on your device: no account, no server, no ads and no
 tracking.
 
-The [website](https://otherguy.github.io/PlainBrush/) shows the app and the reason for it. An Apple Watch app is planned.
+The [website](https://otherguy.github.io/PlainBrush/) shows the app and the reason for it. The Apple Watch app
+shows the live timer and the pressure. It is not tested with a real toothbrush yet.
 
 Plain Brush is an independent project. It is not affiliated with Philips. Philips and Sonicare are trademarks of
 Koninklijke Philips N.V.
 
 ## Why
 
-A toothbrush with Bluetooth keeps a log of each brushing: date, time, length, mode and pressure. The log is useful to
-you. It also shows when you get up, when you go to bed and when you are not at home.
+A Sonicare toothbrush with Bluetooth can keep a log of your brushings: date, time, length, mode and pressure. The log is
+useful to you. It also shows when you get up, when you go to bed and when you are not at home.
 
 - **The times tell where you were.** Two British tabloids reported that a smart toothbrush exposed an affair: it recorded
   a brushing at home when the person should have been at work. Bruce Schneier lists it as
   [surveillance](https://www.schneier.com/blog/archives/2025/05/surveillance-via-smart-toothbrush.html).
 - **Others want health data.** Some insurers already give discounts for the data of fitness trackers. An
   [article about a toothbrush with a camera](https://www.fashiontimes.co.uk/dyson-camera-jet-toothbrush-privacy-concerns-1763414)
-  calls dental data a plausible next step, not a confirmed plan.
+  reports that sceptics see dental data as a plausible next step, not a confirmed plan.
 - **A promise can change.** The maker of that toothbrush says that it stores no pictures. The article answers that new
   terms, a new partner or a new owner can change this.
 - **A toothbrush does not need the internet.** A
   [TechRadar author](https://www.techradar.com/news/internet-enabled-toothbrushes-seemed-like-total-overkill-until-i-tried-one)
   had this doubt, and then liked the help of a brush that uses only Bluetooth. Many
   [readers on Reddit](https://www.reddit.com/r/gadgets/comments/1eh2cz2/ai_toothbrushes_are_coming_for_your_teethand_your/)
-  see no reason for an online toothbrush at all.
+  do not want an AI toothbrush, and some see no need for an app.
 
-The help is useful, and it works without an account and without a server. Data that no company has cannot leak from a
-company, and no new terms can change what happens to it.
+The help is useful, and it works without an account and without a server. The developer gets no data from the app, so the
+developer cannot leak or sell it.
 
 ## Compared with the official app
 
@@ -41,9 +42,9 @@ From the [App Store label](https://apps.apple.com/us/app/philips-sonicare/id1047
 
 | | Philips Sonicare app | Plain Brush |
 | --- | --- | --- |
-| Account | Necessary | None |
+| Account | Necessary, says the privacy notice | None |
 | Name and email address | Collected, also for advertising or marketing | Not asked for |
-| Sessions with time stamps and serial numbers | Stored in the cloud of Philips, if you agree | On your device only |
+| Sessions with time stamps and serial numbers | Stored in the cloud of Philips, if you agree | On your device, and in its backups |
 | Use of the app, advertising identifier | Collected for analytics, if you agree | Not collected |
 | Your insurer or dentist | Can get data in some countries, if you join a program | No such function |
 
@@ -56,6 +57,8 @@ In development, and not in the App Store yet. The Bluetooth code is confirmed on
 | Folder | Content |
 | --- | --- |
 | `App/` | iPhone app |
+| `Watch/` | Apple Watch app |
+| `Shared/` | Colors, texts and views that both apps use |
 | `Packages/BrushKit/` | Bluetooth protocol, shared by the apps and the Mac probe |
 | `probe/` | Mac command-line tool that tests BrushKit with a real brush |
 | `docs/PROTOCOL.md` | What we know about the Bluetooth protocol |

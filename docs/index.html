@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The browser blocks scripts and everything from other hosts, so the last sentence of this page stays true. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Plain Brush: brushing data that stays with you</title>
+<meta name="description" content="An iPhone app for Sonicare toothbrushes that keeps your brushing data on your device. No account, no server, no tracking.">
+<meta name="theme-color" content="#C6EAF7">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://otherguy.github.io/PlainBrush/">
+<link rel="icon" href="site/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="site/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Your toothbrush knows when you are home">
+<meta property="og:description" content="Plain Brush keeps your brushing data on your device. No account, no server, no tracking.">
+<meta property="og:url" content="https://otherguy.github.io/PlainBrush/">
+<meta property="og:image" content="https://otherguy.github.io/PlainBrush/site/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  /* The colors come from Palette.swift of the app and from the app icon. */
+  :root {
+    --sky: #C6EAF7;
+    --mint: #D6F5EE;
+    --ink: #16262C;
+    --ink-2: #44575F;
+    --fresh: #007269;
+    --fresh-pressed: #00635C;
+    --line: rgb(22 38 44 / 0.18);
+    --white: #FFF;
+    --shallow: rgb(18 185 190 / 0.5);
+    --frosted: rgb(10 126 146 / 0.72);
+    --water: #0A6E80;
+    --deep: #042938;
+    --on-water: #D3F0F2;
+    --line-on-water: rgb(255 255 255 / 0.28);
+    --bristle: linear-gradient(#FFF, #D3FAF2);
+    --bent-bristle: linear-gradient(#FFC24A, #FF7F1A);
+    --bent-text: #FFC979;
+    --rounded: ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+    --side: clamp(20px, 5vw, 56px);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--mint);
+    color: var(--ink);
+    font: 400 1.125rem/1.6 system-ui, sans-serif;
+  }
+  img, svg { display: block; }
+  h1, h2, h3, p, figure, ul, dl, dd { margin: 0; padding: 0; }
+  h1, h2, h3 { font-family: var(--rounded); font-weight: 700; text-wrap: balance; }
+  h2 { font-size: clamp(1.9rem, 3.6vw, 2.9rem); line-height: 1.12; letter-spacing: -0.015em; max-width: 22ch; }
+  h3 { font-size: 1.3rem; line-height: 1.3; }
+  p { max-width: 62ch; text-wrap: pretty; }
+  h2 + p { margin-top: 24px; }
+  table { width: 100%; margin-top: 48px; border-collapse: collapse; }
+  a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+  a:hover { text-decoration-thickness: 2px; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+  .wrap { max-width: calc(1120px + 2 * var(--side)); margin-inline: auto; padding-inline: var(--side); }
+
+  /* Hero: the brush and its ring stand in the frosted water of the app icon. */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(var(--sky), var(--mint));
+    --height: max(700px, min(100svh, 940px));
+    --water-height: clamp(190px, 30vh, 300px);
+    --brush-height: min(calc(var(--height) * 0.8), 750px);
+  }
+  .hero .wrap { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 48px; }
+  .hero > .wrap { grid-template-rows: auto 1fr; min-height: var(--height); }
+  .top { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; padding-block: 24px; }
+  .name { display: flex; align-items: center; gap: 12px; font: 600 1.2rem/1 var(--rounded); }
+  .claim { align-self: center; position: relative; z-index: 3; padding-bottom: calc(var(--water-height) * 0.8 + 16px); }
+  h1 { font-size: min(clamp(2.7rem, 6vw, 5.1rem), 17vw); line-height: 1.02; letter-spacing: -0.03em; }
+  .claim > p { margin-top: 24px; max-width: 46ch; font-size: 1.25rem; line-height: 1.5; }
+  .claim .status { margin-top: 16px; font-size: 1rem; color: var(--ink-2); }
+  .button {
+    display: inline-block;
+    margin-top: 32px;
+    padding: 12px 24px;
+    border-radius: 999px;
+    background: var(--fresh);
+    color: var(--white);
+    font: 600 1.125rem/1.3 var(--rounded);
+    text-decoration: none;
+  }
+  .button:hover { background: var(--fresh-pressed); }
+  .button:focus-visible { outline-color: var(--ink); }
+  .scene { position: relative; }
+  .ring { position: absolute; width: min(440px, 40vw); left: 24%; bottom: calc(var(--water-height) * 0.72); transform: translateY(50%); }
+  .brush { position: absolute; left: 4%; bottom: 40px; height: var(--brush-height); width: auto; animation: float 1.5s ease-in-out infinite alternate; }
+  @keyframes float { from { transform: translateY(4px) } to { transform: translateY(-4px) } }
+  .surface, .edge { position: absolute; inset: auto 0 0; width: 100%; height: var(--water-height); }
+  /* A second, blurred scene in the same place covers the sharp one below the waterline. */
+  .surface { z-index: 1; clip-path: url(#wave); background: var(--mint); }
+  .surface::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--shallow), var(--frosted) 55%, var(--water)); }
+  .surface .wrap { height: 100%; }
+  .surface .scene { grid-column: -2; filter: blur(13px); }
+  .edge { z-index: 2; fill: none; stroke: var(--white); stroke-width: 2.5; }
+
+  /* Below the waterline: one week of brushing. */
+  .week { position: relative; z-index: 1; margin-top: -2px; background: linear-gradient(var(--water), var(--deep)); color: var(--white); padding-block: 64px 96px; }
+  .week p { color: var(--on-water); }
+  .days th { text-align: left; font: 600 1.125rem/1.3 var(--rounded); }
+  .days tbody th { width: 4.5rem; }
+  .days tr > :last-child { width: 17rem; padding-left: 32px; line-height: 1.4; }
+  .days tr.off td:last-child { color: var(--bent-text); }
+  .track { position: relative; height: 76px; margin-inline: 24px; font-size: 0.95rem; --hour: linear-gradient(var(--line-on-water) 0 0) no-repeat;
+    background: var(--hour) 25% 0 / 1px 100%, var(--hour) 50% 0 / 1px 100%, var(--hour) 75% 0 / 1px 100%; }
+  .hours { height: 32px; color: var(--on-water); font-weight: 400; background: none; }
+  .hours span, .track time { position: absolute; left: calc(var(--t) / 24 * 100%); transform: translateX(-50%); }
+  .track time { top: 4px; padding-top: 40px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+  .track time::before {
+    content: "";
+    position: absolute;
+    left: calc(50% - 4px);
+    top: 0;
+    width: 8px;
+    height: 34px;
+    border-radius: 4px;
+    background: var(--bristle);
+  }
+  .track .odd { color: var(--bent-text); font-weight: 600; }
+  .track .odd::before { background: var(--bent-bristle); transform: rotate(14deg); }
+  .story { margin-top: 48px; }
+
+  section.wrap { padding-block: 96px 0; }
+  .note { margin-top: 24px; font-size: 1rem; color: var(--ink-2); }
+
+  .collect th, .collect td { padding: 16px 24px 16px 0; text-align: left; vertical-align: top; line-height: 1.45; }
+  .collect thead th { font: 600 1.125rem/1.3 var(--rounded); }
+  .collect tbody tr { border-top: 1px solid var(--line); }
+  .collect tbody th { width: 30%; font-weight: 400; color: var(--ink-2); }
+  .collect td:nth-child(2) { width: 42%; }
+  .collect td:last-child, .collect thead th:last-child { color: var(--fresh); font-weight: 600; padding-right: 0; }
+
+  .reasons { margin-top: 48px; display: grid; gap: 40px; }
+  .reasons > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 12px 40px; }
+  .reasons dt { font: 700 1.3rem/1.3 var(--rounded); }
+
+  .screens { margin-top: 48px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; }
+  .screens img { width: 100%; height: auto; border-radius: 11.5% / 5.3%; border: 1px solid var(--line); }
+  .screens figcaption { margin-top: 24px; line-height: 1.5; }
+  .screens h3 { margin-bottom: 4px; }
+
+  .check { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 64px; margin-top: 32px; }
+
+  footer { margin-top: 96px; padding-block: 64px; background: var(--ink); color: var(--mint); font-size: 1rem; }
+  footer h2 { font-size: 1.3rem; letter-spacing: 0; color: var(--white); }
+  footer ul { list-style: none; margin-top: 16px; display: grid; gap: 8px; }
+  footer .small { margin-top: 48px; display: grid; gap: 12px; }
+
+  @media (max-width: 50em) {
+    .hero { --water-height: 170px; --brush-height: 456px; }
+    .hero .wrap { grid-template-columns: minmax(0, 1fr); }
+    .hero > .wrap { grid-template-rows: auto auto 512px; min-height: 0; }
+    .claim { padding: 24px 0 0; }
+    .brush { left: 6%; bottom: 12px; }
+    .ring { width: min(290px, 74vw); left: 25%; }
+    .week { padding-bottom: 64px; }
+    table, thead, tbody, tr, th, td { display: block; }
+    .days tbody tr { display: grid; grid-template-columns: 3.5rem 1fr; padding-top: 24px; }
+    .days tbody th { width: auto; }
+    .days tr > :last-child { width: auto; padding-left: 0; grid-area: 1 / 2; }
+    .days tbody td:nth-child(2) { grid-column: 1 / -1; margin-top: 8px; }
+    .track { background-size: 1px 40px; }
+    section.wrap { padding-top: 64px; }
+    .collect thead, .days thead th:not(:nth-child(2)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .collect tbody tr { padding-block: 16px; }
+    .collect tbody th, .collect td, .collect td:nth-child(2) { width: auto; padding: 0; }
+    .collect tbody th { font: 600 1.125rem/1.3 var(--rounded); color: var(--ink); }
+    .collect td { margin-top: 8px; }
+    .collect td::before { content: attr(data-app) ": "; font-weight: 400; color: var(--ink-2); }
+    .reasons > div, .check { grid-template-columns: minmax(0, 1fr); }
+    .screens { grid-template-columns: minmax(0, 1fr); gap: 64px; max-width: 360px; }
+    .screens img { aspect-ratio: 720 / 1314; object-fit: cover; object-position: top; border-radius: 40px; }
+    footer { margin-top: 64px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .brush { animation: none; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <clipPath id="wave" clipPathUnits="objectBoundingBox"><path d="M0 .36C.103 .221 .245 .201 .356 .215S.57 .328 .665 .307S.862 .231 1 0V1H0Z"/></clipPath>
+</svg>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="top">
+      <span class="name"><img src="site/icon.webp" width="44" height="44" alt="">Plain Brush</span>
+      <a href="https://github.com/otherguy/PlainBrush">Source code</a>
+    </div>
+    <div class="claim">
+      <h1>Your toothbrush knows when you are home</h1>
+      <p>A Sonicare toothbrush with Bluetooth can store the time, the length and the pressure of your brushings. Plain Brush shows you this log and keeps it on your device. No account, no server, no tracking.</p>
+      <a class="button" href="https://github.com/otherguy/PlainBrush">See the project on GitHub</a>
+      <p class="status">For Sonicare toothbrushes and iPhone. In development, not in the App Store yet.</p>
+    </div>
+    <div class="scene">
+      <img class="ring" src="site/ring.svg" width="440" height="440" alt="">
+      <img class="brush" src="site/brush.webp" width="386" height="2000" alt="A purple electric toothbrush, half under water. Behind it is the ring of bristles from the app.">
+    </div>
+  </div>
+  <div class="surface" aria-hidden="true">
+    <div class="wrap">
+      <div class="scene">
+        <img class="ring" src="site/ring.svg" width="440" height="440" alt="">
+        <img class="brush" src="site/brush.webp" width="386" height="2000" alt="">
+      </div>
+    </div>
+  </div>
+  <svg class="edge" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M0 36C103 22.1 245 20.1 356 21.5S570 32.8 665 30.7S862 23.1 1000 0"/></svg>
+</header>
+
+<main>
+<div class="week">
+  <div class="wrap">
+    <h2>What one week of brushing says about you</h2>
+    <p>Each bristle is one brushing at its time of day. The white bristles are a routine, and the orange ones break it.</p>
+    <table class="days" role="table">
+      <thead role="rowgroup">
+        <tr role="row">
+          <th role="columnheader" scope="col">Day</th>
+          <th role="columnheader" scope="col"><div class="track hours"><span style="--t:6">6:00</span><span style="--t:12">12:00</span><span style="--t:18">18:00</span></div></th>
+          <th role="columnheader" scope="col">What it suggests</th>
+        </tr>
+      </thead>
+      <tbody role="rowgroup">
+        <tr role="row"><th role="rowheader" scope="row">Mon</th><td role="cell"><div class="track"><time style="--t:6.87">6:52</time> <time style="--t:22.68">22:41</time></div></td><td role="cell">Up before seven, in bed before eleven</td></tr>
+        <tr role="row"><th role="rowheader" scope="row">Tue</th><td role="cell"><div class="track"><time style="--t:6.82">6:49</time> <time style="--t:22.63">22:38</time></div></td><td role="cell">The same again, so this is a routine</td></tr>
+        <tr class="off" role="row"><th role="rowheader" scope="row">Wed</th><td role="cell"><div class="track"><time style="--t:6.85">6:51</time> <time class="odd" style="--t:13.33">13:20</time> <time style="--t:22.83">22:50</time></div></td><td role="cell">At home in the middle of a workday</td></tr>
+        <tr class="off" role="row"><th role="rowheader" scope="row">Thu</th><td role="cell"><div class="track"><time style="--t:6.83">6:50</time></div></td><td role="cell">No brushing in the evening: a night away?</td></tr>
+        <tr class="off" role="row"><th role="rowheader" scope="row">Fri</th><td role="cell"><div class="track"><time class="odd" style="--t:18.92">18:55</time></div></td><td role="cell">Back home, and getting ready to go out</td></tr>
+        <tr class="off" role="row"><th role="rowheader" scope="row">Sat</th><td role="cell"><div class="track"><time class="odd" style="--t:2.23">2:14</time> <time class="odd" style="--t:11.08">11:05</time></div></td><td role="cell">Home after two, and a long sleep</td></tr>
+        <tr role="row"><th role="rowheader" scope="row">Sun</th><td role="cell"><div class="track"><time style="--t:9.5">9:30</time> <time style="--t:21.75">21:45</time></div></td><td role="cell">An early night before the next week</td></tr>
+      </tbody>
+    </table>
+    <p class="story">This week is invented. A similar case was in the news: in 2025, two British tabloids reported that a smart toothbrush exposed an affair: it recorded a brushing at home when the person should have been at work. The security expert Bruce Schneier <a href="https://www.schneier.com/blog/archives/2025/05/surveillance-via-smart-toothbrush.html">lists the case as surveillance</a>, and says that he has only the two tabloids as a source.</p>
+  </div>
+</div>
+
+<section class="wrap">
+  <h2>What the official app can collect</h2>
+  <p>Philips has its own app for Sonicare toothbrushes. This is what its App Store label and its privacy notice say.</p>
+  <table class="collect" role="table">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Data</th><th role="columnheader" scope="col">Philips Sonicare app</th><th role="columnheader" scope="col">Plain Brush</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th role="rowheader" scope="row">Account</th><td role="cell" data-app="Philips Sonicare app">Necessary, says the privacy notice</td><td role="cell" data-app="Plain Brush">None</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">Name and email address</th><td role="cell" data-app="Philips Sonicare app">Collected, also for advertising or marketing</td><td role="cell" data-app="Plain Brush">Not asked for</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">Sessions with time stamps and serial numbers</th><td role="cell" data-app="Philips Sonicare app">Stored in the cloud of Philips, if you agree</td><td role="cell" data-app="Plain Brush">On your device, and in its backups</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">Problems such as bleeding or receding gums</th><td role="cell" data-app="Philips Sonicare app">Stored in the same cloud, if you agree</td><td role="cell" data-app="Plain Brush">Not asked for</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">Use of the app, advertising identifier</th><td role="cell" data-app="Philips Sonicare app">Collected for analytics, if you agree</td><td role="cell" data-app="Plain Brush">Not collected</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">Your insurer or dentist</th><td role="cell" data-app="Philips Sonicare app">Can get data in some countries, if you join a program</td><td role="cell" data-app="Plain Brush">No such function</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Philips also says that the live guidance runs on your device, without its cloud. We read the <a href="https://apps.apple.com/us/app/philips-sonicare/id1047099766">App Store label</a> and the <a href="https://www.philips.com/a-w/sonicare-app.html">privacy notice</a> on December 25, 2026.</p>
+</section>
+
+<section class="wrap">
+  <h2>Why we made an app without a server</h2>
+  <dl class="reasons">
+    <div>
+      <dt>A promise can change</dt>
+      <dd><p>Dyson has presented a toothbrush with a camera, and says that it stores no pictures. <a href="https://www.fashiontimes.co.uk/dyson-camera-jet-toothbrush-privacy-concerns-1763414">One article</a> answers that new terms, a new partner or a new owner can change this. Plain Brush has no server that could get your data, so no new terms can send it there.</p></dd>
+    </div>
+    <div>
+      <dt>Others want health data</dt>
+      <dd><p>Some health insurers already give discounts for the data of fitness trackers. The same article reports that sceptics see data about teeth and gums as a plausible next step, not a confirmed plan. We cannot sell, lose or hand over data that we do not have.</p></dd>
+    </div>
+    <div>
+      <dt>A toothbrush does not need the internet</dt>
+      <dd><p>A <a href="https://www.techradar.com/news/internet-enabled-toothbrushes-seemed-like-total-overkill-until-i-tried-one">TechRadar author</a> had this doubt, tried a brush that uses only Bluetooth, and liked the help. Many <a href="https://www.reddit.com/r/gadgets/comments/1eh2cz2/ai_toothbrushes_are_coming_for_your_teethand_your/">readers on Reddit</a> do not want an AI toothbrush, and some see no need for an app. We think that the help is useful, and that Bluetooth is enough for it.</p></dd>
+    </div>
+  </dl>
+</section>
+
+<section class="wrap">
+  <h2>What Plain Brush shows you</h2>
+  <div class="screens">
+    <figure>
+      <img src="site/brush-head.webp" width="720" height="1565" loading="lazy" alt="The main page of the app: a purple toothbrush, a ring with 153 sessions left, the battery at 82% and the last brushing 1 hour ago.">
+      <figcaption><h3>The brush head</h3>Each bristle in the ring is one session. The bent ones are used, the straight ones are left.</figcaption>
+    </figure>
+    <figure>
+      <img src="site/brushing.webp" width="720" height="1565" loading="lazy" alt="The page while you brush: the timer at 1:35, part 7 of 8, and the warning Press less in orange.">
+      <figcaption><h3>The brushing</h3>The timer, the part of the routine, and a warning when you press too hard.</figcaption>
+    </figure>
+    <figure>
+      <img src="site/history.webp" width="720" height="1565" loading="lazy" alt="The history: a bar chart with 14 sessions in 7 days, and a list with the date and the length of each session.">
+      <figcaption><h3>The history</h3>Each session with its length, its mode and the time with excessive pressure.</figcaption>
+    </figure>
+  </div>
+  <p class="note">The pictures show invented sessions.</p>
+</section>
+
+<section class="wrap">
+  <h2>You can check all of this</h2>
+  <div class="check">
+    <p>The <a href="https://github.com/otherguy/PlainBrush">source code</a> is public under the GPL&#8209;3.0 license. The app has no code that opens a network connection, and no code for ads or analytics. The <a href="https://github.com/otherguy/PlainBrush/blob/main/PRIVACY.md">privacy policy</a> says which data the app stores on your device.</p>
+    <p>If the app does not know your brush head, it can prepare an email with the data of the head, the model and firmware of your toothbrush, and the versions of the app and the system. You read and change the email, and only you can send it. If your device makes backups, your sessions are a part of them. If you turn it on, the app also writes the start and the end of each brushing to Apple Health. You can export your sessions as a file, which goes only where you send it.</p>
+    <p>Plain Brush is confirmed on one model, the DiamondClean 9000. It does not update the firmware of the brush, and it has no map of your mouth.</p>
+    <p>What we know about the Bluetooth connection is in the <a href="https://github.com/otherguy/PlainBrush/blob/main/docs/PROTOCOL.md">protocol notes</a>. If something is wrong or missing, <a href="https://github.com/otherguy/PlainBrush/issues">open an issue</a>.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2>Sources</h2>
+    <ul>
+      <li><a href="https://www.schneier.com/blog/archives/2025/05/surveillance-via-smart-toothbrush.html">Surveillance Via Smart Toothbrush</a>, Schneier on Security, 2025</li>
+      <li><a href="https://www.fashiontimes.co.uk/dyson-camera-jet-toothbrush-privacy-concerns-1763414">Privacy concerns about the Dyson CameraJet</a>, Fashion Times, 2026</li>
+      <li><a href="https://www.techradar.com/news/internet-enabled-toothbrushes-seemed-like-total-overkill-until-i-tried-one">Internet-enabled toothbrushes seemed like total overkill</a>, TechRadar</li>
+      <li><a href="https://www.reddit.com/r/gadgets/comments/1eh2cz2/ai_toothbrushes_are_coming_for_your_teethand_your/">Discussion about AI toothbrushes and your data</a>, Reddit, 2024</li>
+      <li><a href="https://www.philips.com/a-w/sonicare-app.html">Philips Sonicare App Privacy Notice</a>, version of October 2025</li>
+    </ul>
+    <div class="small">
+      <p>Plain Brush is an independent project. It is not affiliated with Philips. Philips and Sonicare are trademarks of Koninklijke Philips N.V.</p>
+      <p>GitHub hosts this page and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages">logs the IP addresses</a> of its visitors. The page itself has no scripts, no cookies and no trackers, and it loads nothing from other sites.</p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
