@@ -1,15 +1,55 @@
+<!-- markdownlint-disable-next-line MD033 MD041 -->
+<img src="docs/site/icon.webp" width="120" alt="">
+
 # Plain Brush
 
-An iPhone app for Philips Sonicare toothbrushes with Bluetooth, with an Apple Watch app planned. It shows the battery,
-the wear of the brush head, the live timer and the stored sessions. It has no account, no ads and no tracking, and it
-uses no network.
+An iPhone app for Philips Sonicare toothbrushes with Bluetooth. It shows the battery, the wear of the brush head, the
+live timer and the stored sessions. Your brushing data stays on your device: no account, no server, no ads and no
+tracking.
+
+The [website](https://otherguy.github.io/PlainBrush/) shows the app and the reason for it. An Apple Watch app is planned.
 
 Plain Brush is an independent project. It is not affiliated with Philips. Philips and Sonicare are trademarks of
 Koninklijke Philips N.V.
 
+## Why
+
+A toothbrush with Bluetooth keeps a log of each brushing: date, time, length, mode and pressure. The log is useful to
+you. It also shows when you get up, when you go to bed and when you are not at home.
+
+- **The times tell where you were.** Two British tabloids reported that a smart toothbrush exposed an affair: it recorded
+  a brushing at home when the person should have been at work. Bruce Schneier lists it as
+  [surveillance](https://www.schneier.com/blog/archives/2025/05/surveillance-via-smart-toothbrush.html).
+- **Others want health data.** Some insurers already give discounts for the data of fitness trackers. An
+  [article about a toothbrush with a camera](https://www.fashiontimes.co.uk/dyson-camera-jet-toothbrush-privacy-concerns-1763414)
+  calls dental data a plausible next step, not a confirmed plan.
+- **A promise can change.** The maker of that toothbrush says that it stores no pictures. The article answers that new
+  terms, a new partner or a new owner can change this.
+- **A toothbrush does not need the internet.** A
+  [TechRadar author](https://www.techradar.com/news/internet-enabled-toothbrushes-seemed-like-total-overkill-until-i-tried-one)
+  had this doubt, and then liked the help of a brush that uses only Bluetooth. Many
+  [readers on Reddit](https://www.reddit.com/r/gadgets/comments/1eh2cz2/ai_toothbrushes_are_coming_for_your_teethand_your/)
+  see no reason for an online toothbrush at all.
+
+The help is useful, and it works without an account and without a server. Data that no company has cannot leak from a
+company, and no new terms can change what happens to it.
+
+## Compared with the official app
+
+From the [App Store label](https://apps.apple.com/us/app/philips-sonicare/id1047099766) and the
+[privacy notice](https://www.philips.com/a-w/sonicare-app.html) of the Philips Sonicare app, read on 25 December 2026:
+
+| | Philips Sonicare app | Plain Brush |
+| --- | --- | --- |
+| Account | Necessary | None |
+| Name and email address | Collected, also for advertising or marketing | Not asked for |
+| Sessions with time stamps and serial numbers | Stored in the cloud of Philips, if you agree | On your device only |
+| Use of the app, advertising identifier | Collected for analytics, if you agree | Not collected |
+| Your insurer or dentist | Can get data in some countries, if you join a program | No such function |
+
 ## Status
 
-In development. The Bluetooth code is confirmed on a DiamondClean 9000 (HX991X).
+In development, and not in the App Store yet. The Bluetooth code is confirmed on a DiamondClean 9000 (HX991X).
 
 ## Folders
 
@@ -19,6 +59,7 @@ In development. The Bluetooth code is confirmed on a DiamondClean 9000 (HX991X).
 | `Packages/BrushKit/` | Bluetooth protocol, shared by the apps and the Mac probe |
 | `probe/` | Mac command-line tool that tests BrushKit with a real brush |
 | `docs/PROTOCOL.md` | What we know about the Bluetooth protocol |
+| `docs/index.html`, `docs/site/` | The website, which GitHub Pages serves |
 
 ## Build
 
