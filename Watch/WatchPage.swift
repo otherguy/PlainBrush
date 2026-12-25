@@ -71,9 +71,12 @@ private struct LiveValues: View {
 
     var body: some View {
         if reading.isBrushing {
+            // A second line of large text would leave no room for the time in the ring.
             RoutineRing(reading: reading, lineWidth: 9)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
         } else {
-            ScrollView { HandleValues(reading: reading, head: reading.head).padding(.horizontal) }
+            ScrollView { HandleValues(reading: reading, showsHead: true).padding(.horizontal) }
         }
     }
 }
@@ -123,6 +126,7 @@ private struct Hint: View {
 }
 
 #Preview("Values") { LiveValues(reading: DemoBrush().reading) }
+#Preview("No head") { LiveValues(reading: DemoBrush(ringID: nil, battery: 9).reading) }
 #Preview("Brushing") { LiveValues(reading: DemoBrush(elapsed: 47).reading) }
 #Preview("Too much pressure") { LiveValues(reading: DemoBrush(elapsed: 95, hasTooMuchPressure: true).reading) }
 #Preview("Hint") { Hint(status: .searching) {} }
