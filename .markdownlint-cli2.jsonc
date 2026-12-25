@@ -1,1 +1,7 @@
-{ "config": { "MD013": { "line_length": 120, "tables": false } } }
+{
+  "config": {
+    "MD013": { "line_length": 120, "tables": false },
+    // The section titles of the licence end with a full stop.
+    "MD026": { "punctuation": ",;:!" }
+  }
+}

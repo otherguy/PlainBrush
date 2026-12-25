@@ -4,6 +4,8 @@
 DerivedData/
 # Captures hold the serial number and the brushing history
 captures/
+# Working plans
+agents/
 # Holds the developer team ID
 Config/Local.xcconfig
 .DS_Store

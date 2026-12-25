@@ -33,5 +33,5 @@ add or remove files.
 
 ## Licence
 
-[GPL-3.0](LICENSE). The app in the App Store is published by the copyright holder.
+[GPL-3.0](LICENSE.md). The app in the App Store is published by the copyright holder.
 Notices for the sources that this project uses are in [NOTICES.md](NOTICES.md).
