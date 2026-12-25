@@ -1,6 +1,6 @@
 {
   "description": "Plain Brush ukáže na jedné stránce, co ví váš zubní kartáček s Bluetooth.\n\n- Hlavice: kolik čištění zbývá a na kolik týdnů to přibližně vystačí\n- Baterie, režim a intenzita živě\n- Během čištění: časovač, části programu a upozornění na příliš silný tlak\n- Historie: každé čištění s délkou, režimem a časem s příliš silným tlakem\n- Apple Watch: časovač a klepnutí na zápěstí při příliš silném tlaku\n- Apple Zdraví a export do CSV, pokud chcete\n\nKartáček se zobrazí ve 3D, ve své barvě a s nasazenou hlavicí. Funguje i s více kartáčky.\n\nPROČ PLAIN BRUSH\n\nZubní kartáček si vede záznam: datum, čas, délku a tlak vašich čištění. Po několika týdnech tyto časy ukážou, kdy vstáváte, kdy chodíte spát a kdy nejste doma.\n\nTento záznam jde používat bez účtu a bez serveru. Proto Plain Brush nemá ani jedno. Nejsou tu reklamy ani sledování, aplikace nic neposílá přes internet a vaše data zůstávají na vašem zařízení.\n\nZdrojový kód je veřejný pod licencí GPL-3.0.",
-  "keywords": "zubní kartáček,hlavice,časovač,zuby,čištění,ústní hygiena,bluetooth,baterie,tlak,historie,soukromí",
+  "keywords": "zubní kartáček,hlavice,časovač,zuby,chrup,ústní hygiena,bluetooth,baterie,tlak,historie,soukromí",
   "marketingUrl": "https://otherguy.github.io/PlainBrush/",
   "promotionalText": "Časy čištění zubů prozradí, kdy jste doma. Plain Brush je nechá na vašem zařízení: bez účtu, bez reklam, bez sledování.",
   "supportUrl": "https://github.com/otherguy/PlainBrush/issues"

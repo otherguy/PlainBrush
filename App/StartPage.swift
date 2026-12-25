@@ -6,6 +6,8 @@ struct StartPage: View {
     let addBrush: () -> Void
     let showDemo: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
@@ -17,21 +19,26 @@ struct StartPage: View {
                 Text("Your brushing and the wear of your brush head. No account, no ads, and all data stays on this device.")
                     .foregroundStyle(.secondaryInk)
                     .multilineTextAlignment(.center)
+                if typeSize.isAccessibilitySize { buttons }
             }
             .padding(.horizontal, 24)
             .foregroundStyle(.ink)
         }
         .scrollBounceBehavior(.basedOnSize)
+        // Buttons with large text would cover the text of the page, so they scroll with it.
         .safeAreaInset(edge: .bottom) {
-            VStack(spacing: 8) {
-                AddBrushButton(action: addBrush)
-                Button("Try a Demo Brush", action: showDemo)
-                    .frame(minHeight: 44)
-            }
-            .padding(.horizontal, 24)
+            if !typeSize.isAccessibilitySize { buttons.padding(.horizontal, 24) }
         }
         .tint(.fresh)
         .background(.page)
+    }
+
+    private var buttons: some View {
+        VStack(spacing: 8) {
+            AddBrushButton(action: addBrush)
+            Button("Try a Demo Brush", action: showDemo)
+                .frame(minHeight: 44)
+        }
     }
 }
 

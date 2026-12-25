@@ -81,6 +81,7 @@ struct BristleRing: View {
             }
             .foregroundStyle(isWornOutSoon ? .warning : .ink)
             // Large text shrinks before it touches the bristles.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
             .lineLimit(1)
             .minimumScaleFactor(0.4)
             .padding(54)

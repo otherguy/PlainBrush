@@ -106,6 +106,8 @@ private struct ConnectionLabel: View {
             }
         }
         .multilineTextAlignment(.center)
+        // Larger text does not fit next to the button for the settings.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
     }
 
     private var label: Label<Text, Image> {
