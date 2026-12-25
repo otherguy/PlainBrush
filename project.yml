@@ -51,6 +51,10 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         ITSAppUsesNonExemptEncryption: false
         LSApplicationCategoryType: public.app-category.healthcare-fitness
+        # The pairing sheet finds a handle by its Bluetooth service and a part of its Bluetooth name.
+        NSAccessorySetupKitSupports: [Bluetooth]
+        NSAccessorySetupBluetoothNames: [Sonicare]
+        NSAccessorySetupBluetoothServices: [477EA600-A260-11E4-AE37-0002A5D50001]
         NSBluetoothAlwaysUsageDescription: >-
           Plain Brush connects to your toothbrush to show your brushing and the wear of the brush head.
         UILaunchScreen:

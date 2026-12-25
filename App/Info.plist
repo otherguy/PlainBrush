@@ -24,6 +24,18 @@
 	<false/>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.healthcare-fitness</string>
+	<key>NSAccessorySetupBluetoothNames</key>
+	<array>
+		<string>Sonicare</string>
+	</array>
+	<key>NSAccessorySetupBluetoothServices</key>
+	<array>
+		<string>477EA600-A260-11E4-AE37-0002A5D50001</string>
+	</array>
+	<key>NSAccessorySetupKitSupports</key>
+	<array>
+		<string>Bluetooth</string>
+	</array>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Plain Brush connects to your toothbrush to show your brushing and the wear of the brush head.</string>
 	<key>UILaunchScreen</key>

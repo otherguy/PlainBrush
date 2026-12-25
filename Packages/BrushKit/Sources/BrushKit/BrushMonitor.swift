@@ -27,6 +27,8 @@ public final class BrushMonitor {
     private enum Change { case motor(isRunning: Bool), head, newestSession }
 
     public private(set) var status = Status.idle
+    /// The handle that `status` and `reading` belong to, or nil for any handle.
+    public private(set) var handle: UUID?
     public private(set) var reading = HandleReading()
     /// The part of the new sessions that is loaded, or nil when no transfer is in progress.
     public private(set) var loadingProgress: Double?
@@ -64,6 +66,7 @@ public final class BrushMonitor {
     }
 
     private func stayConnected(to identifier: UUID?, _ store: SessionStore?) async {
+        handle = identifier
         reading = HandleReading()
         defer { status = .idle }
         while !Task.isCancelled {

@@ -34,7 +34,12 @@ public struct Pressure: Equatable, Sendable {
 }
 
 /// The current values of a handle. Each value stays nil until the handle has sent it.
-public struct HandleReading: Equatable, Sendable {
+public struct HandleReading: Codable, Equatable, Sendable {
+    /// The same values as in `lasting`.
+    private enum CodingKeys: CodingKey {
+        case modelNumber, firmware, battery, intensity, target, modeNumber, routineID, headValues
+    }
+
     public var modelNumber: String?
     public var serialNumber: String?
     public var firmware: String?
@@ -83,6 +88,13 @@ public struct HandleReading: Equatable, Sendable {
     }
 
     public var segmentCount: Int { mode?.segmentCount ?? 6 }
+
+    /// The values that stay true without a connection.
+    public var lasting: HandleReading {
+        var copy = self
+        copy.endConnection()
+        return copy
+    }
 
     /// Removes the values that are only true during a connection. The next one can be to another handle.
     mutating func endConnection() {

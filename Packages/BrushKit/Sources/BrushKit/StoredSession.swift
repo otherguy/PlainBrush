@@ -38,8 +38,8 @@ struct RecordTransfer {
 }
 
 /// A brushing session from the memory of the handle.
-public struct StoredSession: Equatable, Sendable {
-    public struct HeadUse: Equatable, Sendable {
+public struct StoredSession: Codable, Equatable, Sendable {
+    public struct HeadUse: Codable, Equatable, Sendable {
         public let chipID: Data
         public let kind: HeadKind?
         public let ringID: Int

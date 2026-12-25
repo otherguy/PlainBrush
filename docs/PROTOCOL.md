@@ -139,8 +139,8 @@ values 300 and 310. The highest value without it was 263. Other projects give th
 The app writes `02` to `4110` to cancel (Android notes). We never sent it.
 
 The header has 8 bytes: 0-1 session ID, 2-3 data length, 4-5 always 0, 6-7 checksum. The checksum is CRC-16 with
-polynomial 0x1021 and start value 0xFFFF. Length and checksum leave out byte 0 of the data. They match in all 91
-transfers.
+polynomial 0x1021 and start value 0xFFFF. Length and checksum leave out byte 0 of the data. They match in all 50
+transfers that were recorded with their header.
 
 The newest ID is in `40D0`, and the oldest ID seen is 1. ID 0 gives status 1 without data, so the probe stops at ID 1.
 During a transfer the brush repeats the newest ID. When the brush lists a new session depends on the end of the routine:
@@ -184,7 +184,8 @@ can show the wear of each head, also when the head is not on the brush.
 - **Pressure adds wear:** the manual says that wear depends on time and pressure, and the count agrees. Two full Clean
   sessions of 120 s ran one after the other with the same head. The one with 5.7 s of too much pressure (session 9)
   raised the count by 147 s, the one without (session 10) by 120 s. The rule is not known: 1.2 s of too much pressure in
-  session 5 added at most 1 s.
+  session 5 added at most 1 s, and the count rose by 107 s between the ends of sessions 2 and 3, for 94 s of brushing
+  with 0.2 s of it. A start that is too short to store also raises the count.
 - **Kind of head:** type 1 and ring ID 10, which is a black Optimal White (W).
 - **Sessions 5 and 7 have no chip ID.** Both stopped early. philips_sonicare_ble says that the brush stores such a
   session after about 30 s, and without the head if it was removed before. The head still counted session 5.

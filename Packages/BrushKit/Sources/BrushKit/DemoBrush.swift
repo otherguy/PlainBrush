@@ -6,7 +6,11 @@ public struct DemoBrush: Sendable {
     /// The newest session first, two on each day.
     public let sessions: [StoredSession]
 
-    public init(ringID: Int = 10, battery: Int = 82, sessionCount: Int = 26, now: Date = .now) {
+    /// With a number of elapsed seconds, a brushing of two minutes is in progress.
+    public init(
+        ringID: Int = 10, battery: Int = 82, sessionCount: Int = 26, elapsed: Int? = nil, hasTooMuchPressure: Bool = false,
+        now: Date = .now
+    ) {
         let chip = Data([4, 1, 2, 3, 4, 5, 6])
         let durations = [120, 118, 180, 121, 64, 120, 176, 95, 120, 133, 180, 120, 31]
         var use = 0
@@ -27,6 +31,12 @@ public struct DemoBrush: Sendable {
             (.headUse, .littleEndian(use, bytes: 2))
         ] as [(CharacteristicID, Data)] {
             reading.apply(value, from: id)
+        }
+        if let elapsed {
+            reading.state = .running
+            reading.elapsed = elapsed
+            reading.target = 120
+            reading.pressure = Pressure(value: 0, isTooHigh: hasTooMuchPressure)
         }
         self.reading = reading
     }

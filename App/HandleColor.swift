@@ -1,7 +1,7 @@
 import CoreGraphics
 
 /// The colours of the handles. The brush does not report its colour, so the user picks it.
-enum HandleColor: String, CaseIterable {
+enum HandleColor: String, CaseIterable, Codable {
     case purple, blue, pink, white
 
     /// The colours from the foot to the shoulder of the handle. The parts between them blend.

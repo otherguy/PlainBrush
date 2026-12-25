@@ -14,6 +14,8 @@ public final class BrushLink: NSObject, HandleConnection {
 
     private var central: CBCentralManager?
     private var peripheral: CBPeripheral?
+    /// The only handle to accept, or nil for any handle.
+    private var wanted: UUID?
     private var characteristics: [CharacteristicID: CBCharacteristic] = [:]
     private var waiting: [String: CheckedContinuation<Data, any Error>] = [:]
     private var listeners: [UUID: (CharacteristicID, Data) -> Void] = [:]
@@ -40,8 +42,12 @@ public final class BrushLink: NSObject, HandleConnection {
     /// Waits until a handle is awake. A known handle is selected at once, and `connect` then waits for it.
     public func find(_ identifier: UUID?, timeout: Duration?) async throws {
         guard let central else { throw BrushError.notConnected }
-        peripheral = identifier.flatMap { central.retrievePeripherals(withIdentifiers: [$0]).first }
-            ?? central.retrieveConnectedPeripherals(withServices: [Self.advertisedService]).first
+        wanted = identifier
+        peripheral = if let identifier {
+            central.retrievePeripherals(withIdentifiers: [identifier]).first
+        } else {
+            central.retrieveConnectedPeripherals(withServices: [Self.advertisedService]).first
+        }
         guard peripheral == nil else { return }
         defer { central.stopScan() }
         try await perform("find", timeout: timeout) { central.scanForPeripherals(withServices: [Self.advertisedService]) }
@@ -159,7 +165,7 @@ extension BrushLink: @preconcurrency CBCentralManagerDelegate {
     public func centralManager(
         _: CBCentralManager, didDiscover found: CBPeripheral, advertisementData data: [String: Any], rssi: NSNumber
     ) {
-        guard peripheral == nil else { return }
+        guard peripheral == nil, wanted == nil || wanted == found.identifier else { return }
         peripheral = found
         onEvent?(.found(
             name: data[CBAdvertisementDataLocalNameKey] as? String ?? found.name ?? "", signal: rssi.intValue,
