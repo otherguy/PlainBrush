@@ -84,6 +84,9 @@ public struct HandleReading: Codable, Equatable, Sendable {
 
     public var segmentCount: Int { mode?.segmentCount ?? 6 }
 
+    /// Takes the head of the other reading, or no chip values when that one has no head.
+    mutating func replaceHead(with other: HandleReading) { headValues = other.head == nil ? [:] : other.headValues }
+
     /// Removes the values that are only true during a connection. The next one can be to another handle.
     mutating func endConnection() {
         serialNumber = nil

@@ -116,13 +116,16 @@ All numbers are little-endian. Philips characteristics use the base `477ea600-a2
   live: 0, 1, 2. Seen in sessions: 0, 1, 3. The IDs in `4022` use other numbers: there, Deep Clean+ is 4.
 - **Intensity `40B0`:** 0 low, 1 medium, 2 high. Seen live: all. It changes while the motor runs.
 - **Chip of the head `4230`:** the brush reports a removed head as zeros, and an attached head with its chip ID. It also
-  repeats the chip ID at the end of a routine. philips_sonicare_ble says that a head that was attached while the brush
-  slept is not reported, so the app reads the head again during the first minute.
-- **Mode after a change of the head:** in the one test, the brush changed the mode within 2 ms of the chip report: from
-  Clean to White+ when the head came off, and back to Clean when it was on again. The same head had Deep Clean+ a few
-  hours before, so the mode is not a fixed value of the head. The handle probably keeps the last mode for each kind of
-  head, and one for no head. [Animated-Teeth][pairing] describes this for some models. Where the value is stored is not
-  proven.
+  repeats the chip ID at the end of a routine. In a test with quick changes of the head it sent 46 reports, and one read
+  per second found no change without a report. philips_sonicare_ble says that a brush does not report each head, for
+  example one that was attached while it slept, so the app reads the head every 5 s.
+- **Reads do not keep the brush awake:** with one read of all head values per second, the state `4010` still changed to
+  7 after 30 s.
+- **Mode after a change of the head:** the brush changes the mode within 60 ms of the chip report. In the test with
+  quick changes it went to White+ for each White head, to Gum Health for each Gums head, and to Deep Clean+ without a
+  head. In an earlier test it went to Clean for the same White head, and to White+ without a head, so the mode is not a
+  fixed value of the head. The handle probably keeps the last mode for each kind of head, and one for no head.
+  [Animated-Teeth][pairing] describes this for some models. Where the value is stored is not proven.
 
 ### Sensor stream
 

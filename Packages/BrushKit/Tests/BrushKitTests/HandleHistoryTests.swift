@@ -24,4 +24,17 @@ struct HandleHistoryTests {
         #expect(history.sessions.count == 22)
         #expect(history.newestSaved == 2)
     }
+
+    /// Without a connection nobody knows whether the head is still off.
+    @Test func keepsTheLastHeadWhenTheConnectionEndsWithoutOne() {
+        var history = HandleHistory()
+        history.keep(DemoBrush(ringID: 10).reading, at: .now)
+        history.keep(DemoBrush(ringID: nil, battery: 9).reading, at: .now)
+        #expect(history.reading.head == DemoBrush(ringID: 10).reading.head)
+        #expect(!history.reading.hasNoHead)
+        #expect(history.reading.battery == 9)
+
+        history.keep(DemoBrush(ringID: 1).reading, at: .now)
+        #expect(history.reading.head?.ringID == 1)
+    }
 }

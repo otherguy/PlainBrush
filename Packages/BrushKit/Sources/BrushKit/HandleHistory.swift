@@ -10,10 +10,13 @@ public struct HandleHistory: Codable, Equatable, Sendable {
     /// The number of the newest session in the last save. After a reset of its memory, the handle starts again at 1.
     var newestSaved: Int? { sessions.first?.number }
 
-    /// Keeps the values of a connected handle that stay true without a connection.
+    /// Keeps the values of a connected handle that stay true without a connection. When no head is on, the last known head
+    /// stays, because nobody reports a head that is attached after the end of the connection.
     mutating func keep(_ reading: HandleReading, at date: Date) {
+        let last = self.reading
         self.reading = reading
         self.reading.endConnection()
+        if reading.head == nil { self.reading.replaceHead(with: last) }
         readAt = date
     }
 

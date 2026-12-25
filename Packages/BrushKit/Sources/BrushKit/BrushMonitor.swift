@@ -130,6 +130,14 @@ public final class BrushMonitor {
         status = .connected
         store?.keep(reading)
         defer { store?.keep(reading) }
+        // philips_sonicare_ble says that a handle does not report each head, for example one that was attached while it
+        // slept. The user cannot change the head of a running handle.
+        let headCheck = Task {
+            while await (try? Task.sleep(for: searchInterval)) != nil {
+                if !reading.isBrushing { try? await refresh(Self.head) }
+            }
+        }
+        defer { headCheck.cancel() }
         var search: Task<Void, Never>?
         defer { search?.cancel() }
         func loadAndSearch() async throws {
@@ -161,13 +169,12 @@ public final class BrushMonitor {
     }
 
     /// Waits up to a minute for a session that the handle stores after a pause. It is not known whether every handle
-    /// reports the new number by itself. This looks for the head too, because philips_sonicare_ble says that a handle does
-    /// not report one that was attached while it slept.
+    /// reports the new number by itself.
     private func waitForNewSession() async {
         let known = reading.newestSession
         for _ in 0 ..< 12 where !Task.isCancelled && reading.newestSession == known {
             try? await Task.sleep(for: searchInterval)
-            try? await refresh([.newestSession] + Self.head)
+            try? await refresh([.newestSession])
         }
     }
 

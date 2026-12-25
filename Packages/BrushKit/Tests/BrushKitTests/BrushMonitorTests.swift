@@ -243,15 +243,19 @@ struct BrushMonitorTests {
         await run.value
     }
 
-    @Test func findsAHeadThatWasAttachedWhileTheHandleSlept() async throws {
-        let handle = SimulatedHandle(sessions: 1), monitor = BrushMonitor(link: handle, searchInterval: .milliseconds(50))
+    @Test func findsAHeadThatTheHandleDoesNotReportLongAfterTheConnectionStarted() async throws {
+        let handle = SimulatedHandle(sessions: 1), monitor = BrushMonitor(link: handle, searchInterval: .milliseconds(5))
         handle.setHead(ringID: 0, use: 0)
         let run = Task { await monitor.run(handle: nil, store: nil) }
-        try await wait { monitor.status == .connected && monitor.reading.hasNoHead }
+        // The first read and the twelve of the search for a new session.
+        try await wait { handle.reads[.newestSession] == 13 }
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(monitor.reading.hasNoHead)
 
-        // The handle reads the chip a moment after it wakes up, and does not report it.
         handle.setHead(ringID: 10, use: 240, isReported: false)
         try await wait { monitor.reading.head?.sessionsLeft == 178 }
+        handle.setHead(ringID: 0, use: 0, isReported: false)
+        try await wait { monitor.reading.hasNoHead }
         run.cancel()
         await run.value
     }
