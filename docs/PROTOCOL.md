@@ -14,7 +14,7 @@ clock. Mode and intensity cannot be set. Motion gave no data. The open points ar
 | --- | --- | --- |
 | Battery | `2A19` | Works, with live updates. Accuracy not checked: 27, 37 and 36 % within 6 minutes |
 | Model, serial, firmware | `2A24`, `2A25`, `2A26` | Works |
-| State, timer, mode, intensity, target time | `4010`, `4082`, `4090`, `4080`, `40B0`, `4091` | Reads work. State and timer updates seen live |
+| State, timer, mode, intensity, target time | `4010`, `4082`, `4090`, `4080`, `40B0`, `4091` | Reads work. All six change live |
 | Quadrant pacer | `40A0` | Works: a new segment every 20 s in Clean mode |
 | Live pressure | `4130` | Works, 10 values per second |
 | Handle temperature | `4130` | Works, 1 value per second |
@@ -112,13 +112,14 @@ All numbers are little-endian. Philips characteristics use the base `477ea600-a2
 
 - **Handle state `4010`:** 0 off, 1 standby, 2 running, 3 charging, 4 shutdown, 7 background. Seen: 1, 2, 7.
 - **Routine state `4082`:** 0 idle, 1 running, 2 paused, 3 complete, 4 ended early. Seen: all.
-- **Mode `4080`:** 0 Clean (120 s), 1 White+ (160 s), 2 Gum Health, 3 Deep Clean+ (180 s). Seen live: 0. Seen in
-  sessions: 0, 1, 3. The IDs in `4022` use other numbers: there, Deep Clean+ is 4.
-- **Intensity `40B0`:** 0 low, 1 medium, 2 high. Seen: 2. The brush offers notifications. A change was not yet seen
-  live.
-- **Chip of the head `4230`:** the brush reported it by itself at the end of all four routines that we followed, each
-  time with the same chip. A report of a removed or a new head was not yet seen. philips_sonicare_ble says that a head
-  that was attached while the brush slept is not reported, so the app reads the head again during the first minute.
+- **Mode `4080`:** 0 Clean (120 s), 1 White+ (160 s), 2 Gum Health (200 s), 3 Deep Clean+ (180 s). Seen
+  live: 0, 1, 2. Seen in sessions: 0, 1, 3. The IDs in `4022` use other numbers: there, Deep Clean+ is 4.
+- **Intensity `40B0`:** 0 low, 1 medium, 2 high. Seen live: all. It changes while the motor runs.
+- **Chip of the head `4230`:** the brush reports a removed head as zeros, and an attached head with its chip ID. It also
+  repeats the chip ID at the end of a routine. philips_sonicare_ble says that a head that was attached while the brush
+  slept is not reported, so the app reads the head again during the first minute.
+- **Mode after a change of the head:** in the one test, the brush changed the mode within 2 ms of the chip report: from
+  Clean to White+ when the head came off, and back to Clean when it was on again. The rule is not known.
 
 ### Sensor stream
 
