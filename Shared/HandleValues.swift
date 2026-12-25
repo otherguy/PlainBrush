@@ -86,7 +86,7 @@ extension Intensity {
 
 #Preview {
     VStack(spacing: 40) {
-        HandleValues(reading: DemoBrush().reading, lastSession: DemoBrush().sessions.first)
+        HandleValues(reading: DemoBrush().reading, lastSession: DemoBrush().sessions.first, isLarge: true)
         HandleValues(reading: DemoBrush(battery: 9).reading, showsHead: true)
     }
     .padding()

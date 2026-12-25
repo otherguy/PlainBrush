@@ -33,7 +33,7 @@ public struct HandleHistory: Codable, Equatable, Sendable {
         let last = lastReading
         lastReading = reading
         lastReading.endConnection()
-        if reading.head == nil, last.head != nil, reading.canHaveHead(withChip: last.headChip) {
+        if reading.head == nil, let head = last.head, reading.canHaveHead(withChip: head.chipID) {
             lastReading.replaceHead(with: last)
         }
         readAt = date

@@ -20,11 +20,16 @@ struct History: View {
     @State private var showsAll = false
     @Environment(\.locale) private var locale
 
-    private var dated: [(start: Date, session: StoredSession)] {
+    private typealias DatedSession = (start: Date, session: StoredSession)
+
+    private var dated: [DatedSession] {
         sessions.compactMap { session in session.localStart().map { ($0, session) } }
     }
 
     var body: some View {
+        let dated = dated, days = days
+        // After a trip over the date line, a session can have the date of tomorrow. The chart has no space for it.
+        let shown = dated.filter { days.contains(BrushingStreak.day(of: $0.start)) }
         VStack(alignment: .leading, spacing: 16) {
             Text("History")
                 .font(.title2.weight(.semibold))
@@ -34,8 +39,8 @@ struct History: View {
                 Text("Month").tag(Range.month)
             }
             .pickerStyle(.segmented)
-            summary
-            chart
+            summary(of: shown)
+            chart(of: shown, on: days)
             VStack(spacing: 0) {
                 ForEach(dated.prefix(Self.rowCount), id: \.start) { start, session in
                     SessionRow(session: session, start: start, mode: model.flatMap(session.mode)).padding(.vertical, 10)
@@ -72,20 +77,13 @@ struct History: View {
         .tint(.fresh)
     }
 
-    /// The days of the chart, up to the end of today. They start at the same time as the days of the streak.
-    private var days: ClosedRange<Date> {
+    /// The days of the chart. The last one is today. They start at the same time as the days of the streak.
+    private var days: [Date] {
         let today = BrushingStreak.day(of: now)
-        let first = Calendar.current.date(byAdding: .day, value: 1 - range.rawValue, to: today) ?? today
-        return first ... (Calendar.current.date(byAdding: .day, value: 1, to: today) ?? today)
+        return (1 - range.rawValue ... 0).map { BrushingStreak.day($0, after: today) }
     }
 
-    /// After a trip over the date line, a session can have the date of tomorrow. The chart has no space for it.
-    private var shown: [(start: Date, session: StoredSession)] {
-        let days = days
-        return dated.filter { (days.lowerBound ..< days.upperBound).contains(BrushingStreak.day(of: $0.start)) }
-    }
-
-    private var summary: some View {
+    private func summary(of shown: [DatedSession]) -> some View {
         let sessions = shown.map(\.session)
         let average = sessions.reduce(0) { $0 + $1.duration } / max(sessions.count, 1)
         return VStack(alignment: .leading, spacing: 2) {
@@ -106,19 +104,15 @@ struct History: View {
         return range == .week ? format.weekday(.abbreviated) : format.day().month(.abbreviated)
     }
 
-    private var chart: some View {
+    private func chart(of shown: [DatedSession], on days: [Date]) -> some View {
         let good = LocalizedStringResource("Good pressure").string(in: locale)
         let high = LocalizedStringResource("Excessive pressure").string(in: locale)
-        let spokenFormat = Date.FormatStyle(locale: locale).weekday(.wide).day().month(.wide).hour().minute()
         return Chart(shown, id: \.start) { start, session in
-            let time = Duration.seconds(session.duration)
             BarMark(x: .value(Text(verbatim: "Day"), BrushingStreak.day(of: start), unit: .day), y: .value(Text("Minutes"), Double(session.duration) / 60))
                 .foregroundStyle(by: .value(Text(verbatim: "Pressure"), session.hadTooMuchPressure ? high : good))
-                .accessibilityLabel(start.formatted(spokenFormat))
-                .accessibilityValue(Text(verbatim: "\(time.formatted(.time(pattern: .minuteSecond))), \(session.hadTooMuchPressure ? high : good)"))
         }
         .chartForegroundStyleScale(domain: [good, high], range: [Color.fresh, Color.pressure])
-        .chartXScale(domain: days)
+        .chartXScale(domain: days[0] ... BrushingStreak.day(days.count, after: days[0]))
         .chartXAxis {
             AxisMarks(values: .stride(by: .day, count: range == .week ? 1 : 7)) {
                 AxisValueLabel(format: dayFormat, centered: range == .week)
@@ -129,6 +123,25 @@ struct History: View {
         }
         .chartYAxisLabel("Minutes")
         .frame(height: 200)
+        .accessibilityChildren { spokenDays(of: shown, on: days) }
+    }
+
+    /// One element for each day with a brushing. A chart reads two brushings of a day as a range: "2 to 1.97".
+    private func spokenDays(of shown: [DatedSession], on days: [Date]) -> some View {
+        let sessions = Dictionary(grouping: shown) { BrushingStreak.day(of: $0.start) }
+        return HStack(spacing: 0) {
+            ForEach(days, id: \.self) { day in
+                if let sessions = sessions[day] {
+                    let time = Duration.seconds(sessions.reduce(0) { $0 + $1.session.duration })
+                    let pressure: LocalizedStringKey = sessions.contains { $0.session.hadTooMuchPressure } ? "Excessive pressure" : "Good pressure"
+                    Rectangle()
+                        .accessibilityLabel(Text(day, format: .dateTime.weekday(.wide).day().month(.wide)))
+                        .accessibilityValue(Text("\(time, format: .time(pattern: .minuteSecond)), \(Text(pressure))"))
+                } else {
+                    Color.clear
+                }
+            }
+        }
     }
 }
 
@@ -150,9 +163,13 @@ private struct SessionRow: View {
                     .font(.subheadline.weight(.medium))
                     .monospacedDigit()
                 if let pressure = session.pressureSeconds, session.hadTooMuchPressure {
-                    Label("**\(max(1, Int(pressure.rounded())))s** excessive pressure", systemImage: "exclamationmark.triangle.fill")
-                        .font(.footnote)
-                        .foregroundStyle(.warning)
+                    // Not a label: a list gives its symbol too much space, and starts the line below the row at its text.
+                    HStack(spacing: 6) {
+                        Image(systemName: "exclamationmark.triangle.fill").accessibilityHidden(true)
+                        Text("**\(max(1, Int(pressure.rounded())))s** excessive pressure")
+                    }
+                    .font(.footnote)
+                    .foregroundStyle(.warning)
                 }
             }
         }

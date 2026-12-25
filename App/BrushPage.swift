@@ -12,7 +12,7 @@ struct BrushPage: View {
     }
 
     /// Tells the pages of several handles apart.
-    var title: String?
+    var title: Text?
     let color: HandleColor
     let reading: HandleReading
     let sessions: [StoredSession]
@@ -32,13 +32,15 @@ struct BrushPage: View {
     var body: some View {
         ScrollView {
             VStack(spacing: Self.spacing) {
-                // The streak ends at the bottom of the first screen, and the history starts below it.
+                // The streak ends at the bottom of the first screen, and the history starts below it. With the button for a new
+                // brush, the content of a small screen is higher than this.
                 VStack(spacing: Self.spacing) {
                     VStack(spacing: 4) {
                         if let title {
-                            Text(verbatim: title)
+                            title
                                 .font(.headline)
-                                .lineLimit(1)
+                                .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+                                .multilineTextAlignment(.center)
                                 .accessibilityAddTraits(.isHeader)
                         }
                         ConnectionLabel(connection: connection, loadingProgress: loadingProgress)
@@ -76,7 +78,7 @@ struct BrushPage: View {
         } action: { firstScreen = $0 }
         .background(.page)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(title.map { Text(verbatim: $0) } ?? Text(color.name))
+        .accessibilityLabel(title ?? Text(verbatim: ""))
     }
 
     private var hasDates: Bool { sessions.contains { $0.startedAt != nil } }
@@ -106,6 +108,11 @@ struct BrushPage: View {
         .padding(typeSize.isAccessibilitySize ? .horizontal : .trailing)
         .frame(maxWidth: .infinity)
     }
+}
+
+extension SavedHandle {
+    /// A handle without a name of its own has no known model before its first connection.
+    var shownTitle: Text { title.map { Text(verbatim: $0) } ?? Text("Your Brush") }
 }
 
 extension View {

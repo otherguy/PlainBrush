@@ -72,17 +72,17 @@ public struct HandleReading: Codable, Equatable, Sendable {
         )
     }
 
-    /// Nil when only a stored session names the head.
+    /// Nil until the handle has sent it. A stored session does not have it.
     var headLimit: Int? { headValues[.headLimit]?.number }
 
     /// True when the handle finds no chip. A head without a chip looks the same to the handle as no head.
     public var hasNoHead: Bool { headValues[.headChip]?.isAllZero == true }
 
-    /// Known before `head`, because the handle sends the chip of a new head before its use and its limit.
-    var headChip: Data? { headValues[.headChip].flatMap { $0.isAllZero ? nil : $0 } }
-
-    /// False only when the handle has sent another chip.
-    func canHaveHead(withChip chip: Data?) -> Bool { headChip == nil || headChip == chip }
+    /// False only when the handle has sent another chip. It sends the chip of a new head before its use.
+    func canHaveHead(withChip chip: Data) -> Bool {
+        guard let own = headValues[.headChip], !own.isAllZero else { return true }
+        return own == chip
+    }
 
     /// The part of the routine that is in progress, counted from 1.
     public var segment: Int? {

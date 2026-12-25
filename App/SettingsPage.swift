@@ -143,7 +143,7 @@ private struct HandleSection: View {
                     Text("Try again in a moment.")
                 }
         } header: {
-            (handle.title.map { Text(verbatim: $0) } ?? Text("Your Brush")).foregroundStyle(.secondaryInk)
+            handle.shownTitle.foregroundStyle(.secondaryInk)
         }
     }
 

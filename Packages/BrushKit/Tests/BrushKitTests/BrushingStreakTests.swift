@@ -137,4 +137,14 @@ struct BrushingStreakTests {
         }
         #expect(BrushingStreak(sessions: starts.map { session(at: $0) }, now: try #require(starts.last), calendar: calendar).length == 4)
     }
+
+    /// In Santiago the clock goes from 0:00 to 1:00 on September 6, 2026, so this day starts at 1:00.
+    @Test func findsTheDaysAroundAClockChangeAtMidnight() throws {
+        var santiago = calendar
+        santiago.timeZone = try #require(TimeZone(identifier: "America/Santiago"))
+        let days = (1 ... 8).map { day in
+            santiago.startOfDay(for: santiago.date(from: DateComponents(year: 2026, month: 9, day: day, hour: 12))!)
+        }
+        #expect((-5 ... 2).map { BrushingStreak.day($0, after: days[5], calendar: santiago) } == days)
+    }
 }

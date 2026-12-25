@@ -87,7 +87,7 @@ struct ContentView: View {
     private func page(_ handle: SavedHandle) -> some View {
         let isConnected = handle.id == monitor.handle && monitor.status == .connected
         return withSettingsButton(BrushPage(
-            title: library.handles.count > 1 ? handle.title : nil, color: handle.color,
+            title: library.handles.count > 1 ? handle.shownTitle : nil, color: handle.color,
             reading: isConnected ? monitor.reading : handle.history.reading,
             sessions: handle.history.sessions, connection: connection(of: handle),
             loadedAt: handle.history.loadedAt, loadingProgress: isConnected ? monitor.loadingProgress : nil,

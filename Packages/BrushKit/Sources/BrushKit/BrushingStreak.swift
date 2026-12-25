@@ -27,9 +27,6 @@ public struct BrushingStreak: Equatable, Sendable {
     /// - Parameter loadedAt: The time when the app loaded the sessions, or nil when they are up to date. This day and the
     ///   ones after it can still become complete, so they do not end the streak.
     public init(sessions: [StoredSession], loadedAt: Date? = nil, now: Date, calendar: Calendar = .current) {
-        func day(_ days: Int, after date: Date) -> Date {
-            calendar.startOfDay(for: calendar.date(byAdding: .day, value: days, to: date) ?? date)
-        }
         var mornings: [Date: Int] = [:], evenings: [Date: Int] = [:]
         for session in sessions {
             guard let start = session.localStart(calendar: calendar) else { continue }
@@ -49,15 +46,19 @@ public struct BrushingStreak: Equatable, Sendable {
         }
         self.today = today
         let firstDay = calendar.dateInterval(of: .weekOfYear, for: today)?.start ?? today
-        week = (0 ..< 7).map { status(of: day($0, after: firstDay)) }
-        length = sequence(first: status(of: today)) { status(of: day(-1, after: $0.date)) }
+        week = (0 ..< 7).map { status(of: Self.day($0, after: firstDay, calendar: calendar)) }
+        length = sequence(first: status(of: today)) { status(of: Self.day(-1, after: $0.date, calendar: calendar)) }
             .drop { $0.date >= lastLoadedDay && !$0.isComplete }
             .prefix(while: \.isComplete).count
     }
 
     /// The day of a brushing: until 4:00 it is still the day before.
     public static func day(of date: Date, calendar: Calendar = .current) -> Date {
-        let isNight = calendar.component(.hour, from: date) < 4
-        return calendar.startOfDay(for: calendar.date(byAdding: .day, value: isNight ? -1 : 0, to: date) ?? date)
+        day(calendar.component(.hour, from: date) < 4 ? -1 : 0, after: date, calendar: calendar)
+    }
+
+    /// The first moment of the day that is a number of days after a date.
+    public static func day(_ count: Int, after date: Date, calendar: Calendar = .current) -> Date {
+        calendar.startOfDay(for: calendar.date(byAdding: .day, value: count, to: date) ?? date)
     }
 }
