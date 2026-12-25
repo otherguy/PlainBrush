@@ -57,7 +57,8 @@ jobs:
       - name: The committed project matches project.yml
         run: |
           xcodegen generate --quiet
-          git diff --exit-code
+          git status --porcelain
+          test -z "$(git status --porcelain)"
 
       - name: BrushKit tests
         run: swift test --package-path Packages/BrushKit

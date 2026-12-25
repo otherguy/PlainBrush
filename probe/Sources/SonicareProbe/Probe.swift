@@ -79,7 +79,7 @@ struct Probe {
         guard status == .connected else { return "\(status)" }
         var parts = ["battery \(reading.battery ?? -1) %", reading.mode?.rawValue ?? "unknown mode"]
         if let head = reading.head {
-            parts.append("\(head.product?.name ?? "head \(head.ringID)"), \(head.sessionsLeft) of \(head.sessionLimit) sessions left")
+            parts.append("\(head.product?.name ?? "unknown head"), \(head.sessionsLeft) of \(head.sessionLimit) sessions left")
         } else {
             parts.append("no head")
         }
@@ -129,8 +129,12 @@ struct Probe {
         let clock = try await link.readClock()
         try await link.subscribeToMemory()
         for number in stride(from: newest, to: max(0, newest - count), by: -1) {
-            guard let session = try await link.session(number, clock: clock) else { break }
-            print(summary(of: session, on: model))
+            do {
+                guard let session = try await link.session(number, clock: clock) else { break }
+                print(summary(of: session, on: model))
+            } catch BrushError.unreadable {
+                print("Session \(number): unreadable record")
+            }
         }
         try await link.endMemoryAccess()
     }

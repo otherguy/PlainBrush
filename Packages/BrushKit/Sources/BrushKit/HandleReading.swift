@@ -58,12 +58,23 @@ public struct HandleReading: Equatable, Sendable {
     public var mode: BrushingMode? { model?.mode(number: modeNumber, routineID: routineID) }
     public var isBrushing: Bool { state == .running }
 
+    /// The handle stores a session after the routine, about 30 s after an early stop. Until then its clock must not
+    /// change, because the start of the session is a value of that clock.
+    var hasStoredAllSessions: Bool {
+        guard !isBrushing else { return false }
+        return switch routineState {
+        case .running, .paused, .complete: false
+        case .idle, .endedEarly, nil: true
+        }
+    }
+
+    /// Nil without a chip, and until the handle has sent the use and the limit of this chip.
     public var head: BrushHead? {
-        guard let chip = headValues[.headChip] else { return nil }
-        func number(_ id: CharacteristicID) -> Int { headValues[id]?.number ?? 0 }
+        guard let chip = headValues[.headChip], let use = headValues[.headUse]?.number,
+              let limit = headValues[.headLimit]?.number else { return nil }
         return BrushHead(
-            chipID: chip, kind: number(.headKind), ringID: number(.headRing),
-            useSeconds: number(.headUse), limitSeconds: number(.headLimit)
+            chipID: chip, kind: headValues[.headKind]?.number.flatMap(HeadKind.init), ringID: headValues[.headRing]?.number,
+            useSeconds: use, limitSeconds: limit
         )
     }
 
@@ -74,6 +85,14 @@ public struct HandleReading: Equatable, Sendable {
     }
 
     public var segmentCount: Int { mode?.segmentCount ?? 6 }
+
+    /// Removes the values that are only true during a connection.
+    mutating func endConnection() {
+        state = nil
+        routineState = nil
+        elapsed = nil
+        pressure = nil
+    }
 
     public mutating func apply(_ data: Data, from id: CharacteristicID) {
         switch id {
@@ -92,7 +111,8 @@ public struct HandleReading: Equatable, Sendable {
         case .mode: modeNumber = data.number
         case .routineIDs: routineID = data.first.map(Int.init)
         case .sensorData: if isBrushing, let value = Pressure(frame: data) { pressure = value }
-        case .headChip, .headKind, .headRing, .headUse, .headLimit: headValues[id] = data
+        case .headChip: if headValues[id] != data { headValues = [id: data] }
+        case .headKind, .headRing, .headUse, .headLimit: headValues[id] = data
         default: break
         }
     }

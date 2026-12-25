@@ -33,7 +33,8 @@ extension HandleReading {
 
     static func reading(_ values: [CharacteristicID: String]) -> HandleReading {
         var reading = HandleReading()
-        for (id, hex) in values { reading.apply(Data(hex: hex), from: id) }
+        // The monitor reads the chip first as well, because a new chip clears the other values of the head.
+        for (id, hex) in values.sorted(by: { first, _ in first.key == .headChip }) { reading.apply(Data(hex: hex), from: id) }
         return reading
     }
 }

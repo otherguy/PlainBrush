@@ -38,16 +38,25 @@ public final class BrushMonitor {
     ] + head
 
     private let link: BrushLink
+    private var connection: Task<Void, Never>?
 
     public init(link: BrushLink = BrushLink()) { self.link = link }
 
-    /// Connects whenever the handle is awake, until the task is cancelled.
+    /// Connects whenever the handle is awake, until the task is cancelled. A new call ends the one before it.
     public func run(handle identifier: UUID?, sessions store: SessionStore?) async {
-        defer {
-            link.disconnect()
-            status = .idle
-            loadingProgress = nil
+        let previous = connection
+        let current = Task {
+            previous?.cancel()
+            await previous?.value
+            await stayConnected(to: identifier, store)
         }
+        connection = current
+        await withTaskCancellationHandler { await current.value } onCancel: { current.cancel() }
+    }
+
+    private func stayConnected(to identifier: UUID?, _ store: SessionStore?) async {
+        reading = HandleReading()
+        defer { status = .idle }
         while !Task.isCancelled {
             do {
                 try await link.powerOn()
@@ -64,7 +73,8 @@ public final class BrushMonitor {
                 }
             }
             link.disconnect()
-            loadingProgress = nil
+            reading.endConnection()
+            if status == .connected { status = .searching }
             try? await Task.sleep(for: .seconds(1))
         }
     }
@@ -75,11 +85,13 @@ public final class BrushMonitor {
         let listener = link.addListener { [weak self] id, value in
             guard let self else { return }
             let wasBrushing = reading.isBrushing
+            let newestSession = reading.newestSession
             reading.apply(value, from: id)
             switch id {
             case .handleState where reading.isBrushing != wasBrushing: continuation.yield(.motor(isRunning: reading.isBrushing))
             case .headChip: continuation.yield(.head)
-            case .newestSession: continuation.yield(.newestSession)
+            // The handle repeats the number during each transfer.
+            case .newestSession where reading.newestSession != newestSession: continuation.yield(.newestSession)
             default: break
             }
         }
@@ -89,27 +101,60 @@ public final class BrushMonitor {
             link.removeDisconnectHandler(disconnect)
         }
         // The handle ends a connection without a subscription after a few seconds, so subscribe first.
-        for id in Self.live where link.has(id) { try await link.subscribe(id) }
+        for id in Self.live where link.has(id) { try await whileConnected { try await link.subscribe(id) } }
         try await refresh(Self.values)
         status = .connected
         if reading.isBrushing {
-            try await link.setPressureStream(true)
+            try await whileConnected { try await link.setPressureStream(true) }
         } else {
-            try await load(store)
+            try await whileConnected { try await load(store) }
         }
+        var search: Task<Void, Never>?
+        defer { search?.cancel() }
         for await change in changes {
             switch change {
             case let .motor(isRunning):
-                try await link.setPressureStream(isRunning)
-                if !isRunning { try await refresh(Self.head) }
+                search?.cancel()
+                try await whileConnected { try await link.setPressureStream(isRunning) }
+                if !isRunning {
+                    try await refresh(Self.head)
+                    search = Task {
+                        if await hasNewSession() { continuation.yield(.newestSession) }
+                    }
+                }
             case .head: try await refresh(Self.head)
-            case .newestSession: if !reading.isBrushing { try await load(store) }
+            case .newestSession:
+                search?.cancel()
+                if !reading.isBrushing { try await whileConnected { try await load(store) } }
             }
         }
     }
 
+    /// Waits up to a minute for the session that the handle stores after a brushing. It is not known whether every
+    /// handle reports the new number by itself.
+    private func hasNewSession() async -> Bool {
+        let known = reading.newestSession
+        for _ in 0 ..< 12 {
+            guard await (try? Task.sleep(for: .seconds(5))) != nil, let value = try? await link.read(.newestSession) else { return false }
+            reading.apply(value, from: .newestSession)
+            if reading.newestSession != known { return true }
+        }
+        return false
+    }
+
     private func refresh(_ ids: [CharacteristicID]) async throws {
-        for id in ids where link.has(id) { await reading.apply(try link.read(id), from: id) }
+        for id in ids where link.has(id) {
+            try await whileConnected { await reading.apply(try link.read(id), from: id) }
+        }
+    }
+
+    /// A model can refuse a single value or transfer. Only a lost connection or a cancelled task ends the work.
+    private func whileConnected(_ work: () async throws -> Void) async throws {
+        do {
+            try await work()
+        } catch {
+            if !link.isConnected || Task.isCancelled { throw error }
+        }
     }
 
     /// Saves the sessions that are new on the handle, then sets its clock. The clock comes last because the date of a
@@ -125,16 +170,25 @@ public final class BrushMonitor {
             var sessions: [StoredSession] = []
             loadingProgress = 0
             defer { loadingProgress = nil }
-            for number in stride(from: newest, through: oldestWanted, by: -1) {
-                // The live view has priority. The handle reports the new session after the brushing, which loads all of them.
-                guard !reading.isBrushing else { return try await link.endMemoryAccess() }
-                guard let session = try await link.session(number, clock: clock) else { break }
-                sessions.append(session)
-                loadingProgress = Double(sessions.count) / Double(newest - oldestWanted + 1)
+            do {
+                for number in stride(from: newest, through: oldestWanted, by: -1) {
+                    do {
+                        // The live view has priority. The session after the brushing starts a new load.
+                        guard let session = try await link.session(number, clock: clock, while: { !reading.isBrushing }) else {
+                            break
+                        }
+                        sessions.append(session)
+                    } catch BrushError.unreadable { /* The older sessions can still be fine. */ }
+                    loadingProgress = Double(newest - number + 1) / Double(newest - oldestWanted + 1)
+                }
+            } catch {
+                // Nothing is saved, so that the next load starts with the same sessions.
+                try? await link.endMemoryAccess()
+                throw error
             }
             try await link.endMemoryAccess()
             store.save(sessions, reading)
         }
-        if abs(clock.offset) > 30, !reading.isBrushing { try await link.setClock(to: .now) }
+        if abs(clock.offset) > 30, reading.hasStoredAllSessions { try await link.setClock(to: .now) }
     }
 }

@@ -21,6 +21,14 @@ struct StoredSessionTests {
         #expect(split.isIntact(session: 7))
     }
 
+    @Test func tellsAMissingRecordFromAnUnreadableOne() throws {
+        #expect(try Captured.routine.record(ofSession: 7) == Captured.routine.content)
+        #expect(try RecordTransfer(status: 1).record(ofSession: 7) == nil)
+        #expect(throws: BrushError.unreadable(session: 7)) { try RecordTransfer(status: 0).record(ofSession: 7) }
+        #expect(throws: BrushError.unreadable(session: 6)) { try Captured.routine.record(ofSession: 6) }
+        #expect(throws: BrushError.timedOut("session 7")) { try RecordTransfer().record(ofSession: 7) }
+    }
+
     @Test func readsASessionThatEndedEarly() throws {
         let session = try #require(StoredSession(routine: Captured.routine.content))
         #expect(session.number == 7)

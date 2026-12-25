@@ -27,6 +27,14 @@ struct RecordTransfer {
         header.littleEndian(0 ..< 2) == session && header.littleEndian(2 ..< 4) == content.count
             && header.littleEndian(6 ..< 8) == checksum(content)
     }
+
+    /// Returns nil when the handle keeps no such record.
+    func record(ofSession session: Int) throws -> Data? {
+        if isIntact(session: session) { return content }
+        guard let status else { throw BrushError.timedOut("session \(session)") }
+        if status == 1, pieces.isEmpty { return nil }
+        throw BrushError.unreadable(session: session)
+    }
 }
 
 /// A brushing session from the memory of the handle.

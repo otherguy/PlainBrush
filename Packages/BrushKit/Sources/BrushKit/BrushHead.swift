@@ -35,21 +35,21 @@ public struct BrushHead: Equatable, Sendable {
 
     public let chipID: Data
     public let kind: HeadKind?
-    public let ringID: Int
+    public let ringID: Int?
     public let useSeconds: Int
     public let limitSeconds: Int
 
     /// Returns nil for a chip ID of zeros, which the handle reports when it reads no chip.
-    public init?(chipID: Data, kind: Int, ringID: Int, useSeconds: Int, limitSeconds: Int) {
+    public init?(chipID: Data, kind: HeadKind?, ringID: Int?, useSeconds: Int, limitSeconds: Int) {
         guard !chipID.isEmpty, !chipID.isAllZero else { return nil }
         self.chipID = chipID
-        self.kind = HeadKind(rawValue: kind)
+        self.kind = kind
         self.ringID = ringID
         self.useSeconds = useSeconds
         self.limitSeconds = limitSeconds
     }
 
-    public var product: HeadProduct? { HeadProduct.byRingID[ringID] }
+    public var product: HeadProduct? { ringID.flatMap { HeadProduct.byRingID[$0] } }
 
     /// 0 for a new head, 1 for a head at its limit.
     public var wear: Double { limitSeconds > 0 ? min(1, Double(useSeconds) / Double(limitSeconds)) : 0 }

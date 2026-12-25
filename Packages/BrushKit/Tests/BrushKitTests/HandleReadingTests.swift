@@ -44,8 +44,32 @@ struct HandleReadingTests {
         #expect(HandleReading.diamondClean9000([.headChip: "00000000000000"]).head == nil)
     }
 
+    @Test func waitsForTheValuesOfANewHead() throws {
+        var reading = HandleReading.diamondClean9000([
+            .headChip: "04aabbccddeeff", .headKind: "01", .headRing: "0a00", .headLimit: "60540000", .headUse: "f7050000"
+        ])
+        reading.apply(Data(hex: "04aabbccddeeff"), from: .headChip)
+        #expect(reading.head?.useSeconds == 1527)
+        reading.apply(Data(hex: "04112233445566"), from: .headChip)
+        #expect(reading.head == nil)
+        reading.apply(Data(hex: "60540000"), from: .headLimit)
+        reading.apply(Data(hex: "00000000"), from: .headUse)
+        let head = try #require(reading.head)
+        #expect(head.sessionsLeft == 180)
+        #expect(head.kind == nil)
+    }
+
+    /// A paused routine is stored about 30 s later, with the clock that the handle had at its start.
+    @Test(arguments: [("00", true), ("01", false), ("02", false), ("03", false), ("04", true)])
+    func knowsWhenAllSessionsAreStored(routineState: String, isStored: Bool) {
+        #expect(HandleReading.diamondClean9000([.handleState: "01", .routineState: routineState]).hasStoredAllSessions == isStored)
+        #expect(!HandleReading.diamondClean9000([.handleState: "02", .routineState: routineState]).hasStoredAllSessions)
+    }
+
     @Test func aWornOutHeadHasNoSessionsLeft() throws {
-        let head = try #require(BrushHead(chipID: Data([1]), kind: 0, ringID: 1, useSeconds: 30000, limitSeconds: 21600))
+        let head = try #require(BrushHead(
+            chipID: Data([1]), kind: .clean, ringID: 1, useSeconds: 30000, limitSeconds: 21600
+        ))
         #expect(head.sessionsLeft == 0)
         #expect(head.wear == 1)
     }

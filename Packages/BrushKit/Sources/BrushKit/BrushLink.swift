@@ -9,6 +9,9 @@ public enum BrushError: Error, Equatable {
     case missing(CharacteristicID)
     case notWritable(CharacteristicID)
     case timedOut(String)
+    /// The handle sent a record that is damaged or has a layout that this version does not know.
+    case unreadable(session: Int)
+    case interrupted
     case busy(String)
     case disconnected
 }
@@ -184,7 +187,7 @@ extension BrushLink: @preconcurrency CBCentralManagerDelegate {
         switch central.state {
         case .poweredOn: finish("power", error: nil)
         case .unauthorized where CBManager.authorization != .notDetermined: failAll(BrushError.notAllowed)
-        case .poweredOff:
+        case .poweredOff, .resetting:
             failAll(BrushError.bluetoothOff)
             // CoreBluetooth drops the connection without a disconnect callback.
             for handler in disconnectHandlers.values { handler() }

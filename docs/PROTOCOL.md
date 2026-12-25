@@ -144,7 +144,8 @@ transfers.
 
 The newest ID is in `40D0`, and the oldest ID seen is 1. ID 0 gives status 1 without data, so the probe stops at ID 1.
 A session was not listed 6.8 s after the motor stopped, but was
-after 36 s. An app must read `40D0` again until the ID changes.
+after 36 s. The probe read `40D0` once per second at that time, so it is not known whether the brush also reports the new
+ID by itself. An app must read `40D0` again until the ID changes. During a transfer the brush repeats the old ID.
 
 | Record | Layout (byte 0 was always 0, probably a chunk number) |
 | --- | --- |
