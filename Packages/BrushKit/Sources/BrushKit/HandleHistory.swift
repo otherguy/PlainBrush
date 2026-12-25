@@ -2,7 +2,7 @@ import Foundation
 
 /// What this device keeps of a handle: the last known values and all sessions.
 public struct HandleHistory: Codable, Equatable, Sendable {
-    public private(set) var reading = HandleReading()
+    private var lastReading = HandleReading()
     /// The time of the last known values.
     public private(set) var readAt: Date?
     /// The time of the last load that reached its end.
@@ -12,20 +12,28 @@ public struct HandleHistory: Codable, Equatable, Sendable {
     /// The number of the newest session in the last save. After a reset of its memory, the handle starts again at 1.
     var newestSaved: Int? { sessions.first?.number }
 
+    private enum CodingKeys: String, CodingKey {
+        case lastReading = "reading", readAt, loadedAt, sessions
+    }
+
+    /// The last known values. When the handle did not report a head, or only the chip of one, the sessions tell which head
+    /// was on last and how long it was used.
+    public var reading: HandleReading {
+        guard lastReading.head == nil, let head = sessions.lazy.compactMap(\.head).first(where: {
+            lastReading.headChip == nil || $0.chipID == lastReading.headChip
+        }) else { return lastReading }
+        var reading = lastReading
+        reading.replaceHead(with: head)
+        return reading
+    }
+
     /// Keeps the values of a connected handle that stay true without a connection. When no head is on, the last known head
-    /// stays, because nobody reports a head that is attached after the end of the connection. Without one, it is the head of
-    /// the newest session.
+    /// stays, because nobody reports a head that is attached after the end of the connection.
     mutating func keep(_ reading: HandleReading, at date: Date) {
-        let last = self.reading
-        self.reading = reading
-        self.reading.endConnection()
-        if reading.head == nil, !reading.hasOtherHead(than: last) {
-            if last.head != nil {
-                self.reading.replaceHead(with: last)
-            } else if let head = sessions.lazy.compactMap(\.head).first {
-                self.reading.replaceHead(with: head)
-            }
-        }
+        let last = lastReading
+        lastReading = reading
+        lastReading.endConnection()
+        if reading.head == nil, last.head != nil, !reading.hasOtherHead(than: last) { lastReading.replaceHead(with: last) }
         readAt = date
     }
 

@@ -46,8 +46,8 @@ struct BrushPage: View {
                     HStack(spacing: 0) {
                         brush.containerRelativeFrame(.horizontal) { width, _ in width * 0.4 }
                             .frame(maxHeight: .infinity)
-                        // The minimum keeps the size of the brush when its head comes off, and leaves space for the streak on
-                        // the first screen.
+                        // Without a head and during a brushing, there are fewer values. The minimum keeps the brush about as
+                        // large, and leaves space for the streak on the first screen.
                         values.frame(minHeight: 440)
                     }
                     // The brush is as high as the values next to it.

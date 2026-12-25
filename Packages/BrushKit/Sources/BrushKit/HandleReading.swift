@@ -76,11 +76,10 @@ public struct HandleReading: Codable, Equatable, Sendable {
     /// True when the handle finds no chip. A head without a chip looks the same to the handle as no head.
     public var hasNoHead: Bool { headValues[.headChip]?.isAllZero == true }
 
-    /// True as soon as the handle has sent the chip of the new head, which is before its use and its limit.
-    func hasOtherHead(than other: HandleReading) -> Bool {
-        guard let chip = headValues[.headChip], !chip.isAllZero else { return false }
-        return chip != other.headValues[.headChip]
-    }
+    /// Known before `head`, because the handle sends the chip of a new head before its use and its limit.
+    var headChip: Data? { headValues[.headChip].flatMap { $0.isAllZero ? nil : $0 } }
+
+    func hasOtherHead(than other: HandleReading) -> Bool { headChip != nil && headChip != other.headChip }
 
     /// The part of the routine that is in progress, counted from 1.
     public var segment: Int? {

@@ -17,6 +17,19 @@ struct HandleHistoryTests {
         #expect(copy.reading == demo.reading)
     }
 
+    /// The names of the values in the file must stay the same, or an update of the app loses the history.
+    @Test func findsTheHeadInAFileThatWasSavedWithoutOne() throws {
+        struct File: Encodable {
+            let reading = HandleReading()
+            let sessions: [StoredSession]
+        }
+        let demo = DemoBrush()
+        let file = try JSONEncoder().encode(File(sessions: demo.sessions))
+        let history = try JSONDecoder().decode(HandleHistory.self, from: file)
+        #expect(history.sessions == demo.sessions)
+        #expect(history.reading.head == demo.reading.head)
+    }
+
     @Test func keepsTheOldSessionsWhenTheHandleStartsAgainAtOne() {
         var history = HandleHistory()
         history.add(DemoBrush(sessionCount: 20).sessions, loadedAt: .now)
@@ -41,9 +54,24 @@ struct HandleHistoryTests {
     @Test func takesTheHeadOfTheNewestSessionWhenTheHandleNeverReportedOne() {
         let demo = DemoBrush(ringID: 10)
         var history = HandleHistory()
-        history.add(demo.sessions, loadedAt: .now)
         history.keep(DemoBrush(ringID: nil).reading, at: .now)
+        #expect(history.reading.head == nil)
+        history.add(demo.sessions, loadedAt: .now)
         #expect(history.reading.head == demo.reading.head)
+    }
+
+    @Test func takesTheUseOfAHeadFromItsNewestSessionWhenTheHandleSentOnlyItsChip() {
+        let demo = DemoBrush(ringID: 10)
+        var history = HandleHistory()
+        history.add(demo.sessions, loadedAt: .now)
+        var reading = HandleReading()
+        reading.apply(demo.sessions[0].head?.chipID ?? Data(), from: .headChip)
+        history.keep(reading, at: .now)
+        #expect(history.reading.head == demo.reading.head)
+
+        reading.apply(Data([1, 2, 3, 4]), from: .headChip)
+        history.keep(reading, at: .now)
+        #expect(history.reading.head == nil)
     }
 
     /// A handle with a head without a chip never reports one.
