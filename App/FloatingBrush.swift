@@ -16,7 +16,8 @@ struct FloatingBrush: View {
             handle: handle, color: color, lights: HandleLights(reading), head: reading.head.map(HeadLook.init), drag: drag
         )
         .contentShape(.rect)
-        .gesture(DragGesture(minimumDistance: 0).updating($drag) { value, drag, transaction in
+        // The brush is a large part of the page, so a drag on it must also scroll the page.
+        .simultaneousGesture(DragGesture(minimumDistance: 0).updating($drag) { value, drag, transaction in
             drag = value.translation
             transaction.animation = .interactiveSpring
         })
