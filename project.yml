@@ -41,6 +41,9 @@ targets:
           - AppIcon.icon
       - path: App/AppIcon.icon
         buildPhase: resources
+      # The MIT licences ask for their text in each copy.
+      - path: NOTICES.md
+        buildPhase: resources
     dependencies:
       - package: BrushKit
     info:

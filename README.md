@@ -31,6 +31,10 @@ You need Xcode 27.2 or later and [mise](https://mise.jdx.dev), which installs th
 `project.yml` is the source of the Xcode project. Run `mise exec -- xcodegen generate` after you change it, or after you
 add or remove files.
 
+## Privacy
+
+The app collects no data. [PRIVACY.md](PRIVACY.md) tells what it stores on the device.
+
 ## Licence
 
 [GPL-3.0](LICENSE.md). The app in the App Store is published by the copyright holder.

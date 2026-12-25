@@ -46,15 +46,13 @@ struct ContentView: View {
             }
         }
         .overlay(alignment: .topTrailing) {
-            if !library.handles.isEmpty {
-                Button("Settings", systemImage: "gearshape") { showsSettings = true }
-                    .labelStyle(.iconOnly)
-                    .buttonStyle(.glass)
-                    .buttonBorderShape(.circle)
-                    .controlSize(.large)
-                    .tint(.fresh)
-                    .padding(.trailing)
-            }
+            Button("Settings", systemImage: "gearshape") { showsSettings = true }
+                .labelStyle(.iconOnly)
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
+                .controlSize(.large)
+                .tint(.fresh)
+                .padding(.trailing)
         }
         .preferredColorScheme(.light)
         .task(id: wanted) {

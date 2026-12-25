@@ -20,12 +20,13 @@ struct SettingsPage: View {
                     }
                 }
                 Section {
-                    Button("Add Another Brush") {
+                    Button(library.handles.isEmpty ? "Add Your Brush" : "Add Another Brush") {
                         // The color choice for the new brush cannot open above this sheet.
                         dismiss()
                         addBrush()
                     }
                 }
+                about
             }
             .scrollContentBackground(.hidden)
             .background(.page)
@@ -37,4 +38,24 @@ struct SettingsPage: View {
         }
         .tint(.fresh)
     }
+
+    private var about: some View {
+        Section {
+            LabeledContent("Version") {
+                Text(verbatim: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")
+            }
+            Link("Privacy Policy", destination: Self.project.appending(path: "blob/main/PRIVACY.md"))
+            Link("Source Code", destination: Self.project)
+            Link("Licenses", destination: Self.project.appending(path: "blob/main/NOTICES.md"))
+        } header: {
+            Text("About")
+        } footer: {
+            Text("""
+            Plain Brush is an independent project. It is not affiliated with Philips. Philips and Sonicare are trademarks of \
+            Koninklijke Philips N.V.
+            """)
+        }
+    }
+
+    private static let project = URL(string: "https://github.com/otherguy/PlainBrush")!
 }

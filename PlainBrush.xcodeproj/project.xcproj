@@ -73,7 +73,9 @@
       "children": [
         { "path": "<PROJECT>/Packages/BrushKit" },
       ],
-    }, {
+    },
+    { "path": "NOTICES.md", "target-membership": [ "PlainBrush/resources" ] },
+    {
       "kind": "group",
       "name": "Products",
       "children": [
