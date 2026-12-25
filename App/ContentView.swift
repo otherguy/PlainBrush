@@ -40,6 +40,7 @@ struct ContentView: View {
                 }
                 .tabViewStyle(.page)
                 .indexViewStyle(.page(backgroundDisplayMode: .always))
+                .ignoresSafeArea(edges: .bottom)
                 .background(.page)
             }
         }
@@ -69,7 +70,7 @@ struct ContentView: View {
         }
         .sheet(isPresented: $showsSettings) { SettingsPage(library: library, addBrush: accessories.showPicker) }
         .alert("The Brush Was Not Added", isPresented: $accessories.hasFailed) {} message: {
-            Text("Press the power button on your brush, hold it near your iPhone and try again.")
+            Text("Press the power button on your brush, hold it near this device and try again.")
         }
     }
 

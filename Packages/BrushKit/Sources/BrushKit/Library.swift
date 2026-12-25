@@ -42,7 +42,7 @@ public final class Library {
 
     public func add(_ id: UUID) throws {
         guard self[id] == nil else { return }
-        try change { $0.append(SavedHandle(id: id)) }
+        try save { $0.append(SavedHandle(id: id)) }
     }
 
     public func setColor(_ color: HandleColor, of id: UUID) throws {
@@ -66,7 +66,7 @@ public final class Library {
     private func recognize(_ id: UUID, _ serialNumber: String) throws {
         guard let handle = self[id], handle.serialNumber != serialNumber else { return }
         let earlier = handles.first { $0.serialNumber == serialNumber }
-        try change { handles in
+        try save { handles in
             handles.removeAll { $0.id == earlier?.id }
             guard let index = handles.firstIndex(where: { $0.id == id }) else { return }
             handles[index].serialNumber = serialNumber
@@ -77,11 +77,11 @@ public final class Library {
 
     private func update(_ id: UUID, _ change: (inout SavedHandle) -> Void) throws {
         guard let index = handles.firstIndex(where: { $0.id == id }) else { throw CocoaError(.fileNoSuchFile) }
-        try self.change { change(&$0[index]) }
+        try save { change(&$0[index]) }
     }
 
     /// Writes the file first, so that a session counts as saved only when it is safe.
-    private func change(_ change: (inout [SavedHandle]) -> Void) throws {
+    private func save(_ change: (inout [SavedHandle]) -> Void) throws {
         var changed = handles
         change(&changed)
         try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)

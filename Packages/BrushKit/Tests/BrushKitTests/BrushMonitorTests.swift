@@ -208,9 +208,9 @@ struct BrushMonitorTests {
         let run = Task { await monitor.run(handle: nil, store: nil) }
         try await wait { monitor.reading.head?.sessionsLeft == 178 }
 
-        handle.report(.battery, Data([19]))
-        handle.report(.intensity, Data([0]))
-        handle.report(.mode, Data([3]))
+        handle.notify(.battery, Data([19]))
+        handle.notify(.intensity, Data([0]))
+        handle.notify(.mode, Data([3]))
         #expect(monitor.reading.battery == 19)
         #expect(monitor.reading.intensity == .low)
         #expect(monitor.reading.mode == .deepCleanPlus)

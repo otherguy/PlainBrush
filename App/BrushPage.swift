@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Everything about one handle on one page.
 struct BrushPage: View {
-    enum Connection: Equatable {
+    enum Connection: Hashable {
         case demo, connected, bluetoothOff, unsupported
         /// The date is the time of the last known values.
         case searching(Date?)
@@ -41,6 +41,8 @@ struct BrushPage: View {
                 if !sessions.isEmpty { History(sessions: sessions, model: reading.model).padding(.horizontal) }
             }
             .padding(.vertical)
+            // The label at the top has one to three lines.
+            .animation(.easeInOut(duration: 0.45), value: [connection, loadingProgress == nil] as [AnyHashable])
         }
         .background(.page)
         // With several brushes, this tells their pages apart.

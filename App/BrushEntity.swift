@@ -44,10 +44,8 @@ enum BrushEntity {
         for (index, mode) in [BrushingMode.clean, .whitePlus, .gumHealth, .deepCleanPlus].enumerated() {
             brush.setMaterial(sign(isLit: lights.mode == mode), ofPart: "mode\(index + 1)")
         }
-        for (index, intensity) in [Intensity.low, .medium, .high].enumerated() {
-            let isLit = lights.intensity.map { $0.rawValue >= intensity.rawValue } ?? false
-            brush.setMaterial(sign(isLit: isLit), ofPart: "intensity\(index + 1)")
-        }
+        let steps = lights.intensity.map { $0.rawValue + 1 } ?? 0
+        for step in 1 ... 3 { brush.setMaterial(sign(isLit: step <= steps), ofPart: "intensity\(step)") }
         brush.setMaterial(glowing(color.batteryLight(level: lights.battery)), ofPart: "battery")
     }
 

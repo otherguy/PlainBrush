@@ -14,7 +14,7 @@ struct StartPage: View {
                 Text("Plain Brush")
                     .font(.system(.largeTitle, design: .rounded, weight: .semibold))
                     .accessibilityAddTraits(.isHeader)
-                Text("Your brushing and the wear of your brush head. No account, no ads, and all data stays on this iPhone.")
+                Text("Your brushing and the wear of your brush head. No account, no ads, and all data stays on this device.")
                     .foregroundStyle(.secondaryInk)
                     .multilineTextAlignment(.center)
             }

@@ -74,8 +74,6 @@ final class SimulatedHandle: HandleConnection {
         values[.newestSession] = .littleEndian(number, bytes: 2)
     }
 
-    func report(_ id: CharacteristicID, _ value: Data) { notify(id, value) }
-
     /// Attaches a head with this ring ID and use, or removes the head.
     func setHead(ringID: Int, use: Int, isReported: Bool = true) {
         values[.headRing] = .littleEndian(ringID, bytes: 2)
@@ -139,7 +137,7 @@ final class SimulatedHandle: HandleConnection {
         try await Task.sleep(for: .milliseconds(1))
     }
 
-    private func notify(_ id: CharacteristicID, _ value: Data) {
+    func notify(_ id: CharacteristicID, _ value: Data) {
         values[id] = value
         for listener in listeners.values { listener(id, value) }
     }

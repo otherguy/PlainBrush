@@ -74,7 +74,7 @@ public struct HandleReading: Codable, Equatable, Sendable {
     }
 
     /// True when the handle finds no chip. A head without a chip looks the same to the handle as no head.
-    public var hasNoHead: Bool { headValues[.headChip]?.allSatisfy { $0 == 0 } == true }
+    public var hasNoHead: Bool { headValues[.headChip]?.isAllZero == true }
 
     /// The part of the routine that is in progress, counted from 1.
     public var segment: Int? {
@@ -83,13 +83,6 @@ public struct HandleReading: Codable, Equatable, Sendable {
     }
 
     public var segmentCount: Int { mode?.segmentCount ?? 6 }
-
-    /// The values that stay true without a connection.
-    public var lasting: HandleReading {
-        var copy = self
-        copy.endConnection()
-        return copy
-    }
 
     /// Removes the values that are only true during a connection. The next one can be to another handle.
     mutating func endConnection() {

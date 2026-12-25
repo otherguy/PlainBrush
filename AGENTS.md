@@ -26,6 +26,7 @@
 - This repository is public. Captures hold a serial number and a brushing history, so they stay in `captures/`, which
   git ignores. Replace the chip ID and the dates before a record becomes test data.
 - No third-party packages, no network access and no analytics in the app.
+- Texts of the app and the privacy text say "this device", not "iPhone".
 - No Philips logo, product picture or brand name in the app name, icon or store texts.
 - Code from other projects must have a licence that lets the copyright holder publish the app in the App Store. Record
   it in `NOTICES.md`.
