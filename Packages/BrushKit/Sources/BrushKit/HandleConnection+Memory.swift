@@ -56,6 +56,7 @@ public extension HandleConnection {
             guard isWanted() else { throw BrushError.interrupted }
             try await Task.sleep(for: .milliseconds(20))
         }
+        guard isConnected else { throw BrushError.disconnected }
         onEvent?(.transferred(
             session: session, type: type.rawValue, header: transfer.header, pieces: transfer.pieces, status: transfer.status
         ))

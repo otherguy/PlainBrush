@@ -8,9 +8,13 @@ struct BrushMonitorTests {
     @MainActor
     private final class Store {
         var sessions: [StoredSession] = []
+        var newestSaved: Int?
 
         var closures: BrushMonitor.SessionStore {
-            .init(newestSaved: { _ in self.sessions.map(\.number).max() }, save: { sessions, _ in self.sessions += sessions })
+            .init(newestSaved: { _ in self.newestSaved }, save: { sessions, _ in
+                self.sessions += sessions
+                self.newestSaved = sessions.first?.number
+            })
         }
 
         /// True when each of these sessions, and no other, is saved once and with a date.
@@ -21,9 +25,9 @@ struct BrushMonitorTests {
 
     private let store = Store()
 
-    /// Runs the monitor until the condition is true, for three seconds at most, and then a moment longer.
+    /// Runs the monitor until the condition is true, for ten seconds at most, and then a moment longer.
     private func connect(to handle: SimulatedHandle, until isDone: () -> Bool, during script: () async throws -> Void = {}) async throws {
-        let monitor = BrushMonitor(link: handle, searchInterval: .milliseconds(10))
+        let monitor = BrushMonitor(link: handle, searchInterval: .milliseconds(200))
         let run = Task { await monitor.run(handle: nil, sessions: store.closures) }
         while monitor.status != .connected { try await Task.sleep(for: .milliseconds(1)) }
         try await script()
@@ -34,7 +38,7 @@ struct BrushMonitorTests {
     }
 
     private func wait(until isDone: () -> Bool) async throws {
-        let deadline = ContinuousClock.now + .seconds(3)
+        let deadline = ContinuousClock.now + .seconds(10)
         while !isDone(), ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(1)) }
     }
 
@@ -73,6 +77,60 @@ struct BrushMonitorTests {
         #expect(handle.clockWrites == 1)
     }
 
+    @Test func datesASessionThatTheHandleListsShortlyAfterTheRoutine() async throws {
+        let handle = SimulatedHandle(sessions: 3, state: .running, routine: .running)
+        store.newestSaved = 3
+        try await connect(to: handle, until: { store.newestSaved == 4 && handle.clockWrites > 0 }, during: {
+            handle.completeRoutine()
+            try await Task.sleep(for: .milliseconds(40))
+            handle.storeSession()
+        })
+        #expect(store.hasDates(for: 4 ... 4))
+        #expect(handle.clockWrites == 1)
+    }
+
+    @Test func stopsTheLoadWhenABrushingStarts() async throws {
+        let handle = SimulatedHandle(sessions: 7)
+        handle.onRequest = { if $0 == 5 { handle.startMotor() } }
+        try await connect(to: handle, until: { store.sessions.count == 7 }, during: {
+            try await Task.sleep(for: .milliseconds(300))
+            #expect(handle.requests < 9)
+            #expect(store.sessions.isEmpty)
+            handle.completeRoutine()
+        })
+        #expect(store.hasDates(for: 1 ... 7))
+    }
+
+    @Test func loadsASessionAgainWhenTheConnectionDropsDuringItsLastRecord() async throws {
+        let handle = SimulatedHandle(sessions: 1)
+        handle.onRequest = { if $0 == 3 { handle.disconnect() } }
+        try await connect(to: handle, until: { !store.sessions.isEmpty })
+        #expect(store.hasDates(for: 1 ... 1))
+        #expect(store.sessions.first?.pressureSeconds == 0)
+    }
+
+    @Test func loadsTheSessionsOnceAfterTheMemoryOfTheHandleWasReset() async throws {
+        let handle = SimulatedHandle(sessions: 3)
+        store.newestSaved = 50
+        try await connect(to: handle, until: { handle.clockWrites > 0 })
+        let requests = handle.requests
+        try await connect(to: handle, until: { true })
+        #expect(store.hasDates(for: 1 ... 3))
+        #expect(handle.requests == requests)
+    }
+
+    @Test func doesNotSaveSessionsForTheHandleOfTheLastConnection() async throws {
+        let handle = SimulatedHandle(sessions: 3)
+        try await connect(to: handle, until: { true }, during: {
+            try await wait { store.sessions.count == 3 }
+            handle.refused = [.serialNumber]
+            handle.storeSession()
+            handle.disconnect()
+            try await Task.sleep(for: .milliseconds(1500))
+        })
+        #expect(store.hasDates(for: 1 ... 3))
+    }
+
     @Test func datesTheNewestSessionWhenItIsReadableLater() async throws {
         let handle = SimulatedHandle(sessions: 4)
         handle.damaged = [4]
@@ -109,14 +167,6 @@ struct BrushMonitorTests {
         handle.refused = [.routineState]
         try await connect(to: handle, until: { store.sessions.count == 3 })
         #expect(store.hasDates(for: 1 ... 3))
-        #expect(handle.clockWrites == 0)
-    }
-
-    @Test func doesNotLoadSessionsOfAHandleWithoutAnIdentity() async throws {
-        let handle = SimulatedHandle(sessions: 3)
-        handle.refused = [.serialNumber]
-        try await connect(to: handle, until: { true }, during: { try await Task.sleep(for: .milliseconds(500)) })
-        #expect(store.sessions.isEmpty)
         #expect(handle.clockWrites == 0)
     }
 

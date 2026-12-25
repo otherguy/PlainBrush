@@ -84,8 +84,10 @@ public struct HandleReading: Equatable, Sendable {
 
     public var segmentCount: Int { mode?.segmentCount ?? 6 }
 
-    /// Removes the values that are only true during a connection.
+    /// Removes the values that are only true during a connection. The next one can be to another handle.
     mutating func endConnection() {
+        serialNumber = nil
+        newestSession = nil
         state = nil
         routineState = nil
         elapsed = nil

@@ -11,8 +11,10 @@ public final class BrushMonitor {
 
     /// Where the sessions of a handle go. The closures run on the main actor.
     public struct SessionStore {
-        /// The number of the newest session that is already saved for the handle.
+        /// The number of the newest session in the last save for the handle. After a reset of its memory, the handle
+        /// starts again at 1, so this is not always the highest number.
         let newestSaved: (HandleReading) -> Int?
+        /// Gets at least one session, the newest first.
         let save: ([StoredSession], HandleReading) -> Void
 
         public init(newestSaved: @escaping (HandleReading) -> Int?, save: @escaping ([StoredSession], HandleReading) -> Void) {
@@ -43,7 +45,7 @@ public final class BrushMonitor {
     /// The time between two looks for a session that the handle is about to store.
     private let searchInterval: Duration
 
-    public init(link: any HandleConnection = BrushLink(), searchInterval: Duration = .seconds(5)) {
+    public init(link: any HandleConnection, searchInterval: Duration = .seconds(5)) {
         self.link = link
         self.searchInterval = searchInterval
     }
@@ -176,11 +178,15 @@ public final class BrushMonitor {
         if newestSaved > newest { newestSaved = 0 }
         if newestSaved < newest {
             let sessions = try await sessions(from: newest, downTo: newestSaved, clock: clock)
-            store.save(sessions, reading)
+            if !sessions.isEmpty { store.save(sessions, reading) }
             // Without its date now, the newest session needs this clock at the next load.
             guard sessions.first?.number == newest else { return }
         }
         guard abs(clock.offset) > 30, hadStoredAllSessions else { return }
+        // The handle reports an idle routine shortly before it lists the session, so look again after a while. A brushing
+        // that starts ends the wait, because its pressure stream starts only after this load.
+        let end = ContinuousClock.now + searchInterval
+        while ContinuousClock.now < end, !reading.isBrushing { try await Task.sleep(for: .milliseconds(50)) }
         try await reading.apply(link.read(.newestSession), from: .newestSession)
         guard reading.newestSession == newest else { return try await load(store) }
         if reading.hasStoredAllSessions { try await link.setClock(to: .now) }

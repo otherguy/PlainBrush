@@ -55,9 +55,11 @@ struct Probe {
     /// Runs the monitor of the app and prints each change.
     static func monitor(_ link: BrushLink, seconds: Int, sessions count: Int) async {
         let monitor = BrushMonitor(link: link)
+        var newestSaved: Int?
         let store = BrushMonitor.SessionStore(
-            newestSaved: { reading in reading.newestSession.map { max(0, $0 - count) } },
+            newestSaved: { reading in newestSaved ?? reading.newestSession.map { max(0, $0 - count) } },
             save: { sessions, reading in
+                newestSaved = sessions.first?.number
                 for session in sessions { print(summary(of: session, on: reading.model)) }
             }
         )

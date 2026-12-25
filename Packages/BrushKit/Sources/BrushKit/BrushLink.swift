@@ -1,38 +1,14 @@
+#if canImport(CoreBluetooth)
 import CoreBluetooth
 import Foundation
-
-public enum BrushError: Error, Equatable {
-    case bluetoothOff
-    case notAllowed
-    case unsupported
-    case notConnected
-    case missing(CharacteristicID)
-    case notWritable(CharacteristicID)
-    case timedOut(String)
-    /// The handle sent a record that is damaged or has a layout that this version does not know.
-    case unreadable(session: Int)
-    case interrupted
-    case busy(String)
-    case disconnected
-}
 
 /// A connection to a handle over Bluetooth.
 @MainActor
 public final class BrushLink: NSObject, HandleConnection {
-    public enum Event {
-        case found(name: String, signal: Int, manufacturerData: Data)
-        case connected(name: String)
-        case disconnected((any Error)?)
-        case read(CharacteristicID, Data)
-        case notified(CharacteristicID, Data)
-        case wrote(CharacteristicID, Data)
-        case transferred(session: Int, type: Int, header: Data, pieces: [Data], status: Int?)
-    }
-
     /// The service that a handle advertises while it is awake.
     public static let advertisedService = CBUUID(string: CharacteristicID.philipsBase + "0001")
 
-    public var onEvent: ((Event) -> Void)?
+    public var onEvent: ((ConnectionEvent) -> Void)?
     public var onDisconnect: (() -> Void)?
     public let recordTimeout = Duration.seconds(8)
 
@@ -234,3 +210,15 @@ extension BrushLink: @preconcurrency CBPeripheralDelegate {
         }
     }
 }
+
+public extension CharacteristicID {
+    init(_ uuid: CBUUID) {
+        let text = uuid.uuidString.uppercased()
+        if text.hasPrefix(Self.philipsBase) {
+            rawValue = String(text.suffix(4))
+        } else {
+            rawValue = text.count == 4 ? text : String(text.prefix(8))
+        }
+    }
+}
+#endif

@@ -89,6 +89,7 @@ struct HandleReadingTests {
     }
 }
 
+#if canImport(CoreBluetooth)
 @MainActor
 struct BrushLinkTests {
     @Test(arguments: [CharacteristicID.routineIDs, .intensity, .handleState, .routineState, "4420"])
@@ -96,3 +97,4 @@ struct BrushLinkTests {
         await #expect(throws: BrushError.notWritable(id)) { try await BrushLink().write(Data([0]), to: id) }
     }
 }
+#endif

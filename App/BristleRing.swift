@@ -23,7 +23,8 @@ struct BristleRing: View {
 
     init(head: BrushHead, sessions: [StoredSession]) {
         let own = sessions.filter { $0.head?.chipID == head.chipID }.reversed()
-        // Two-minute sessions stand for the use that no session explains, for example because the handle no longer keeps it.
+        // Two-minute bristles stand for the use that no session of this head explains: a session that the handle no
+        // longer keeps or stored without a head, and the extra wear of too much pressure.
         let unexplained = head.useSeconds - own.reduce(0) { $0 + $1.duration }
         used = Array(
             repeating: Bristle(duration: BrushHead.sessionSeconds, hadTooMuchPressure: false),

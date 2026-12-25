@@ -109,23 +109,24 @@ public struct BrushHead: Equatable, Sendable {
         }
     }
 
-    /// The days until the limit when the brushing goes on as before.
-    /// A head that is new gets the pace of all sessions, because its own ones do not show it yet.
+    /// The days until the limit when the use goes on as in the last 30 days, or nil until three days have passed.
+    ///
+    /// Too much pressure adds wear to the brushing time, so the count of the head gives the pace. A head that is new
+    /// gets the brushing time of all sessions, because its count does not show a pace yet.
     func daysLeft(after sessions: [StoredSession], now: Date) -> Double? {
-        let own = sessions.filter { $0.head?.chipID == chipID }
-        guard let pace = Self.secondsPerDay(of: own, now: now) ?? Self.secondsPerDay(of: sessions, now: now) else { return nil }
-        return Double(max(0, limitSeconds - useSeconds)) / pace
-    }
-
-    /// The brushing time per day in the last 30 days, or nil before the third day.
-    private static func secondsPerDay(of sessions: [StoredSession], now: Date) -> Double? {
-        let day = 86400.0
-        let recent = sessions.compactMap { session in session.startedAt.map { (start: $0, duration: session.duration) } }
-            .filter { $0.start <= now && $0.start > now.addingTimeInterval(-30 * day) }
+        let recent = sessions.compactMap { session in session.startedAt.map { (start: $0, session: session) } }
+            .filter { $0.start <= now && $0.start > now.addingTimeInterval(-30 * 86400) }
             .sorted { $0.start < $1.start }
-        guard let first = recent.first, now.timeIntervalSince(first.start) >= 3 * day else { return nil }
+        func perDay(_ seconds: Int, since start: Date?) -> Double? {
+            guard let start, seconds > 0 else { return nil }
+            let days = now.timeIntervalSince(start) / 86400
+            return days >= 3 ? Double(seconds) / days : nil
+        }
         // The first session only starts the count, because its day began before it.
-        let seconds = recent.dropFirst().reduce(0) { $0 + $1.duration }
-        return seconds > 0 ? Double(seconds) / (now.timeIntervalSince(first.start) / day) : nil
+        let own = recent.first { $0.session.head?.chipID == chipID }
+        let use = own?.session.head.map { useSeconds - $0.useSeconds } ?? 0
+        let brushing = recent.dropFirst().reduce(0) { $0 + $1.session.duration }
+        guard let pace = perDay(use, since: own?.start) ?? perDay(brushing, since: recent.first?.start) else { return nil }
+        return Double(max(0, limitSeconds - useSeconds)) / pace
     }
 }

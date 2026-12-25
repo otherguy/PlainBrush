@@ -4,10 +4,10 @@ import Foundation
 /// Answers like a handle whose clock was never set. The captures of an HX991X are the model for the order of its answers.
 @MainActor
 final class SimulatedHandle: HandleConnection {
-    var onEvent: ((BrushLink.Event) -> Void)?
+    var onEvent: ((ConnectionEvent) -> Void)?
     var onDisconnect: (() -> Void)?
     private(set) var isConnected = false
-    let recordTimeout = Duration.milliseconds(60)
+    let recordTimeout = Duration.milliseconds(200)
 
     /// Called with the number of record requests so far.
     var onRequest: ((Int) -> Void)?
@@ -18,6 +18,7 @@ final class SimulatedHandle: HandleConnection {
     /// The routine records of these sessions arrive damaged.
     var damaged: Set<Int> = []
     private(set) var clockWrites = 0
+    private(set) var requests = 0
 
     private var values: [CharacteristicID: Data] = [.modelNumber: Data("HX991X".utf8), .serialNumber: Data("TEST".utf8)]
     private var clockOffset = Date.now.timeIntervalSince1970 - 28_000_000
@@ -26,7 +27,6 @@ final class SimulatedHandle: HandleConnection {
     private let startOfBrushing: Int
     private var listeners: [UUID: (CharacteristicID, Data) -> Void] = [:]
     private var selectedSession = 0
-    private var requests = 0
 
     init(sessions count: Int, state: HandleState = .standby, routine: RoutineState = .idle) {
         startOfBrushing = 28_000_000 - 40
@@ -39,6 +39,18 @@ final class SimulatedHandle: HandleConnection {
     private var clock: Int { Int(Date.now.timeIntervalSince1970 - clockOffset) }
 
     // MARK: What happens at the handle
+
+    func startMotor() {
+        notify(.routineState, Data([1]))
+        notify(.handleState, Data([2]))
+    }
+
+    /// The end of a routine of full length. The handle lists its session a moment later.
+    func completeRoutine() {
+        notify(.routineState, Data([3]))
+        notify(.routineState, Data([0]))
+        notify(.handleState, Data([1]))
+    }
 
     func stopMotor() {
         notify(.routineState, Data([2]))
@@ -88,7 +100,12 @@ final class SimulatedHandle: HandleConnection {
             clockOffset = Date.now.timeIntervalSince1970 - TimeInterval(value.number!)
         case .selectedSession: selectedSession = value.number!
         case .recordType: values[id] = value
-        case .sessionControl: sendRecord(RecordType(rawValue: values[.recordType]!.number!)!, of: selectedSession)
+        case .sessionControl:
+            let type = RecordType(rawValue: values[.recordType]!.number!)!, session = selectedSession
+            Task {
+                try? await Task.sleep(for: .milliseconds(2))
+                sendRecord(type, of: session)
+            }
         default: break
         }
     }
@@ -114,7 +131,7 @@ final class SimulatedHandle: HandleConnection {
     private func sendRecord(_ type: RecordType, of session: Int) {
         requests += 1
         onRequest?(requests)
-        guard !silent.contains(type) else { return }
+        guard isConnected, !silent.contains(type) else { return }
         guard let start = starts[session] else { return notify(.sessionControl, Data([1])) }
         var record = Data(count: type == .head ? 16 : 9)
         if type == .routine {

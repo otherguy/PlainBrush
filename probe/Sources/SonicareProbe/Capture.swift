@@ -25,7 +25,7 @@ final class Capture {
         }
     }
 
-    func record(_ event: BrushLink.Event) {
+    func record(_ event: ConnectionEvent) {
         switch event {
         case let .found(name, signal, manufacturerData):
             print("Found \(name) at \(signal) dBm")

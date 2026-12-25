@@ -4,6 +4,7 @@
 
 # Match stock SwiftLint style rules.
 --trailing-commas never
+--ifdef no-indent
 --disable wrapMultilineStatementBraces
 
 # Keep short conditions and closures on one line.

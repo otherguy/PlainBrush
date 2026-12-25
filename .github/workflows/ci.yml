@@ -40,33 +40,14 @@ jobs:
           python3 -m pip install --disable-pip-version-check yamllint==1.38.0
           yamllint --strict -c .yamllint.yml .
 
+  # Mac runners are too expensive, so only the code without Bluetooth and UI is tested here.
   test:
-    runs-on: xcode-27
-    timeout-minutes: 30
-    env:
-      # project.xcproj needs Xcode 27.2 or later.
-      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
 
-      - name: Install XcodeGen
-        uses: jdx/mise-action@v5
-        with:
-          install_args: xcodegen
-
-      - name: The committed project matches project.yml
+      - name: BrushKit unit tests
         run: |
-          xcodegen generate --quiet
-          git status --porcelain
-          test -z "$(git status --porcelain)"
-
-      - name: BrushKit tests
-        run: swift test --package-path Packages/BrushKit
-
-      - name: Build the app
-        run: >-
-          xcodebuild build -project PlainBrush.xcodeproj -scheme PlainBrush
-          -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO
-
-      - name: Build the probe
-        run: swift build --package-path probe
+          swift --version
+          swift test --package-path Packages/BrushKit

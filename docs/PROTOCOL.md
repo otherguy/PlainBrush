@@ -111,7 +111,7 @@ All numbers are little-endian. Philips characteristics use the base `477ea600-a2
 ### Values
 
 - **Handle state `4010`:** 0 off, 1 standby, 2 running, 3 charging, 4 shutdown, 7 background. Seen: 1, 2, 7.
-- **Routine state `4082`:** 0 idle, 1 running, 2 paused, 3 complete, 4 ended early. Seen: 0, 1, 2, 4.
+- **Routine state `4082`:** 0 idle, 1 running, 2 paused, 3 complete, 4 ended early. Seen: all.
 - **Mode `4080`:** 0 Clean (120 s), 1 White+ (160 s), 2 Gum Health, 3 Deep Clean+ (180 s). Seen live: 0. Seen in
   sessions: 0, 1, 3. The IDs in `4022` use other numbers: there, Deep Clean+ is 4.
 - **Intensity `40B0`:** 0 low, 1 medium, 2 high. Seen: 2.
@@ -139,13 +139,18 @@ values 300 and 310. The highest value without it was 263. Other projects give th
 The app writes `02` to `4110` to cancel (Android notes). We never sent it.
 
 The header has 8 bytes: 0-1 session ID, 2-3 data length, 4-5 always 0, 6-7 checksum. The checksum is CRC-16 with
-polynomial 0x1021 and start value 0xFFFF. Length and checksum leave out byte 0 of the data. They match in all 49
+polynomial 0x1021 and start value 0xFFFF. Length and checksum leave out byte 0 of the data. They match in all 91
 transfers.
 
 The newest ID is in `40D0`, and the oldest ID seen is 1. ID 0 gives status 1 without data, so the probe stops at ID 1.
-A session was not listed 6.8 s after the motor stopped, but was
-after 36 s. The probe read `40D0` once per second at that time, so it is not known whether the brush also reports the new
-ID by itself. An app must read `40D0` again until the ID changes. During a transfer the brush repeats the old ID.
+During a transfer the brush repeats the newest ID. When the brush lists a new session depends on the end of the routine:
+
+- **Full routine (sessions 9 and 10):** `4082` changed to 3 and then, within 30 ms, to 0. The brush reported the new ID
+  by itself 60 ms after that. So `4082` is already idle for a moment while the new session is still missing.
+- **Pause (sessions 7 and 8):** the session was not listed 6.8 s after the motor stopped, but was after 36 s. It is not
+  known whether the brush reports this ID by itself, so an app must read `40D0` again until the ID changes.
+- **Change of the mode in a pause:** 8 s of Deep Clean+ and then a change to Clean gave no stored session. The head
+  still counted the 8 s.
 
 | Record | Layout (byte 0 was always 0, probably a chunk number) |
 | --- | --- |
@@ -157,7 +162,8 @@ Evidence for these layouts:
 
 - The clock value is the session start: for session 7 it is within 1 s of the motor start that we saw live.
 - Session 7 has 0.20 s of too much pressure. The live stream showed state 2 for 0.21 s.
-- The three pressure levels add up to the total in all six records that were read.
+- Session 9 has 5.70 s of too much pressure. The live stream showed state 2 for 5.76 s, in four parts.
+- The three pressure levels add up to the total in all records that were read.
 - The motor counter `4040` rose by 61 s during the 61 s session.
 - Session 8, the first after the clock was set, has the Unix time of the motor start, also within 1 s.
 - The brush ended the paused routine and stored session 8 30.4 s after the motor stopped.
@@ -171,12 +177,14 @@ can show the wear of each head, also when the head is not on the brush.
 - **Remaining life:** limit - use, both in seconds. The limit is in `4280` and the use in `4290` while a head is on.
 - **Limit:** 21 600 s (6 hours). philips_sonicare_ble reports the same value for every head seen so far. This is 180
   sessions of 2 minutes, or 3 months with two sessions per day. The manual also says 3 months.
-- **Result here:** 1527 s of use after session 8. This is 7 % worn, with about 167 sessions of 2 minutes left.
+- **Result here:** 1803 s of use after session 10. This is 8 % worn, with 164 sessions of 2 minutes left.
 - **Update:** the use rose from 1478 s to 1527 s when the motor stopped, for a session of 48 s.
 - **The count is probably in the head, not in the handle:** it was 1051 s after session 2, but this handle had stored
   only 29 s of brushing by then.
-- **Pressure:** the manual says that wear depends on time and pressure. The count rose by about 1 per second of
-  brushing, so it seems to hold time only. The app can add the pressure from record type 5.
+- **Pressure adds wear:** the manual says that wear depends on time and pressure, and the count agrees. Two full Clean
+  sessions of 120 s ran one after the other with the same head. The one with 5.7 s of too much pressure (session 9)
+  raised the count by 147 s, the one without (session 10) by 120 s. The rule is not known: 1.2 s of too much pressure in
+  session 5 added at most 1 s.
 - **Kind of head:** type 1 and ring ID 10, which is a black Optimal White (W).
 - **Sessions 5 and 7 have no chip ID.** Both stopped early. philips_sonicare_ble says that the brush stores such a
   session after about 30 s, and without the head if it was removed before. The head still counted session 5.

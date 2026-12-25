@@ -1,10 +1,20 @@
 import Foundation
 
+public enum ConnectionEvent {
+    case found(name: String, signal: Int, manufacturerData: Data)
+    case connected(name: String)
+    case disconnected((any Error)?)
+    case read(CharacteristicID, Data)
+    case notified(CharacteristicID, Data)
+    case wrote(CharacteristicID, Data)
+    case transferred(session: Int, type: Int, header: Data, pieces: [Data], status: Int?)
+}
+
 /// One connection to a handle, with async reads, writes and subscriptions. `BrushLink` is the one over Bluetooth.
 @MainActor
 public protocol HandleConnection: AnyObject {
     /// Called for everything that happens on the connection.
-    var onEvent: ((BrushLink.Event) -> Void)? { get set }
+    var onEvent: ((ConnectionEvent) -> Void)? { get set }
     /// Called when a connection ends, also when Bluetooth is switched off.
     var onDisconnect: (() -> Void)? { get set }
     var isConnected: Bool { get }

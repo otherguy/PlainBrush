@@ -4,23 +4,37 @@ import Testing
 
 struct BrushHeadTests {
     let now = Date(timeIntervalSince1970: 1_800_000_000)
-    let head = BrushHead(chipID: Data([1]), kind: .white, ringID: 10, useSeconds: 3600, limitSeconds: 21600)!
+    let head = BrushHead(chipID: Data([1]), kind: .white, ringID: 10, useSeconds: 10800, limitSeconds: 21600)!
 
-    /// Sessions of the same length, evenly spread from the first day until now.
-    private func sessions(days: Double, perDay: Double, seconds: Int, chip: UInt8 = 1) -> [StoredSession] {
+    /// Sessions of the same length, evenly spread from the first day until now. The use of the head rises with each one.
+    private func sessions(
+        days: Double, perDay: Double, seconds: Int, chip: UInt8 = 1, use: Int = 10800, usePerSession: Int? = nil
+    ) -> [StoredSession] {
         (0 ... Int(days * perDay)).map { index in
             StoredSession(
                 number: index, startedAt: now.addingTimeInterval(-Double(index) / perDay * 86400), duration: seconds,
-                pressureSeconds: 0, head: .init(chipID: Data([chip]), kind: .white, ringID: 10, useSeconds: 0)
+                pressureSeconds: 0,
+                head: .init(chipID: Data([chip]), kind: .white, ringID: 10, useSeconds: use - index * (usePerSession ?? seconds))
             )
         }
     }
 
-    /// 18000 s are left.
-    @Test(arguments: [(2.0, 120, 75.0), (2.0, 180, 50.0), (1.0, 120, 150.0), (3.0, 60, 100.0)])
+    /// 10800 s are left.
+    @Test(arguments: [(2.0, 120, 45.0), (2.0, 180, 30.0), (1.0, 120, 90.0), (3.0, 60, 60.0)])
     func countsTheDaysFromThePaceOfTheUser(perDay: Double, seconds: Int, days: Double) throws {
         let left = try #require(head.daysLeft(after: sessions(days: 20, perDay: perDay, seconds: seconds), now: now))
         #expect(abs(left - days) < 0.01)
+    }
+
+    @Test func followsTheCountOfTheHeadWhenItRisesFasterThanTheBrushing() throws {
+        let left = try #require(head.daysLeft(after: sessions(days: 20, perDay: 2, seconds: 120, usePerSession: 150), now: now))
+        #expect(abs(left - 36) < 0.01)
+    }
+
+    @Test func countsTheSessionsForWhichTheHandleReadNoHead() throws {
+        var sessions = sessions(days: 20, perDay: 2, seconds: 120)
+        for index in sessions.indices where index % 4 == 0 { sessions[index].head = nil }
+        #expect(try abs(#require(head.daysLeft(after: sessions, now: now)) - 45) < 0.01)
     }
 
     /// Two sessions of two minutes on each day.
@@ -30,17 +44,17 @@ struct BrushHeadTests {
     ] as [(Int, DateComponents?)])
     func showsTheTimeInTheUnitThatFits(use: Int, time: DateComponents?) throws {
         let head = try #require(BrushHead(chipID: Data([1]), kind: .white, ringID: 10, useSeconds: use + 1, limitSeconds: 21600))
-        #expect(head.timeLeft(after: sessions(days: 20, perDay: 2, seconds: 120), now: now) == time)
+        #expect(head.timeLeft(after: sessions(days: 20, perDay: 2, seconds: 120, use: use + 1), now: now) == time)
     }
 
     @Test func countsOnlyTheSessionsOfThisHead() throws {
-        let family = sessions(days: 20, perDay: 2, seconds: 120) + sessions(days: 20, perDay: 2, seconds: 120, chip: 2)
-        #expect(try abs(#require(head.daysLeft(after: family, now: now)) - 75) < 0.01)
+        let family = sessions(days: 20, perDay: 2, seconds: 120) + sessions(days: 25, perDay: 2, seconds: 120, chip: 2, use: 9000)
+        #expect(try abs(#require(head.daysLeft(after: family, now: now)) - 45) < 0.01)
     }
 
     @Test func aNewHeadGetsThePaceOfTheOldOne() throws {
         let sessions = sessions(days: 20, perDay: 2, seconds: 120, chip: 2)
-        #expect(try abs(#require(head.daysLeft(after: sessions, now: now)) - 75) < 0.01)
+        #expect(try abs(#require(head.daysLeft(after: sessions, now: now)) - 45) < 0.01)
     }
 
     @Test func leavesOutTheDaysWithoutEnoughSessions() {

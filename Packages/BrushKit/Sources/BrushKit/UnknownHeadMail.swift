@@ -4,6 +4,7 @@ import Foundation
 /// It leaves out the chip ID and the serial number, because they identify the user's own head and handle.
 public struct UnknownHeadMail: Sendable {
     public static let address = "alex@otherguy.dev"
+    private static let subject = "New brush head for Plain Brush"
 
     public let text: String
 
@@ -34,13 +35,16 @@ public struct UnknownHeadMail: Sendable {
         """
     }
 
+    /// The whole e-mail as text, for people without a mail app on the device.
+    public var copy: String { "\(Self.address)\n\(Self.subject)\n\n\(text)" }
+
     /// Opens the default mail app with a draft. Nothing is sent before the user sends it there.
     public var url: URL {
         var parts = URLComponents()
         parts.scheme = "mailto"
         parts.path = Self.address
         parts.queryItems = [
-            URLQueryItem(name: "subject", value: "New brush head for Plain Brush"),
+            URLQueryItem(name: "subject", value: Self.subject),
             URLQueryItem(name: "body", value: text.replacing("\n", with: "\r\n"))
         ]
         return parts.url!

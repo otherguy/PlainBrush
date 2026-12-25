@@ -1,5 +1,3 @@
-import CoreBluetooth
-
 /// A characteristic of the brush, named by the last four digits of its UUID.
 /// Identifiers outside the Philips and Bluetooth SIG ranges keep their first eight digits.
 public struct CharacteristicID: RawRepresentable, Hashable, Sendable, ExpressibleByStringLiteral, CustomStringConvertible {
@@ -9,15 +7,6 @@ public struct CharacteristicID: RawRepresentable, Hashable, Sendable, Expressibl
 
     public init(rawValue: String) { self.rawValue = rawValue }
     public init(stringLiteral value: String) { rawValue = value }
-
-    public init(_ uuid: CBUUID) {
-        let text = uuid.uuidString.uppercased()
-        if text.hasPrefix(Self.philipsBase) {
-            rawValue = String(text.suffix(4))
-        } else {
-            rawValue = text.count == 4 ? text : String(text.prefix(8))
-        }
-    }
 
     public var description: String { rawValue }
 

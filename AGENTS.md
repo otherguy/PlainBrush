@@ -10,6 +10,8 @@
 
 - Run `mise install` and `lefthook install` once for each checkout. The hooks run the linters and tests of
   `.github/workflows/ci.yml`.
+- GitHub Actions uses Linux runners only, because Mac runners are too expensive. It runs the linters and the BrushKit
+  unit tests, so BrushKit must compile without CoreBluetooth. Build the app and the probe on this Mac before a push.
 - BrushKit: `swift test --package-path Packages/BrushKit`. No test needs a toothbrush.
 - App on a simulator: `xcode-runner xcode build --sim <task> -project PlainBrush.xcodeproj -scheme PlainBrush`.
 - 3D models: change `Models3D/*.sculta`, then run `Models3D/build.sh`, which writes `App/Models/`. The number of `tufts`

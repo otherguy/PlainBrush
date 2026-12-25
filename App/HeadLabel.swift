@@ -60,7 +60,7 @@ struct HeadLabel: View {
             Text("Send the data of this head to the developer, so that a later version knows it. You can read and change the email before you send it. It has no serial number.")
         }
         .alert("No Mail App", isPresented: $hasNoMailApp) {
-            Button("Copy Text") { UIPasteboard.general.string = mail.text }
+            Button("Copy Text") { UIPasteboard.general.string = mail.copy }
                 .keyboardShortcut(.defaultAction)
             Button("Cancel", role: .cancel) {}
         } message: {
