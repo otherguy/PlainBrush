@@ -151,27 +151,26 @@ private struct SessionRow: View {
     let mode: BrushingMode?
 
     var body: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
+        VStack(spacing: 2) {
+            HStack(alignment: .firstTextBaseline) {
                 Text(start, format: .dateTime.weekday().day().month().hour().minute())
-                    .font(.subheadline.weight(.medium))
-                if let mode { Text(mode.name).font(.footnote).foregroundStyle(.secondaryInk) }
+                Spacer()
+                Text(Duration.seconds(session.duration), format: .time(pattern: .minuteSecond)).monospacedDigit()
             }
-            Spacer()
-            VStack(alignment: .trailing, spacing: 2) {
-                Text(Duration.seconds(session.duration), format: .time(pattern: .minuteSecond))
-                    .font(.subheadline.weight(.medium))
-                    .monospacedDigit()
+            .font(.subheadline.weight(.medium))
+            HStack(alignment: .firstTextBaseline) {
+                if let mode { Text(mode.name).foregroundStyle(.secondaryInk) }
+                Spacer()
                 if let pressure = session.pressureSeconds, session.hadTooMuchPressure {
                     // Not a label: a list gives its symbol too much space, and starts the line below the row at its text.
-                    HStack(spacing: 6) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Image(systemName: "exclamationmark.triangle.fill").accessibilityHidden(true)
                         Text("**\(max(1, Int(pressure.rounded())))s** excessive pressure")
                     }
-                    .font(.footnote)
                     .foregroundStyle(.warning)
                 }
             }
+            .font(.footnote)
         }
         .accessibilityElement(children: .combine)
     }
