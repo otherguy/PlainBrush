@@ -98,7 +98,9 @@ exclude this cause. For an app this means: a connection that stays open in the b
 
 ## Connection
 
-- The brush advertises as `Philips Sonicare` when it is awake. A press of the power button wakes it.
+- The brush advertises as `Philips Sonicare` when it is awake. A movement of the handle wakes it, and so does the power
+  button, which also starts the motor. philips_sonicare_ble says the same about other models: pick the brush up from the
+  charger or turn it on. It also says that a brush on its charging stand is not reachable.
 - No pairing prompt was needed. The Mac then listed the brush as a known device, so it probably paired silently.
 - Subscribe to a characteristic immediately after the connection. Other projects report a disconnect after about 6 s
   without this.

@@ -84,7 +84,7 @@ struct ContentView: View {
         }
         .sheet(isPresented: $showsSettings) { SettingsPage(library: library, accessories: accessories) }
         .alert("The Brush Was Not Added", isPresented: $accessories.hasFailed) {} message: {
-            Text("Press the power button on your brush, hold it near this device and try again.")
+            Text("Pick up your brush or turn it on, hold it near this device and try again.")
         }
         .alert("The Brush Cannot Be Saved", isPresented: $cannotSave) {} message: {
             Text("Free some storage on this device, then open the app again.")

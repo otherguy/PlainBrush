@@ -116,7 +116,7 @@ private struct ConnectionLabel: View {
         case .connected: Label("Connected", systemImage: "checkmark.circle.fill")
         case .bluetoothOff: Label("Turn on Bluetooth to connect to your brush", systemImage: "exclamationmark.triangle.fill")
         case .unsupported: Label("This device has no Bluetooth", systemImage: "exclamationmark.triangle.fill")
-        case .searching: Label("Press the power button on your brush", systemImage: "power")
+        case .searching: Label("Pick up your brush to connect", systemImage: "antenna.radiowaves.left.and.right")
         case .notAllowed: Label("iOS no longer allows this brush. Add it again.", systemImage: "exclamationmark.triangle.fill")
         }
     }

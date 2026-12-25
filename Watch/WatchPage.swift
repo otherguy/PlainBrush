@@ -117,7 +117,7 @@ private struct Hint: View {
 
     private var label: Label<Text, Image> {
         switch status {
-        case .idle, .searching, .connected: Label("Press the power button on your brush", systemImage: "power")
+        case .idle, .searching, .connected: Label("Pick up your brush to connect", systemImage: "antenna.radiowaves.left.and.right")
         case .bluetoothOff: Label("Turn on Bluetooth to connect to your brush", systemImage: "exclamationmark.triangle.fill")
         case .notAllowed: Label("Allow Bluetooth for Plain Brush in the Settings app", systemImage: "exclamationmark.triangle.fill")
         case .unsupported: Label("This device has no Bluetooth", systemImage: "exclamationmark.triangle.fill")

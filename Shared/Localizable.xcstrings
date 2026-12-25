@@ -2338,6 +2338,88 @@
         }
       }
     },
+    "Pick up your brush or turn it on, hold it near this device and try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nimm deine Zahnbürste in die Hand oder schalte sie ein, halte sie in die Nähe dieses Geräts und versuche es erneut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prenez votre brosse en main ou allumez-la, approchez-la de cet appareil et réessayez."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toma tu cepillo o enciéndelo, acércalo a este dispositivo e inténtalo de nuevo."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vezmite kefku do ruky alebo ju zapnite, podržte ju pri tomto zariadení a skúste to znova."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vezměte kartáček do ruky nebo ho zapněte, podržte ho u tohoto zařízení a zkuste to znovu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prendi in mano lo spazzolino o accendilo, avvicinalo a questo dispositivo e riprova."
+          }
+        }
+      }
+    },
+    "Pick up your brush to connect" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nimm deine Zahnbürste zum Verbinden in die Hand"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prenez votre brosse en main pour la connecter"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toma tu cepillo para conectarlo"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vezmite kefku do ruky, aby sa pripojila"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vezměte kartáček do ruky, aby se připojil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prendi in mano lo spazzolino per connetterlo"
+          }
+        }
+      }
+    },
     "Pink" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2457,88 +2539,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Premi meno"
-          }
-        }
-      }
-    },
-    "Press the power button on your brush" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Drücke die Einschalttaste deiner Zahnbürste"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appuyez sur le bouton marche de votre brosse"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pulsa el botón de encendido de tu cepillo"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stlačte tlačidlo zapnutia na kefke"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stiskněte tlačítko zapnutí na kartáčku"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Premi il pulsante di accensione dello spazzolino"
-          }
-        }
-      }
-    },
-    "Press the power button on your brush, hold it near this device and try again." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Drücke die Einschalttaste deiner Zahnbürste, halte sie in die Nähe dieses Geräts und versuche es erneut."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appuyez sur le bouton marche de votre brosse, approchez-la de cet appareil et réessayez."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pulsa el botón de encendido de tu cepillo, acércalo a este dispositivo e inténtalo de nuevo."
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stlačte tlačidlo zapnutia na kefke, podržte ju pri tomto zariadení a skúste to znova."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stiskněte tlačítko zapnutí na kartáčku, podržte ho u tohoto zařízení a zkuste to znovu."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Premi il pulsante di accensione dello spazzolino, avvicinalo a questo dispositivo e riprova."
           }
         }
       }
