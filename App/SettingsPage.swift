@@ -53,9 +53,10 @@ struct SettingsPage: View {
             }
             ShareLink("Export Sessions", item: SessionTable(text: library.table()), preview: SharePreview(Text(verbatim: "Plain Brush.csv")))
         } header: {
-            Text("Your Data")
+            Text("Your Data").foregroundStyle(.secondaryInk)
         } footer: {
             Text("The app writes the time of each brushing to Apple Health and reads nothing from it. The export is a CSV file with all sessions.")
+                .foregroundStyle(.secondaryInk)
         }
     }
 
@@ -67,12 +68,13 @@ struct SettingsPage: View {
             Link("Source Code", destination: Self.project)
             Link("Licenses", destination: Self.project.appending(path: "blob/main/NOTICES.md"))
         } header: {
-            Text("About")
+            Text("About").foregroundStyle(.secondaryInk)
         } footer: {
             Text("""
             Plain Brush is an independent project. It is not affiliated with Philips. Philips and Sonicare are trademarks of \
             Koninklijke Philips N.V.
             """)
+            .foregroundStyle(.secondaryInk)
         }
     }
 
@@ -94,6 +96,7 @@ private struct ModelList: View {
                 The app knows the other models from reports of other projects. Other Sonicare toothbrushes with Bluetooth can \
                 work too, but some values can be missing.
                 """)
+                .foregroundStyle(.secondaryInk)
             }
         }
         .scrollContentBackground(.hidden)
@@ -148,7 +151,7 @@ private struct HandleSection: View {
                     Text("Try again in a moment.")
                 }
         } header: {
-            handle.title.map { Text(verbatim: $0) } ?? Text("Your Brush")
+            (handle.title.map { Text(verbatim: $0) } ?? Text("Your Brush")).foregroundStyle(.secondaryInk)
         }
     }
 
