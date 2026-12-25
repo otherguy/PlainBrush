@@ -18,6 +18,15 @@ enum HandleColor: String, CaseIterable {
     var light: CGColor {
         self == .blue ? .hex(0x7FD0F5) : .hex(0xFFFFFF)
     }
+
+    /// The colour of the battery sign: yellow below 20 %, amber below 10 %.
+    func batteryLight(level: Int?) -> CGColor {
+        switch level ?? 100 {
+        case ..<10: .hex(0xFF7A00)
+        case ..<20: .hex(0xFFD60A)
+        default: light
+        }
+    }
 }
 
 extension CGColor {

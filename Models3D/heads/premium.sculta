@@ -1,0 +1,7 @@
+# Premium Plaque Control and Premium White: pentagons on a soft plate.
+# A pentagon that points up, or down with a turn of 180 degrees.
+def penta(places, r, turn, length) = union([tuft([(x + r * sin(i * 0.4 * pi + turn), z + r * cos(i * 0.4 * pi + turn)) for i in range(5)], length) for (x, z) in places])
+tufts1 = union([penta([(0, 280.4)], 2.2, pi, 11.6), penta([(0, 254.6)], 2.1, pi, 11.6)])
+tufts2 = penta([(-3.9, 277.9), (3.9, 277.9), (-3.4, 257.0), (3.4, 257.0)], 1.5, pi, 11)
+tufts3 = penta([(-5.0, 273.9), (5.0, 273.9), (-5.6, 270.0), (5.6, 270.0), (-5.5, 265.6), (5.5, 265.6), (-4.7, 261.3), (4.7, 261.3)], 1.5, 0, 11)
+tufts4 = union([penta([(0, 275.6), (0, 263.3)], 1.95, 0, 10), penta([(0, 271.6), (0, 259.2)], 1.95, pi, 10), penta([(-2.05, 267.5)], 1.95, pi / 2, 10), penta([(2.05, 267.5)], 1.95, 0 - pi / 2, 10)])

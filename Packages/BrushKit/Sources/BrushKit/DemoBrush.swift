@@ -1,0 +1,30 @@
+import Foundation
+
+/// A handle with a brush head and sessions that exist only in the app, for people without a brush and for previews.
+public struct DemoBrush: Sendable {
+    public let reading: HandleReading
+    /// The newest session first, two on each day.
+    public let sessions: [StoredSession]
+
+    public init(ringID: Int = 10, battery: Int = 82, sessionCount: Int = 26, now: Date = .now) {
+        let chip = Data([4, 1, 2, 3, 4, 5, 6])
+        let durations = [120, 118, 180, 121, 64, 120, 176, 95, 120, 133, 180, 120, 31]
+        sessions = (0 ..< sessionCount).map { index in
+            StoredSession(
+                number: sessionCount - index, startedAt: now.addingTimeInterval(-Double(index) * 43200 - 3600),
+                duration: durations[index % durations.count], pressureSeconds: index % 5 == 2 ? 4 : 0,
+                head: .init(chipID: chip, kind: .white, ringID: ringID, useSeconds: 0)
+            )
+        }
+        var reading = HandleReading()
+        for (id, value) in [
+            (.modelNumber, Data("HX991X".utf8)), (.firmware, Data("1.7.3".utf8)), (.battery, Data([UInt8(battery)])), (.mode, Data([1])),
+            (.intensity, Data([2])), (.headChip, chip), (.headKind, Data([1])),
+            (.headRing, .littleEndian(ringID, bytes: 2)), (.headLimit, .littleEndian(21600, bytes: 2)),
+            (.headUse, .littleEndian(sessions.reduce(0) { $0 + $1.duration }, bytes: 2))
+        ] as [(CharacteristicID, Data)] {
+            reading.apply(value, from: id)
+        }
+        self.reading = reading
+    }
+}

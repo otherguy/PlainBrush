@@ -1,3 +1,4 @@
+import BrushKit
 import RealityKit
 import SwiftUI
 
@@ -6,12 +7,14 @@ import SwiftUI
 struct FloatingBrush: View {
     let handle: String
     let color: HandleColor
-    let head: String?
+    /// The charge in percent.
+    let battery: Int?
+    let head: HeadLook?
 
     @GestureState(resetTransaction: Transaction(animation: .spring(duration: 0.5, bounce: 0.3))) private var drag = CGSize.zero
 
     var body: some View {
-        BrushScene(handle: handle, color: color, head: head, drag: drag)
+        BrushScene(handle: handle, color: color, battery: color.batteryLight(level: battery), head: head, drag: drag)
             .contentShape(.rect)
             .gesture(DragGesture(minimumDistance: 0).updating($drag) { value, drag, transaction in
                 drag = value.translation
@@ -24,12 +27,14 @@ struct FloatingBrush: View {
 private struct BrushScene: View, Animatable {
     let handle: String
     let color: HandleColor
-    let head: String?
+    let battery: CGColor
+    let head: HeadLook?
     var drag: CGSize
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Turns with the drag. The brush inside it floats.
     @State private var stand = Entity()
+    @State private var isLoaded = false
 
     nonisolated var animatableData: CGSize.AnimatableData {
         get { drag.animatableData }
@@ -44,10 +49,13 @@ private struct BrushScene: View, Animatable {
         } update: { _ in
             stand.orientation = BrushPose.orientation(draggedBy: drag)
         }
-        .task(id: "\(handle) \(color) \(head ?? "") \(reduceMotion)") {
-            guard let brush = try? await BrushEntity.make(handle: handle, color: color, head: head) else { return }
+        .opacity(isLoaded ? 1 : 0)
+        .animation(.easeOut(duration: 0.4), value: isLoaded)
+        .task(id: [handle, color, battery, head, reduceMotion] as [AnyHashable]) {
+            guard let brush = try? await BrushEntity.make(handle: handle, color: color, battery: battery, head: head) else { return }
             brush.transform = BrushPose.floating(isRaised: false)
             stand.children.replaceAll([brush])
+            isLoaded = true
             if !reduceMotion, let animation = try? BrushPose.animation() { brush.playAnimation(animation) }
         }
     }
@@ -90,6 +98,6 @@ enum BrushPose {
 }
 
 #Preview {
-    FloatingBrush(handle: "diamondclean-9000", color: .purple, head: "head-optimal-white")
+    FloatingBrush(handle: "diamondclean-9000", color: .purple, battery: 82, head: DemoBrush().reading.head.map(HeadLook.init))
         .background(.page)
 }

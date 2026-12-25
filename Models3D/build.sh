@@ -5,11 +5,23 @@ cd "$(dirname "$0")"
 work=$(mktemp -d)
 trap 'rm -r "$work"' EXIT
 mkdir -p ../App/Models
-for source in *.sculta; do
-  name=${source%.sculta}
-  sculta eval --strict --scene --smooth 40 --out "$work/$name.glb" "$source" > /dev/null
-  python3 -I glb_to_usda.py "$work/$name.glb" "$work/$name.usda"
-  usdcat "$work/$name.usda" --out "$work/$name.usdc"
-  (cd "$work" && usdzip "$name.usdz" "$name.usdc" > /dev/null)
-  mv "$work/$name.usdz" ../App/Models/
+
+# Builds the model with this name from the script on standard input.
+build() {
+  sculta eval --strict --scene --smooth 40 --out "$work/$1.glb" - > /dev/null
+  python3 -I glb_to_usda.py "$work/$1.glb" "$work/$1.usda"
+  usdcat "$work/$1.usda" --out "$work/$1.usdc"
+  (cd "$work" && usdzip "$1.usdz" "$1.usdc" > /dev/null)
+  mv "$work/$1.usdz" ../App/Models/
+}
+
+build diamondclean-9000 < diamondclean-9000.sculta
+for head in all-in-one diamond gum inter optimal premium round sensitive tongue; do
+  cat heads/neck.sculta "heads/$head.sculta" | build "head-$head"
+done
+for head in diamond inter; do
+  {
+    cat heads/neck.sculta "heads/$head.sculta" heads/compact.sculta
+    sed -nE 's/^(tufts[0-9]) = .*/\1 = compact(\1)/p' "heads/$head.sculta"
+  } | build "head-$head-compact"
 done

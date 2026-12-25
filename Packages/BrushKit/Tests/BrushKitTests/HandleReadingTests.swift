@@ -37,7 +37,7 @@ struct HandleReadingTests {
         #expect(head.sessionsLeft == 167)
         #expect(head.sessionLimit == 180)
         #expect((head.wear * 100).rounded() == 7)
-        #expect(head.product == HeadProduct("Optimal White", black: true))
+        #expect(head.product == HeadProduct(.optimalWhite, black: true))
     }
 
     @Test func hasNoHeadWhenTheChipIsAllZeros() {
@@ -64,6 +64,7 @@ struct HandleReadingTests {
     func knowsWhenAllSessionsAreStored(routineState: String, isStored: Bool) {
         #expect(HandleReading.diamondClean9000([.handleState: "01", .routineState: routineState]).hasStoredAllSessions == isStored)
         #expect(!HandleReading.diamondClean9000([.handleState: "02", .routineState: routineState]).hasStoredAllSessions)
+        #expect(!HandleReading.diamondClean9000([.handleState: "01"]).hasStoredAllSessions)
     }
 
     @Test func aWornOutHeadHasNoSessionsLeft() throws {

@@ -1,3 +1,4 @@
+import BrushKit
 import SwiftUI
 
 /// A session that wore the brush head.
@@ -15,9 +16,22 @@ struct BristleRing: View {
     /// The longest routine of a handle in seconds. It fills the ring up to its edge.
     private nonisolated static let longestSession = 180
 
-    /// The oldest session first.
-    let used: [Bristle]
-    let sessionsLeft: Int
+    /// The sessions that wore this head, the oldest first.
+    private let used: [Bristle]
+    private let sessionsLeft: Int
+    private let timeText: String?
+
+    init(head: BrushHead, sessions: [StoredSession]) {
+        let own = sessions.filter { $0.head?.chipID == head.chipID }.reversed()
+        // Two-minute sessions stand for the use that no session explains, for example because the handle no longer keeps it.
+        let unexplained = head.useSeconds - own.reduce(0) { $0 + $1.duration }
+        used = Array(
+            repeating: Bristle(duration: BrushHead.sessionSeconds, hadTooMuchPressure: false),
+            count: max(0, unexplained / BrushHead.sessionSeconds)
+        ) + own.map { Bristle(duration: $0.duration, hadTooMuchPressure: ($0.pressureSeconds ?? 0) > 0) }
+        sessionsLeft = head.sessionsLeft
+        timeText = head.timeLeft(after: sessions).flatMap { DateComponentsFormatter.localizedString(from: $0, unitsStyle: .full) }
+    }
 
     private var isWornOutSoon: Bool { sessionsLeft <= Self.lastSessions }
 
@@ -58,31 +72,37 @@ struct BristleRing: View {
                 Text("sessions left")
                     .font(.footnote)
                     .foregroundStyle(.secondaryInk)
+                if let timeText {
+                    Text("≈ \(timeText)")
+                        .font(.footnote.weight(.semibold))
+                        .padding(.top, 4)
+                }
             }
             .foregroundStyle(isWornOutSoon ? .warning : .ink)
+            // Large text shrinks before it touches the bristles.
+            .lineLimit(1)
+            .minimumScaleFactor(0.4)
+            .padding(54)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Brush head")
-        .accessibilityValue(
+        .accessibilityValue(spokenValue)
+    }
+
+    private var spokenValue: Text {
+        let counts = Text(
             "\(sessionsLeft) sessions left, \(used.count) used, \(used.count(where: \.hadTooMuchPressure)) with too much pressure"
         )
-    }
-}
-
-extension [Bristle] {
-    /// Sessions for previews and the demo brush.
-    static func sample(_ count: Int) -> [Bristle] {
-        (0 ..< count).map { index in
-            Bristle(duration: [120, 118, 180, 121, 64, 120, 176, 95, 120, 133, 180, 120, 31][index % 13], hadTooMuchPressure: index % 5 == 2)
-        }
+        return timeText.map { Text("\(counts), enough for about \($0)") } ?? counts
     }
 }
 
 #Preview("New, used, worn") {
     VStack {
-        BristleRing(used: [], sessionsLeft: 180)
-        BristleRing(used: .sample(68), sessionsLeft: 112)
-        BristleRing(used: .sample(156), sessionsLeft: 24)
+        ForEach([0, 68, 154], id: \.self) { count in
+            let demo = DemoBrush(sessionCount: count)
+            if let head = demo.reading.head { BristleRing(head: head, sessions: demo.sessions) }
+        }
     }
     .padding()
     .background(.page)

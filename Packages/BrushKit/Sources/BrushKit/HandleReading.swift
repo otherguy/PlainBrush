@@ -15,9 +15,7 @@ public enum Intensity: Int, Codable, Sendable {
 }
 
 public struct Pressure: Equatable, Sendable {
-    /// The highest value seen without the "too high" state was 263, the lowest with it 300. The unit is not confirmed.
-    public static let limit = 300
-
+    /// The unit is not confirmed.
     public let value: Int
     public let isTooHigh: Bool
 
@@ -63,8 +61,8 @@ public struct HandleReading: Equatable, Sendable {
     var hasStoredAllSessions: Bool {
         guard !isBrushing else { return false }
         return switch routineState {
-        case .running, .paused, .complete: false
-        case .idle, .endedEarly, nil: true
+        case .idle, .endedEarly: true
+        case .running, .paused, .complete, nil: false
         }
     }
 

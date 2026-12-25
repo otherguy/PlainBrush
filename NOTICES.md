@@ -1,8 +1,9 @@
 # Notices
 
 The mode tables and the brush head types in BrushKit come from
-[philips_sonicare_ble](https://github.com/mtheli/philips_sonicare_ble). The names of the brush head rings come from
-[python-sonicare](https://github.com/joushx/python-sonicare). Both use the MIT License.
+[philips_sonicare_ble](https://github.com/mtheli/philips_sonicare_ble). The names of the brush head rings 1 to 15 come
+from [python-sonicare](https://github.com/joushx/python-sonicare). Both use the MIT License. `docs/PROTOCOL.md` names the
+sources of the other rings.
 
 ## philips_sonicare_ble
 

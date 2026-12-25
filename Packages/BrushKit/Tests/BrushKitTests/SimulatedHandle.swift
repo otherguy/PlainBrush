@@ -1,0 +1,135 @@
+@testable import BrushKit
+import Foundation
+
+/// Answers like a handle whose clock was never set. The captures of an HX991X are the model for the order of its answers.
+@MainActor
+final class SimulatedHandle: HandleConnection {
+    var onEvent: ((BrushLink.Event) -> Void)?
+    var onDisconnect: (() -> Void)?
+    private(set) var isConnected = false
+    let recordTimeout = Duration.milliseconds(60)
+
+    /// Called with the number of record requests so far.
+    var onRequest: ((Int) -> Void)?
+    /// Reads of these values fail while the connection stays.
+    var refused: Set<CharacteristicID> = []
+    /// Requests for records of these types get no answer.
+    var silent: Set<RecordType> = []
+    /// The routine records of these sessions arrive damaged.
+    var damaged: Set<Int> = []
+    private(set) var clockWrites = 0
+
+    private var values: [CharacteristicID: Data] = [.modelNumber: Data("HX991X".utf8), .serialNumber: Data("TEST".utf8)]
+    private var clockOffset = Date.now.timeIntervalSince1970 - 28_000_000
+    /// The start of each stored session on the clock of the handle.
+    private var starts: [Int: Int] = [:]
+    private let startOfBrushing: Int
+    private var listeners: [UUID: (CharacteristicID, Data) -> Void] = [:]
+    private var selectedSession = 0
+    private var requests = 0
+
+    init(sessions count: Int, state: HandleState = .standby, routine: RoutineState = .idle) {
+        startOfBrushing = 28_000_000 - 40
+        for number in 1 ... count { starts[number] = startOfBrushing - (count - number + 1) * 40000 }
+        values[.newestSession] = .littleEndian(count, bytes: 2)
+        values[.handleState] = Data([UInt8(state.rawValue)])
+        values[.routineState] = Data([UInt8(routine.rawValue)])
+    }
+
+    private var clock: Int { Int(Date.now.timeIntervalSince1970 - clockOffset) }
+
+    // MARK: What happens at the handle
+
+    func stopMotor() {
+        notify(.routineState, Data([2]))
+        notify(.handleState, Data([1]))
+    }
+
+    /// The end of a pause.
+    func endRoutine() {
+        notify(.routineState, Data([4]))
+        notify(.handleState, Data([7]))
+        notify(.routineState, Data([0]))
+    }
+
+    /// Stores the brushing that was in progress at the start of the test, and does not report it.
+    func storeSession() {
+        let number = starts.count + 1
+        starts[number] = startOfBrushing
+        values[.newestSession] = .littleEndian(number, bytes: 2)
+    }
+
+    // MARK: Connection
+
+    func powerOn() async throws {}
+    func find(_: UUID?, timeout _: Duration?) async throws {}
+    func connect(timeout _: Duration?) async throws { isConnected = true }
+
+    func disconnect() {
+        isConnected = false
+        onDisconnect?()
+    }
+
+    func has(_: CharacteristicID) -> Bool { true }
+    func subscribe(_: CharacteristicID) async throws { try await wait() }
+
+    func read(_ id: CharacteristicID) async throws -> Data {
+        try await wait()
+        if refused.contains(id) { throw BrushError.timedOut("read \(id)") }
+        return id == .clock ? .littleEndian(clock, bytes: 4) : values[id] ?? Data([0])
+    }
+
+    func write(_ value: Data, to id: CharacteristicID) async throws {
+        guard CharacteristicID.writable.contains(id) else { throw BrushError.notWritable(id) }
+        try await wait()
+        switch id {
+        case .clock:
+            clockWrites += 1
+            clockOffset = Date.now.timeIntervalSince1970 - TimeInterval(value.number!)
+        case .selectedSession: selectedSession = value.number!
+        case .recordType: values[id] = value
+        case .sessionControl: sendRecord(RecordType(rawValue: values[.recordType]!.number!)!, of: selectedSession)
+        default: break
+        }
+    }
+
+    func addListener(_ listener: @escaping (CharacteristicID, Data) -> Void) -> UUID {
+        let token = UUID()
+        listeners[token] = listener
+        return token
+    }
+
+    func removeListener(_ token: UUID) { listeners[token] = nil }
+
+    private func wait() async throws {
+        guard isConnected else { throw BrushError.notConnected }
+        try await Task.sleep(for: .milliseconds(1))
+    }
+
+    private func notify(_ id: CharacteristicID, _ value: Data) {
+        values[id] = value
+        for listener in listeners.values { listener(id, value) }
+    }
+
+    private func sendRecord(_ type: RecordType, of session: Int) {
+        requests += 1
+        onRequest?(requests)
+        guard !silent.contains(type) else { return }
+        guard let start = starts[session] else { return notify(.sessionControl, Data([1])) }
+        var record = Data(count: type == .head ? 16 : 9)
+        if type == .routine {
+            record = .littleEndian(start, bytes: 4)
+            record.append(.littleEndian(session, bytes: 2))
+            record.append(Data(hex: "780078000002"))
+        }
+        var header = Data.littleEndian(session, bytes: 2)
+        header.append(.littleEndian(record.count, bytes: 4))
+        header.append(.littleEndian(checksum(record), bytes: 2))
+        if type == .routine, damaged.contains(session) { record[0] ^= 0xFF }
+        notify(.selectedSession, header)
+        notify(.sessionData, Data([0]) + record)
+        notify(.sessionControl, Data([0]))
+        // The handle repeats the number of its newest session after each transfer.
+        notify(.newestSession, values[.newestSession]!)
+    }
+}

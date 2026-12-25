@@ -62,10 +62,9 @@ let characteristicNames: [CharacteristicID: String] = [
 
 func describe(_ id: CharacteristicID, _ data: Data) -> String {
     switch id.rawValue {
-    case "2A24" ... "2A29", "4240", "42B0": (String(bytes: data, encoding: .utf8) ?? "").trimmingCharacters(in: .controlCharacters)
+    case "2A24" ... "2A29", "4240", "42B0": data.text
     case "4130": describeSensorFrame(data)
-    case _ where (1 ... 4).contains(data.count): data.littleEndian(0 ..< data.count).map(String.init) ?? ""
-    default: ""
+    default: data.number.map(String.init) ?? ""
     }
 }
 

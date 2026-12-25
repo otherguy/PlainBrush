@@ -61,6 +61,20 @@ public struct StoredSession: Equatable, Sendable {
     /// Nil when the clock of the handle was not set at that time.
     public internal(set) var startedAt: Date?
 
+    /// A session that no handle stored.
+    init(number: Int, startedAt: Date, duration: Int, pressureSeconds: Double, head: HeadUse) {
+        self.number = number
+        self.startedAt = startedAt
+        self.duration = duration
+        self.pressureSeconds = pressureSeconds
+        self.head = head
+        clockStamp = Int(startedAt.timeIntervalSince1970)
+        target = 120
+        intensity = .high
+        modeNumber = 0
+        routineID = 0
+    }
+
     /// Reads a record of type 0. Returns nil for a layout that this version does not know.
     init?(routine record: Data) {
         guard let stamp = record.littleEndian(0 ..< 4), let number = record.littleEndian(4 ..< 6),
@@ -97,11 +111,6 @@ public struct ClockReading: Equatable, Sendable {
 
     public let handle: Int
     public let device: Date
-
-    public init(handle: Int, device: Date) {
-        self.handle = handle
-        self.device = device
-    }
 
     /// Seconds that the handle is behind this device.
     public var offset: TimeInterval { device.timeIntervalSince1970 - TimeInterval(handle) }

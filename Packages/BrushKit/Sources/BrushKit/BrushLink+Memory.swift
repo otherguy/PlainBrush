@@ -1,7 +1,7 @@
 import Foundation
 
 /// The session memory, the sensor stream and the clock.
-public extension BrushLink {
+public extension HandleConnection {
     func subscribeToMemory() async throws {
         for id in [CharacteristicID.selectedSession, .sessionData, .sessionControl] { try await subscribe(id) }
     }
@@ -22,7 +22,7 @@ public extension BrushLink {
     private func detail(_ type: RecordType, of session: Int, while isWanted: () -> Bool) async throws -> Data? {
         do {
             return try await record(type, of: session, while: isWanted)
-        } catch BrushError.unreadable {
+        } catch BrushError.unreadable, BrushError.timedOut {
             return nil
         }
     }
@@ -51,7 +51,7 @@ public extension BrushLink {
         }
         defer { removeListener(listener) }
         try await write(Data([0]), to: .sessionControl)
-        let deadline = ContinuousClock.now + .seconds(8)
+        let deadline = ContinuousClock.now + recordTimeout
         while transfer.status == nil, ContinuousClock.now < deadline, isConnected {
             guard isWanted() else { throw BrushError.interrupted }
             try await Task.sleep(for: .milliseconds(20))

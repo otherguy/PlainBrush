@@ -1,11 +1,18 @@
 import SwiftUI
 
+extension ShapeStyle where Self == LinearGradient {
+    /// Pastel sky blue that turns into turquoise.
+    static var page: LinearGradient {
+        LinearGradient(colors: [Color(cgColor: .hex(0xC6EAF7)), Color(cgColor: .hex(0xD6F5EE))], startPoint: .top, endPoint: .bottom)
+    }
+}
+
+/// Text has a contrast of at least 4.5 on the page, and each bristle has one of about 3.
 extension ShapeStyle where Self == Color {
-    static var page: Color { Color(red: 0.961, green: 0.969, blue: 0.965) }
-    static var ink: Color { Color(red: 0.106, green: 0.122, blue: 0.118) }
-    static var secondaryInk: Color { Color(red: 0.353, green: 0.388, blue: 0.376) }
-    static var fresh: Color { Color(red: 0.055, green: 0.502, blue: 0.376) }
-    static var warning: Color { Color(red: 0.639, green: 0.255, blue: 0.059) }
-    static var pressure: Color { Color(red: 0.86, green: 0.51, blue: 0.0) }
-    static var used: Color { Color(red: 0.663, green: 0.702, blue: 0.686) }
+    static var ink: Color { Color(cgColor: .hex(0x16262C)) }
+    static var secondaryInk: Color { Color(cgColor: .hex(0x44575F)) }
+    static var fresh: Color { Color(cgColor: .hex(0x00786F)) }
+    static var warning: Color { Color(cgColor: .hex(0xA3410F)) }
+    static var pressure: Color { Color(cgColor: .hex(0xC96A00)) }
+    static var used: Color { Color(cgColor: .hex(0x6F8A93)) }
 }

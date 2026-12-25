@@ -53,7 +53,8 @@ targets:
         LSApplicationCategoryType: public.app-category.healthcare-fitness
         NSBluetoothAlwaysUsageDescription: >-
           Plain Brush connects to your toothbrush to show your brushing and the wear of the brush head.
-        UILaunchScreen: {}
+        UILaunchScreen:
+          UIColorName: Launch
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIUserInterfaceStyle: Light
     settings:

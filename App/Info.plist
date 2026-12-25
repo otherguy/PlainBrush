@@ -27,7 +27,10 @@
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Plain Brush connects to your toothbrush to show your brushing and the wear of the brush head.</string>
 	<key>UILaunchScreen</key>
-	<dict/>
+	<dict>
+		<key>UIColorName</key>
+		<string>Launch</string>
+	</dict>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>

@@ -1,3 +1,4 @@
+import CoreText
 import RealityKit
 import SwiftUI
 
@@ -8,43 +9,49 @@ enum BrushEntity {
     static let height: Float = 0.284
 
     /// Returns a brush whose centre is the origin, so that it turns and floats around its middle.
-    static func make(handle: String, color: HandleColor, head: String?) async throws -> Entity {
+    static func make(handle: String, color: HandleColor, battery: CGColor, head: HeadLook?) async throws -> Entity {
+        // These two take the most time.
+        async let environment = EnvironmentResource(equirectangular: studio())
+        async let handleModel = Entity(named: handle)
+        let surface = try await surface(color)
+
         let brush = Entity()
-        for name in [handle, head].compactMap(\.self) {
-            let model = try await Entity(named: name)
+        let light = Entity()
+        try await light.components.set(ImageBasedLightComponent(source: .single(environment), intensityExponent: 1.35))
+        brush.addChild(light)
+        func add(_ model: Entity, material: (String) -> PhysicallyBasedMaterial) {
             model.position.y = -height / 2
+            model.forEachDescendant { part in
+                guard part.components.has(ModelComponent.self) else { return }
+                part.components[ModelComponent.self]?.materials = [material(part.name)]
+                part.components.set(ImageBasedLightReceiverComponent(imageBasedLight: light))
+            }
             brush.addChild(model)
         }
-        let light = Entity()
-        try await light.components.set(ImageBasedLightComponent(
-            source: .single(EnvironmentResource(equirectangular: studio())), intensityExponent: 1.35
-        ))
-        brush.addChild(light)
-        let surface = try await surface(color)
-        brush.forEachDescendant { part in
-            guard part.components.has(ModelComponent.self) else { return }
-            part.components[ModelComponent.self]?.materials = [material(ofPart: part.name, color: color, surface: surface)]
-            part.components.set(ImageBasedLightReceiverComponent(imageBasedLight: light))
+        try await add(handleModel) { handlePart($0, color: color, battery: battery, surface: surface) }
+        if let head {
+            let neck = try await neck(head), bristles = try await texture(bristles())
+            try await add(Entity(named: head.model)) { headPart($0, of: head, neck: neck, bristles: bristles) }
         }
         return brush
     }
 
-    private static func material(
-        ofPart name: String, color: HandleColor, surface: PhysicallyBasedMaterial
+    // MARK: Handle
+
+    private static func handlePart(
+        _ name: String, color: HandleColor, battery: CGColor, surface: PhysicallyBasedMaterial
     ) -> PhysicallyBasedMaterial {
         switch name {
         case "body", "buttons": surface
         case "sign": material(.hex(0xBFAE9B), metallic: 0.6, roughness: 0.4)
-        case "intensity1", "intensity2", "intensity3", "mode1", "battery": glowing(color.light)
+        case "intensity1", "intensity2", "intensity3", "mode1": glowing(color.light)
+        case "battery": glowing(battery)
         case "mode2", "mode3", "mode4": material(.hex(0x9A97A3), metallic: 0, roughness: 0.5)
-        case "collar", "shaft": material(.hex(0xE3CFC4), metallic: 1, roughness: 0.15)
-        case "tufts": material(.hex(0xF2F5F7), metallic: 0, roughness: 0.55)
-        case "diamond": material(.hex(0x6B7882), metallic: 0, roughness: 0.55)
-        default: material(.hex(0x0B0C0D), metallic: 0, roughness: 0.22, clearcoat: 0.8)
+        default: material(.hex(0xE3CFC4), metallic: 1, roughness: 0.15)
         }
     }
 
-    /// The satin surface of the handle. The models use the height as texture coordinate.
+    /// The satin surface of the handle. The texture covers the front view of the model.
     private static func surface(_ color: HandleColor) async throws -> PhysicallyBasedMaterial {
         let context = bitmap(width: 4, height: 512)
         let gradient = CGGradient(
@@ -56,11 +63,74 @@ enum BrushEntity {
             gradient, start: .zero, end: CGPoint(x: 0, y: 512 * 0.182 / 0.2), options: .drawsAfterEndLocation
         )
         var surface = material(.hex(0xFFFFFF), metallic: 0.15, roughness: 0.4, clearcoat: 0.3)
-        surface.baseColor.texture = try await .init(TextureResource(
-            image: context.makeImage()!, options: .init(semantic: .color)
-        ))
+        surface.baseColor.texture = try await texture(context)
         return surface
     }
+
+    // MARK: Head
+
+    private static func headPart(
+        _ name: String, of head: HeadLook, neck: PhysicallyBasedMaterial, bristles: MaterialParameters.Texture
+    ) -> PhysicallyBasedMaterial {
+        if let index = head.tufts.indices.first(where: { name == "tufts\($0 + 1)" }) {
+            var tuft = material(.hex(head.tufts[index]), metallic: 0, roughness: 0.6)
+            tuft.baseColor.texture = bristles
+            return tuft
+        }
+        if name == "plate", let plate = head.plate { return material(.hex(plate), metallic: 0, roughness: 0.3, clearcoat: 0.4) }
+        return neck
+    }
+
+    /// The glossy neck with its letters. The texture covers the front view of the head, which is 19 mm wide and 99.6 mm high.
+    private static func neck(_ head: HeadLook) async throws -> PhysicallyBasedMaterial {
+        let scale: CGFloat = 16
+        let context = bitmap(width: Int(19 * scale), height: Int(99.6 * scale))
+        context.setFillColor(.hex(head.isBlack ? 0x0B0C0D : 0xF1F3F3))
+        context.fill(CGRect(x: 0, y: 0, width: context.width, height: context.height))
+        let system = CTFontCreateUIFontForLanguage(.emphasizedSystem, 6.6 * scale, nil)!
+        let letters = CTLineCreateWithAttributedString(NSAttributedString(string: head.letters, attributes: [
+            .init(kCTFontAttributeName as String): CTFontCreateCopyWithSymbolicTraits(system, 0, nil, .traitItalic, .traitItalic) ?? system,
+            .init(kCTForegroundColorAttributeName as String): CGColor.hex(head.isBlack ? 0xC3C8CC : 0x5C646B)
+        ]))
+        let bounds = CTLineGetImageBounds(letters, context)
+        // The neck is wide enough for two letters 10 mm above its foot.
+        context.textPosition = CGPoint(x: 9.5 * scale - bounds.midX, y: 10 * scale - bounds.midY)
+        CTLineDraw(letters, context)
+        var neck = material(.hex(0xFFFFFF), metallic: 0, roughness: 0.22, clearcoat: 0.8)
+        neck.baseColor.texture = try await texture(context)
+        return neck
+    }
+
+    /// The bristles of a tuft: dots for their ends, and lines that become darker towards the plate for their sides.
+    /// `glb_to_usda.py` describes the map.
+    private static func bristles() -> CGContext {
+        let context = bitmap(width: 33 * 16, height: 35 * 16)
+        // From here on, all sizes are in millimetres.
+        context.scaleBy(x: 16, y: 16)
+        func gray(_ value: CGFloat) -> CGColor { CGColor(gray: value, alpha: 1) }
+        context.setFillColor(gray(0.82))
+        context.fill(CGRect(x: 0, y: 0, width: 33, height: 35))
+        for row in 0 ..< 100 {
+            let line = CGRect(x: 20, y: CGFloat(row) * 0.35, width: 13, height: 0.35)
+            for column in 0 ..< 57 {
+                let left = (CGFloat(column) + (row.isMultiple(of: 2) ? 0 : 0.5)) * 0.35
+                context.setFillColor(gray(.random(in: 0.94 ... 1)))
+                context.fillEllipse(in: CGRect(x: left, y: line.minY, width: 0.33, height: 0.33))
+            }
+            let shade = CGFloat.random(in: 0.86 ... 1)
+            context.saveGState()
+            context.clip(to: line)
+            context.drawLinearGradient(
+                CGGradient(
+                    colorsSpace: CGColorSpaceCreateDeviceGray(), colors: [gray(shade * 0.3), gray(shade)] as CFArray, locations: nil
+                )!, start: line.origin, end: CGPoint(x: line.minX + 9, y: line.minY), options: .drawsAfterEndLocation
+            )
+            context.restoreGState()
+        }
+        return context
+    }
+
+    // MARK: Materials
 
     private static func material(
         _ color: CGColor, metallic: Float, roughness: Float, clearcoat: Float = 0
@@ -72,6 +142,10 @@ enum BrushEntity {
         material.clearcoat = .init(floatLiteral: clearcoat)
         material.clearcoatRoughness = 0.12
         return material
+    }
+
+    private static func texture(_ context: CGContext) async throws -> MaterialParameters.Texture {
+        try await .init(TextureResource(image: context.makeImage()!, options: .init(semantic: .color)))
     }
 
     private static func glowing(_ color: CGColor) -> PhysicallyBasedMaterial {

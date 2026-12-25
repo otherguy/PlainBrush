@@ -177,9 +177,32 @@ can show the wear of each head, also when the head is not on the brush.
   only 29 s of brushing by then.
 - **Pressure:** the manual says that wear depends on time and pressure. The count rose by about 1 per second of
   brushing, so it seems to hold time only. The app can add the pressure from record type 5.
-- **Kind of head:** type 1 and ring ID 10. python-sonicare lists them as "Adaptive White" and "Optimal White, black".
+- **Kind of head:** type 1 and ring ID 10, which is a black Optimal White (W).
 - **Sessions 5 and 7 have no chip ID.** Both stopped early. philips_sonicare_ble says that the brush stores such a
   session after about 30 s, and without the head if it was removed before. The head still counted session 5.
+
+The ring ID in `42C0` names the product. Only 10 is tested here.
+
+| Ring ID | Product | Letters on the neck | Sources |
+| --- | --- | --- | --- |
+| 1, 2 | Premium Plaque Control, white and black | C3 | 1, 2 |
+| 3, 4 | Premium Gum Care, white and black | G3 | 1, 2 |
+| 5, 6 | Premium White, white and black | W3 | 1, 2 |
+| 7 | Optimal Plaque Control | C2 | 1, 2 |
+| 8 | Optimal Gum Care | G2 | 1, 2 |
+| 9, 10 | Optimal White, white and black | W | 1, 2 |
+| 11 | Optimal White, compact | Wc, newer packages say W2c | 1, 2 |
+| 12, 13 | InterCare, standard and compact | i, not confirmed for 13 | 1, 2 |
+| 14, 15 | TongueCare+, white and black | T1 | 1, 2 |
+| 16, 17 | Premium All-in-One, white and black | A3 | 2, 3 |
+| 18 | SimplyClean | C1 | 2 |
+| 19 | ProResults | C1 | 2 |
+| 20, 21 | Sensitive, white and black | S2 | 2 |
+| 22 | Gentle Clean | not known | 2 |
+
+The sources are python-sonicare (1), [flipper-sonicare][flipper] (2) and [sonicare-reset][reset] (3). The letters and
+the patterns of the bristles come from the product pages of Philips. The last two projects have no licence, so the app
+uses only these facts.
 
 ### Clock
 
@@ -208,6 +231,7 @@ The probe refuses to write to all of these.
 - What the record types 1, 2, 3, 6 and 7 hold on this brush.
 - What the official app shows as settings for this model. A screenshot of its settings page answers this.
 - Whether `4420` changes a function on this model.
+- Whether other ring IDs exist. The app asks the user to report an unknown one by e-mail.
 - Whether Deep Clean+ still has 180 s without a connection, now that the clock is set.
 
 ## Probe
@@ -229,6 +253,8 @@ the brush.
 
 - [philips_sonicare_ble](https://github.com/mtheli/philips_sonicare_ble) (MIT), which lists HX991A as tested
 
+[flipper]: https://github.com/cristyanul/flipper-sonicare
+[reset]: https://github.com/Majklzbastlirny/sonicare-reset
 [store]: https://apps.apple.com/us/app/philips-sonicare/id1047099766
 [manual]: https://www.documents.philips.com/assets/20250114/ae19712c24954c2090e1b265002e7294.pdf
 [intensity]: https://www.usa.philips.com/c-f/XC000019727/how-do-i-change-the-intensity-settings-on-my-sonicare-toothbrush

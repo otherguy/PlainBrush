@@ -16,9 +16,9 @@ public enum BrushError: Error, Equatable {
     case disconnected
 }
 
-/// One Bluetooth connection to a handle, with async reads, writes and subscriptions.
+/// A connection to a handle over Bluetooth.
 @MainActor
-public final class BrushLink: NSObject {
+public final class BrushLink: NSObject, HandleConnection {
     public enum Event {
         case found(name: String, signal: Int, manufacturerData: Data)
         case connected(name: String)
@@ -32,17 +32,15 @@ public final class BrushLink: NSObject {
     /// The service that a handle advertises while it is awake.
     public static let advertisedService = CBUUID(string: CharacteristicID.philipsBase + "0001")
 
-    /// Called for everything that happens on the link.
     public var onEvent: ((Event) -> Void)?
+    public var onDisconnect: (() -> Void)?
+    public let recordTimeout = Duration.seconds(8)
 
     private var central: CBCentralManager?
     private var peripheral: CBPeripheral?
     private var characteristics: [CharacteristicID: CBCharacteristic] = [:]
     private var waiting: [String: CheckedContinuation<Data, any Error>] = [:]
     private var listeners: [UUID: (CharacteristicID, Data) -> Void] = [:]
-    private var disconnectHandlers: [UUID: () -> Void] = [:]
-
-    override public init() { super.init() }
 
     public var isConnected: Bool { peripheral?.state == .connected }
 
@@ -64,23 +62,17 @@ public final class BrushLink: NSObject {
 
     /// Selects the handle with this identifier, or the first handle that advertises.
     /// Waits until a handle is awake. A known handle is selected at once, and `connect` then waits for it.
-    public func find(_ identifier: UUID?, timeout: Duration? = nil) async throws {
+    public func find(_ identifier: UUID?, timeout: Duration?) async throws {
         guard let central else { throw BrushError.notConnected }
-        if let identifier, let known = central.retrievePeripherals(withIdentifiers: [identifier]).first {
-            peripheral = known
-            return
-        }
-        if let linked = central.retrieveConnectedPeripherals(withServices: [Self.advertisedService]).first {
-            peripheral = linked
-            return
-        }
-        peripheral = nil
+        peripheral = identifier.flatMap { central.retrievePeripherals(withIdentifiers: [$0]).first }
+            ?? central.retrieveConnectedPeripherals(withServices: [Self.advertisedService]).first
+        guard peripheral == nil else { return }
         defer { central.stopScan() }
         try await perform("find", timeout: timeout) { central.scanForPeripherals(withServices: [Self.advertisedService]) }
     }
 
     /// Connects and lists all characteristics. Without a timeout it waits until the handle wakes up.
-    public func connect(timeout: Duration? = nil) async throws {
+    public func connect(timeout: Duration?) async throws {
         guard let central, let peripheral else { throw BrushError.notConnected }
         peripheral.delegate = self
         characteristics = [:]
@@ -122,22 +114,13 @@ public final class BrushLink: NSObject {
         try await perform("write \(id)", timeout: .seconds(10)) { peripheral?.writeValue(value, for: item, type: .withResponse) }
     }
 
-    /// Calls the closure for each value that the handle sends by itself, until `removeListener`.
-    func addListener(_ listener: @escaping (CharacteristicID, Data) -> Void) -> UUID {
+    public func addListener(_ listener: @escaping (CharacteristicID, Data) -> Void) -> UUID {
         let token = UUID()
         listeners[token] = listener
         return token
     }
 
-    func removeListener(_ token: UUID) { listeners[token] = nil }
-
-    func addDisconnectHandler(_ handler: @escaping () -> Void) -> UUID {
-        let token = UUID()
-        disconnectHandlers[token] = handler
-        return token
-    }
-
-    func removeDisconnectHandler(_ token: UUID) { disconnectHandlers[token] = nil }
+    public func removeListener(_ token: UUID) { listeners[token] = nil }
 
     private func characteristic(_ id: CharacteristicID) throws -> CBCharacteristic {
         guard isConnected else { throw BrushError.notConnected }
@@ -188,9 +171,10 @@ extension BrushLink: @preconcurrency CBCentralManagerDelegate {
         case .poweredOn: finish("power", error: nil)
         case .unauthorized where CBManager.authorization != .notDetermined: failAll(BrushError.notAllowed)
         case .poweredOff, .resetting:
+            // CoreBluetooth drops the connection without a disconnect callback, and the peripheral is no longer valid.
+            peripheral = nil
             failAll(BrushError.bluetoothOff)
-            // CoreBluetooth drops the connection without a disconnect callback.
-            for handler in disconnectHandlers.values { handler() }
+            onDisconnect?()
         case .unsupported: failAll(BrushError.unsupported)
         default: break
         }
@@ -217,7 +201,7 @@ extension BrushLink: @preconcurrency CBCentralManagerDelegate {
     public func centralManager(_: CBCentralManager, didDisconnectPeripheral _: CBPeripheral, error: (any Error)?) {
         onEvent?(.disconnected(error))
         failAll(BrushError.disconnected)
-        for handler in disconnectHandlers.values { handler() }
+        onDisconnect?()
     }
 }
 

@@ -4,27 +4,67 @@ public enum HeadKind: Int, Codable, Sendable {
     case clean = 0, white, gums, tongue, allInOne, sensitive, withoutChip
 }
 
-/// The brush head product, from the ring ID in its chip. The names come from python-sonicare (MIT).
+/// A brush head product, from the ring ID in its chip. `docs/PROTOCOL.md` names the sources of the list.
 public struct HeadProduct: Equatable, Sendable {
-    public let name: String
+    /// The raw value is the name of the product.
+    public enum Series: String, Sendable {
+        case premiumPlaqueControl = "Premium Plaque Control"
+        case premiumGumCare = "Premium Gum Care"
+        case premiumWhite = "Premium White"
+        case optimalPlaqueControl = "Optimal Plaque Control"
+        case optimalGumCare = "Optimal Gum Care"
+        case optimalWhite = "Optimal White"
+        case interCare = "InterCare"
+        case tongueCare = "TongueCare+"
+        case premiumAllInOne = "Premium All-in-One"
+        case simplyClean = "SimplyClean"
+        case proResults = "ProResults"
+        case sensitive = "Sensitive"
+        case gentleClean = "Gentle Clean"
+    }
+
+    public let series: Series
     public let isBlack: Bool
     public let isCompact: Bool
 
-    init(_ name: String, black: Bool = false, compact: Bool = false) {
-        self.name = name
+    init(_ series: Series, black: Bool = false, compact: Bool = false) {
+        self.series = series
         isBlack = black
         isCompact = compact
     }
 
+    public var name: String { series.rawValue }
+
+    /// The letters on the neck of the head, or nil when they are not known.
+    public var letters: String? {
+        switch series {
+        case .premiumPlaqueControl: "C3"
+        case .premiumGumCare: "G3"
+        case .premiumWhite: "W3"
+        case .optimalPlaqueControl: "C2"
+        case .optimalGumCare: "G2"
+        case .optimalWhite: isCompact ? "Wc" : "W"
+        case .interCare: "i"
+        case .tongueCare: "T1"
+        case .premiumAllInOne: "A3"
+        case .simplyClean, .proResults: "C1"
+        case .sensitive: "S2"
+        case .gentleClean: nil
+        }
+    }
+
     static let byRingID: [Int: HeadProduct] = [
-        1: .init("Premium Plaque Control"), 2: .init("Premium Plaque Control", black: true),
-        3: .init("Premium Gum Care"), 4: .init("Premium Gum Care", black: true),
-        5: .init("Premium White"), 6: .init("Premium White", black: true),
-        7: .init("Optimal Plaque Control"), 8: .init("Optimal Gum Care"),
-        9: .init("Optimal White"), 10: .init("Optimal White", black: true),
-        11: .init("Optimal White", compact: true),
-        12: .init("InterCare"), 13: .init("InterCare", compact: true),
-        14: .init("TongueCare"), 15: .init("TongueCare", black: true)
+        1: .init(.premiumPlaqueControl), 2: .init(.premiumPlaqueControl, black: true),
+        3: .init(.premiumGumCare), 4: .init(.premiumGumCare, black: true),
+        5: .init(.premiumWhite), 6: .init(.premiumWhite, black: true),
+        7: .init(.optimalPlaqueControl), 8: .init(.optimalGumCare),
+        9: .init(.optimalWhite), 10: .init(.optimalWhite, black: true), 11: .init(.optimalWhite, compact: true),
+        12: .init(.interCare), 13: .init(.interCare, compact: true),
+        14: .init(.tongueCare), 15: .init(.tongueCare, black: true),
+        16: .init(.premiumAllInOne), 17: .init(.premiumAllInOne, black: true),
+        18: .init(.simplyClean), 19: .init(.proResults),
+        20: .init(.sensitive), 21: .init(.sensitive, black: true),
+        22: .init(.gentleClean)
     ]
 }
 
@@ -50,10 +90,42 @@ public struct BrushHead: Equatable, Sendable {
     }
 
     public var product: HeadProduct? { ringID.flatMap { HeadProduct.byRingID[$0] } }
+    /// True when the chip names a product that this version does not know.
+    public var isUnknown: Bool { ringID != nil && product == nil }
 
     /// 0 for a new head, 1 for a head at its limit.
     public var wear: Double { limitSeconds > 0 ? min(1, Double(useSeconds) / Double(limitSeconds)) : 0 }
 
     public var sessionsLeft: Int { max(0, limitSeconds - useSeconds) / Self.sessionSeconds }
     public var sessionLimit: Int { limitSeconds / Self.sessionSeconds }
+
+    /// The time until the limit in days, weeks or months, or nil when too little is known to tell.
+    public func timeLeft(after sessions: [StoredSession], now: Date = .now) -> DateComponents? {
+        guard sessionsLeft > 0, let days = daysLeft(after: sessions, now: now) else { return nil }
+        return switch days {
+        case ..<14: DateComponents(day: max(1, Int(days.rounded())))
+        case ..<60: DateComponents(weekOfMonth: Int((days / 7).rounded()))
+        default: DateComponents(month: Int((days / 30.44).rounded()))
+        }
+    }
+
+    /// The days until the limit when the brushing goes on as before.
+    /// A head that is new gets the pace of all sessions, because its own ones do not show it yet.
+    func daysLeft(after sessions: [StoredSession], now: Date) -> Double? {
+        let own = sessions.filter { $0.head?.chipID == chipID }
+        guard let pace = Self.secondsPerDay(of: own, now: now) ?? Self.secondsPerDay(of: sessions, now: now) else { return nil }
+        return Double(max(0, limitSeconds - useSeconds)) / pace
+    }
+
+    /// The brushing time per day in the last 30 days, or nil before the third day.
+    private static func secondsPerDay(of sessions: [StoredSession], now: Date) -> Double? {
+        let day = 86400.0
+        let recent = sessions.compactMap { session in session.startedAt.map { (start: $0, duration: session.duration) } }
+            .filter { $0.start <= now && $0.start > now.addingTimeInterval(-30 * day) }
+            .sorted { $0.start < $1.start }
+        guard let first = recent.first, now.timeIntervalSince(first.start) >= 3 * day else { return nil }
+        // The first session only starts the count, because its day began before it.
+        let seconds = recent.dropFirst().reduce(0) { $0 + $1.duration }
+        return seconds > 0 ? Double(seconds) / (now.timeIntervalSince(first.start) / day) : nil
+    }
 }

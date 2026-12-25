@@ -18,9 +18,9 @@ public extension Data {
     }
 
     /// The whole value as an unsigned number, for values of one to four bytes.
-    internal var number: Int? { (1 ... 4).contains(count) ? littleEndian(0 ..< count) : nil }
+    var number: Int? { (1 ... 4).contains(count) ? littleEndian(0 ..< count) : nil }
 
-    internal var text: String { (String(bytes: self, encoding: .utf8) ?? "").trimmingCharacters(in: .controlCharacters) }
+    var text: String { (String(bytes: self, encoding: .utf8) ?? "").trimmingCharacters(in: .controlCharacters) }
 
     internal var isAllZero: Bool { allSatisfy { $0 == 0 } }
 }

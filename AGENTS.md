@@ -12,6 +12,8 @@
   `.github/workflows/ci.yml`.
 - BrushKit: `swift test --package-path Packages/BrushKit`. No test needs a toothbrush.
 - App on a simulator: `xcode-runner xcode build --sim <task> -project PlainBrush.xcodeproj -scheme PlainBrush`.
+- 3D models: change `Models3D/*.sculta`, then run `Models3D/build.sh`, which writes `App/Models/`. The number of `tufts`
+  parts of a head must be the number of its colours in `App/HeadLook.swift`.
 - Real toothbrush: `probe/build.sh`, then `probe/run.sh dump` or `probe/run.sh monitor`. `monitor` runs the code of the
   app.
 

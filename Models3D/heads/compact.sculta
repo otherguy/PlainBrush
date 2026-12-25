@@ -1,0 +1,4 @@
+# Continues a head: a smaller plate on a longer neck. build.sh adds a line for each part with bristles.
+def compact(part) = part | move(0, 0, 0 - 283.6) | scale(0.87, 1, 0.74) | move(0, 0, 282)
+neck = column(_neck + [(254.2, 3.22, 2.7)])
+plate = compact(plate)
