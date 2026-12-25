@@ -19,11 +19,11 @@ public struct HandleHistory: Codable, Equatable, Sendable {
     /// The last known values. When the handle did not report a head, or only the chip of one, the sessions tell which head
     /// was on last and how long it was used.
     public var reading: HandleReading {
-        guard lastReading.head == nil, let head = sessions.lazy.compactMap(\.head).first(where: {
-            lastReading.headChip == nil || $0.chipID == lastReading.headChip
-        }) else { return lastReading }
         var reading = lastReading
-        reading.replaceHead(with: head)
+        if reading.head == nil,
+           let head = sessions.lazy.compactMap(\.head).first(where: { lastReading.canHaveHead(withChip: $0.chipID) }) {
+            reading.replaceHead(with: head)
+        }
         return reading
     }
 
@@ -33,7 +33,9 @@ public struct HandleHistory: Codable, Equatable, Sendable {
         let last = lastReading
         lastReading = reading
         lastReading.endConnection()
-        if reading.head == nil, last.head != nil, !reading.hasOtherHead(than: last) { lastReading.replaceHead(with: last) }
+        if reading.head == nil, last.head != nil, reading.canHaveHead(withChip: last.headChip) {
+            lastReading.replaceHead(with: last)
+        }
         readAt = date
     }
 

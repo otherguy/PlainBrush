@@ -60,12 +60,12 @@ struct HandleHistoryTests {
         #expect(history.reading.head == demo.reading.head)
     }
 
-    @Test func takesTheUseOfAHeadFromItsNewestSessionWhenTheHandleSentOnlyItsChip() {
+    @Test func takesTheUseOfAHeadFromItsNewestSessionWhenTheHandleSentOnlyItsChip() throws {
         let demo = DemoBrush(ringID: 10)
         var history = HandleHistory()
         history.add(demo.sessions, loadedAt: .now)
         var reading = HandleReading()
-        reading.apply(demo.sessions[0].head?.chipID ?? Data(), from: .headChip)
+        try reading.apply(#require(demo.sessions[0].head).chipID, from: .headChip)
         history.keep(reading, at: .now)
         #expect(history.reading.head == demo.reading.head)
 

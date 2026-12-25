@@ -7,12 +7,13 @@ struct HandleValues: View {
     var lastSession: StoredSession?
     /// For a page without the bristle ring.
     var showsHead = false
+    var spacing: CGFloat = 10
 
     /// The symbols have different widths, but the texts next to them start at one edge.
     @ScaledMetric private var symbolWidth = 26
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: spacing) {
             if let battery = reading.battery {
                 // The symbols exist in steps of 25 %.
                 let step = Int((Double(battery) / 25).rounded()) * 25

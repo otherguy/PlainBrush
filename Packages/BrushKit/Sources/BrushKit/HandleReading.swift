@@ -79,7 +79,8 @@ public struct HandleReading: Codable, Equatable, Sendable {
     /// Known before `head`, because the handle sends the chip of a new head before its use and its limit.
     var headChip: Data? { headValues[.headChip].flatMap { $0.isAllZero ? nil : $0 } }
 
-    func hasOtherHead(than other: HandleReading) -> Bool { headChip != nil && headChip != other.headChip }
+    /// False only when the handle has sent another chip.
+    func canHaveHead(withChip chip: Data?) -> Bool { headChip == nil || headChip == chip }
 
     /// The part of the routine that is in progress, counted from 1.
     public var segment: Int? {
@@ -91,7 +92,8 @@ public struct HandleReading: Codable, Equatable, Sendable {
 
     mutating func replaceHead(with other: HandleReading) { headValues = other.headValues }
 
-    /// Takes the head that a session was brushed with. A session does not have the limit of its head.
+    /// Takes the head that a session was brushed with. A session does not store the limit, so the head gets
+    /// the usual one.
     mutating func replaceHead(with use: StoredSession.HeadUse) {
         headValues = [
             .headChip: use.chipID, .headRing: .littleEndian(use.ringID, bytes: 2), .headUse: .littleEndian(use.useSeconds, bytes: 2),

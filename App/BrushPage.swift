@@ -25,53 +25,61 @@ struct BrushPage: View {
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
+    /// The height below the settings button, up to the point where the space between two cards reaches the edge of the screen.
+    @State private var firstScreen: CGFloat = 0
+    private nonisolated static let spacing: CGFloat = 24
+
     var body: some View {
         ScrollView {
-            VStack(spacing: 24) {
-                VStack(spacing: 4) {
-                    if let title {
-                        Text(verbatim: title)
-                            .font(.headline)
-                            .lineLimit(1)
-                            .accessibilityAddTraits(.isHeader)
+            VStack(spacing: Self.spacing) {
+                // The streak ends at the bottom of the first screen, and the history starts below it.
+                VStack(spacing: Self.spacing) {
+                    VStack(spacing: 4) {
+                        if let title {
+                            Text(verbatim: title)
+                                .font(.headline)
+                                .lineLimit(1)
+                                .accessibilityAddTraits(.isHeader)
+                        }
+                        ConnectionLabel(connection: connection, loadingProgress: loadingProgress)
                     }
-                    ConnectionLabel(connection: connection, loadingProgress: loadingProgress)
-                }
-                .foregroundStyle(.ink)
-                .padding(.horizontal)
-                if typeSize.isAccessibilitySize {
-                    brush.frame(height: 360)
-                    values
-                } else {
-                    HStack(spacing: 0) {
-                        brush.containerRelativeFrame(.horizontal) { width, _ in width * 0.4 }
-                            .frame(maxHeight: .infinity)
-                        // Without a head and during a brushing, there are fewer values. The minimum keeps the brush about as
-                        // large, and leaves space for the streak on the first screen.
-                        values.frame(minHeight: 440)
-                    }
-                    // The brush is as high as the values next to it.
-                    .fixedSize(horizontal: false, vertical: true)
-                }
-                if connection == .demo || connection == .notAllowed {
-                    AddBrushButton(action: addBrush).padding(.horizontal)
-                }
-                if sessions.contains(where: { $0.startedAt != nil }) {
-                    VStack(spacing: 16) {
-                        StreakCard(sessions: sessions, loadedAt: loadedAt, now: hour)
-                        History(sessions: sessions, model: reading.model, now: hour)
-                    }
+                    .foregroundStyle(.ink)
                     .padding(.horizontal)
+                    if typeSize.isAccessibilitySize {
+                        brush.frame(height: 360)
+                        values
+                    } else {
+                        HStack(spacing: 0) {
+                            brush.containerRelativeFrame(.horizontal) { width, _ in width * 0.4 }
+                            values
+                        }
+                        .frame(maxHeight: 600)
+                    }
+                    if connection == .demo || connection == .notAllowed {
+                        AddBrushButton(action: addBrush).padding(.horizontal)
+                    }
+                    if hasDates {
+                        StreakCard(sessions: sessions, loadedAt: loadedAt, now: hour).padding(.horizontal)
+                    }
+                }
+                .frame(minHeight: firstScreen, alignment: .top)
+                if hasDates {
+                    History(sessions: sessions, model: reading.model, now: hour).padding(.horizontal)
                 }
             }
             .padding(.bottom)
             // The label at the top has one to three lines.
             .animation(.easeInOut(duration: 0.45), value: [connection, loadingProgress == nil] as [AnyHashable])
         }
+        .onGeometryChange(for: CGFloat.self) { geometry in
+            geometry.size.height + max(0, geometry.safeAreaInsets.bottom - Self.spacing)
+        } action: { firstScreen = $0 }
         .background(.page)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(title.map { Text(verbatim: $0) } ?? Text(color.name))
     }
+
+    private var hasDates: Bool { sessions.contains { $0.startedAt != nil } }
 
     /// The start of the current hour. With the exact time, the cards would change each time that the brush reports a value.
     private var hour: Date { Calendar.current.dateInterval(of: .hour, for: .now)?.start ?? .now }
@@ -92,7 +100,7 @@ struct BrushPage: View {
                 EmptyRing(hasNoHead: reading.hasNoHead)
             }
             Spacer(minLength: 4)
-            HandleValues(reading: reading, lastSession: reading.isBrushing ? nil : sessions.first)
+            HandleValues(reading: reading, lastSession: reading.isBrushing ? nil : sessions.first, spacing: 16)
         }
         .animation(.easeInOut(duration: 0.45), value: [reading.isBrushing, reading.hasNoHead, reading.head == nil])
         .padding(typeSize.isAccessibilitySize ? .horizontal : .trailing)
