@@ -1,0 +1,6 @@
+{
+  "description": "Plain Brush shows what your Bluetooth toothbrush knows, on one page.\n\n- Brush head: how many sessions are left, and about how many weeks that is\n- Battery, mode and intensity, live\n- While you brush: the timer, the parts of the routine, and a warning when you press too hard\n- History: each session with its length, its mode and the time with too much pressure\n\nYour brush appears in 3D, in its color and with the head that is on it. Several brushes work too.\n\nNo account. No ads. No tracking. The app has no server, and your data stays on your device.\n\nThe source code is public under the GPL-3.0 license.",
+  "keywords": "toothbrush,brush head,timer,teeth,dental,oral care,bluetooth,battery,pressure,history,private",
+  "promotionalText": "See your brushing, the wear of your brush head and the battery of your toothbrush. No account, no ads, no tracking.",
+  "supportUrl": "https://github.com/otherguy/PlainBrush/issues"
+}

@@ -5,6 +5,7 @@
 - A push to `main` is a release: Xcode Cloud archives the app and gives it to the internal TestFlight group.
 - `project.yml` is the source of `PlainBrush.xcodeproj`. After a change, run `mise exec -- xcodegen generate` and commit
   the project, because Xcode Cloud does not run XcodeGen.
+- The App Store texts are in `metadata/`. Check them with `asc metadata validate --dir metadata`.
 
 ## Checks
 
