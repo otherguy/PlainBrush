@@ -22,16 +22,18 @@ struct HandleLights: Hashable {
 enum BrushEntity {
     /// The height of the handle with a head.
     static let height: Float = 0.284
+    /// The studio light. All brushes share it, because it takes the most time to make.
+    private static let environment = Task { try await EnvironmentResource(equirectangular: studio()) }
 
     /// Returns a brush without a head. The centre of the brush is the origin, so that it turns and floats around its middle.
     static func make(handle: String, color: HandleColor) async throws -> Entity {
-        // These two take the most time.
-        async let environment = EnvironmentResource(equirectangular: studio())
+        // The light and the model load at the same time.
+        let environment = environment
         async let handleModel = Entity(named: handle)
         let surface = try await surface(color)
 
         let brush = Entity()
-        try await brush.components.set(ImageBasedLightComponent(source: .single(environment), intensityExponent: 1.35))
+        try await brush.components.set(ImageBasedLightComponent(source: .single(environment.value), intensityExponent: 1.35))
         try await add(handleModel, named: "handle", to: brush) { handlePart($0, surface: surface) }
         return brush
     }
