@@ -106,8 +106,8 @@ enum BrushPose {
     static func camera() -> PerspectiveCamera {
         let camera = PerspectiveCamera()
         camera.camera.fieldOfViewInDegrees = 18
-        // The brush fills nine tenths of the height of the view.
-        camera.position.z = BrushEntity.height / 0.9 / 2 / tan(.pi / 20)
+        // The brush fills nearly the height of the view. The rest is for its movement.
+        camera.position.z = BrushEntity.height / 0.95 / 2 / tan(.pi / 20)
         return camera
     }
 
