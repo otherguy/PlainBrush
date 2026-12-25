@@ -26,8 +26,11 @@ struct BrushMonitorTests {
     private let store = Store()
 
     /// Runs the monitor until the condition is true, for ten seconds at most, and then a moment longer.
-    private func connect(to handle: SimulatedHandle, until isDone: () -> Bool, during script: () async throws -> Void = {}) async throws {
-        let monitor = BrushMonitor(link: handle, searchInterval: .milliseconds(200))
+    private func connect(
+        to handle: SimulatedHandle, searchInterval: Duration = .milliseconds(200), until isDone: () -> Bool,
+        during script: () async throws -> Void = {}
+    ) async throws {
+        let monitor = BrushMonitor(link: handle, searchInterval: searchInterval)
         let run = Task { await monitor.run(handle: nil, sessions: store.closures) }
         while monitor.status != .connected { try await Task.sleep(for: .milliseconds(1)) }
         try await script()
@@ -40,6 +43,7 @@ struct BrushMonitorTests {
     private func wait(until isDone: () -> Bool) async throws {
         let deadline = ContinuousClock.now + .seconds(10)
         while !isDone(), ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(1)) }
+        #expect(isDone(), "This did not happen within ten seconds.")
     }
 
     @Test func loadsAllSessionsAndThenSetsTheClockOnce() async throws {
@@ -89,11 +93,37 @@ struct BrushMonitorTests {
         #expect(handle.clockWrites == 1)
     }
 
+    @Test func leavesTheClockWhenABrushingStartsAfterTheLoad() async throws {
+        let handle = SimulatedHandle(sessions: 1)
+        try await connect(to: handle, searchInterval: .seconds(5), until: { store.sessions.count == 2 }, during: {
+            try await wait { store.sessions.count == 1 }
+            handle.startMotor()
+            let start = ContinuousClock.now
+            try await wait { handle.isStreaming }
+            #expect(ContinuousClock.now - start < .seconds(4))
+            #expect(handle.clockWrites == 0)
+            handle.storeSession()
+            handle.completeRoutine()
+        })
+        #expect(store.hasDates(for: 1 ... 2))
+    }
+
+    @Test func connectsAgainSoonWhenTheConnectionDropsAfterTheLoad() async throws {
+        let handle = SimulatedHandle(sessions: 1)
+        try await connect(to: handle, searchInterval: .seconds(5), until: { handle.isConnected }, during: {
+            try await wait { store.sessions.count == 1 }
+            handle.disconnect()
+            let start = ContinuousClock.now
+            try await wait { handle.isConnected }
+            #expect(ContinuousClock.now - start < .seconds(4))
+        })
+    }
+
     @Test func stopsTheLoadWhenABrushingStarts() async throws {
         let handle = SimulatedHandle(sessions: 7)
         handle.onRequest = { if $0 == 5 { handle.startMotor() } }
         try await connect(to: handle, until: { store.sessions.count == 7 }, during: {
-            try await Task.sleep(for: .milliseconds(300))
+            try await wait { handle.isStreaming }
             #expect(handle.requests < 9)
             #expect(store.sessions.isEmpty)
             handle.completeRoutine()
@@ -126,7 +156,9 @@ struct BrushMonitorTests {
             handle.refused = [.serialNumber]
             handle.storeSession()
             handle.disconnect()
-            try await Task.sleep(for: .milliseconds(1500))
+            // The second read is the one after the load.
+            let reads = handle.reads[.newestSession, default: 0]
+            try await wait { handle.reads[.newestSession, default: 0] == reads + 2 }
         })
         #expect(store.hasDates(for: 1 ... 3))
     }

@@ -12,7 +12,8 @@ public final class BrushMonitor {
     /// Where the sessions of a handle go. The closures run on the main actor.
     public struct SessionStore {
         /// The number of the newest session in the last save for the handle. After a reset of its memory, the handle
-        /// starts again at 1, so this is not always the highest number.
+        /// starts again at 1, so this is not always the highest number. A reset stays unnoticed when the handle has
+        /// stored as many sessions again before the next load.
         let newestSaved: (HandleReading) -> Int?
         /// Gets at least one session, the newest first.
         let save: ([StoredSession], HandleReading) -> Void
@@ -186,7 +187,9 @@ public final class BrushMonitor {
         // The handle reports an idle routine shortly before it lists the session, so look again after a while. A brushing
         // that starts ends the wait, because its pressure stream starts only after this load.
         let end = ContinuousClock.now + searchInterval
-        while ContinuousClock.now < end, !reading.isBrushing { try await Task.sleep(for: .milliseconds(50)) }
+        while ContinuousClock.now < end, link.isConnected, !reading.isBrushing, reading.newestSession == newest {
+            try await Task.sleep(for: .milliseconds(50))
+        }
         try await reading.apply(link.read(.newestSession), from: .newestSession)
         guard reading.newestSession == newest else { return try await load(store) }
         if reading.hasStoredAllSessions { try await link.setClock(to: .now) }

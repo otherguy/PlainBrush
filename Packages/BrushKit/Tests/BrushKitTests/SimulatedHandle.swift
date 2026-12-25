@@ -19,6 +19,9 @@ final class SimulatedHandle: HandleConnection {
     var damaged: Set<Int> = []
     private(set) var clockWrites = 0
     private(set) var requests = 0
+    private(set) var reads: [CharacteristicID: Int] = [:]
+    /// The monitor switches the pressure stream only between two loads.
+    private(set) var isStreaming = false
 
     private var values: [CharacteristicID: Data] = [.modelNumber: Data("HX991X".utf8), .serialNumber: Data("TEST".utf8)]
     private var clockOffset = Date.now.timeIntervalSince1970 - 28_000_000
@@ -87,6 +90,7 @@ final class SimulatedHandle: HandleConnection {
 
     func read(_ id: CharacteristicID) async throws -> Data {
         try await wait()
+        reads[id, default: 0] += 1
         if refused.contains(id) { throw BrushError.timedOut("read \(id)") }
         return id == .clock ? .littleEndian(clock, bytes: 4) : values[id] ?? Data([0])
     }
@@ -100,6 +104,7 @@ final class SimulatedHandle: HandleConnection {
             clockOffset = Date.now.timeIntervalSince1970 - TimeInterval(value.number!)
         case .selectedSession: selectedSession = value.number!
         case .recordType: values[id] = value
+        case .sensorMask: isStreaming = value.number! > 0
         case .sessionControl:
             let type = RecordType(rawValue: values[.recordType]!.number!)!, session = selectedSession
             Task {
