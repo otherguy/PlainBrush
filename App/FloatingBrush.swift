@@ -9,19 +9,44 @@ struct FloatingBrush: View {
     let color: HandleColor
     let reading: HandleReading
 
-    @GestureState(resetTransaction: Transaction(animation: .spring(duration: 0.5, bounce: 0.3))) private var drag = CGSize.zero
+    @State private var drag = CGSize.zero
 
     var body: some View {
         BrushScene(
             handle: handle, color: color, lights: HandleLights(reading), head: reading.head.map(HeadLook.init), drag: drag
         )
         .contentShape(.rect)
-        // The brush is a large part of the page, so a drag on it must also scroll the page.
-        .simultaneousGesture(DragGesture(minimumDistance: 0).updating($drag) { value, drag, transaction in
-            drag = value.translation
-            transaction.animation = .interactiveSpring
-        })
+        .gesture(DragWhileScrolling(translation: $drag))
         .accessibilityHidden(true)
+    }
+}
+
+/// Follows a drag and lets the page scroll or swipe at the same time, because the brush is a large part of the page.
+/// `DragGesture` blocks the scroll view.
+private struct DragWhileScrolling: UIGestureRecognizerRepresentable {
+    @Binding var translation: CGSize
+
+    func makeCoordinator(converter _: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
+
+    func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
+        let pan = UIPanGestureRecognizer()
+        pan.delegate = context.coordinator
+        return pan
+    }
+
+    func handleUIGestureRecognizerAction(_ pan: UIPanGestureRecognizer, context _: Context) {
+        switch pan.state {
+        case .began, .changed:
+            // The brush moves with the page, so the drag is measured in the window.
+            let point = pan.translation(in: nil)
+            withAnimation(.interactiveSpring) { translation = CGSize(width: point.x, height: point.y) }
+        default:
+            withAnimation(.spring(duration: 0.5, bounce: 0.3)) { translation = .zero }
+        }
+    }
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer) -> Bool { true }
     }
 }
 
