@@ -58,6 +58,7 @@ public struct StoredSession: Codable, Equatable, Sendable {
     public internal(set) var head: HeadUse?
     /// Seconds with too much pressure.
     public internal(set) var pressureSeconds: Double?
+    public var hadTooMuchPressure: Bool { (pressureSeconds ?? 0) > 0 }
     /// Nil when the clock of the handle was not set at that time.
     public internal(set) var startedAt: Date?
 

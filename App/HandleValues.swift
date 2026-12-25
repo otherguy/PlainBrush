@@ -6,6 +6,9 @@ struct HandleValues: View {
     let reading: HandleReading
     let lastSession: StoredSession?
 
+    /// The symbols have different widths, but the texts next to them start at one edge.
+    @ScaledMetric private var symbolWidth = 26
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if let battery = reading.battery {
@@ -34,7 +37,9 @@ struct HandleValues: View {
                 value.font(.subheadline.weight(.semibold))
             }
         } icon: {
-            Image(systemName: symbol).foregroundStyle(isWarning ? .warning : .fresh)
+            Image(systemName: symbol)
+                .foregroundStyle(isWarning ? .warning : .fresh)
+                .frame(width: symbolWidth)
         }
         .accessibilityElement(children: .combine)
     }

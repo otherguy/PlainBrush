@@ -29,7 +29,7 @@ struct BristleRing: View {
         used = Array(
             repeating: Bristle(duration: BrushHead.sessionSeconds, hadTooMuchPressure: false),
             count: max(0, unexplained / BrushHead.sessionSeconds)
-        ) + own.map { Bristle(duration: $0.duration, hadTooMuchPressure: ($0.pressureSeconds ?? 0) > 0) }
+        ) + own.map { Bristle(duration: $0.duration, hadTooMuchPressure: $0.hadTooMuchPressure) }
         sessionsLeft = head.sessionsLeft
         timeText = head.timeLeft(after: sessions).flatMap { DateComponentsFormatter.localizedString(from: $0, unitsStyle: .full) }
     }

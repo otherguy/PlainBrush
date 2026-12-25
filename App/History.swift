@@ -73,13 +73,10 @@ struct History: View {
 
     private var chart: some View {
         Chart(shown, id: \.start) { start, session in
-            let pressure = Double(session.pressureSeconds ?? 0) / 60
-            BarMark(x: .value("Day", start, unit: .day), y: .value("Minutes", Double(session.duration) / 60 - pressure))
-                .foregroundStyle(by: .value("Kind", "Brushing"))
-            BarMark(x: .value("Day", start, unit: .day), y: .value("Minutes", pressure))
-                .foregroundStyle(by: .value("Kind", "Too much pressure"))
+            BarMark(x: .value("Day", start, unit: .day), y: .value("Minutes", Double(session.duration) / 60))
+                .foregroundStyle(by: .value("Pressure", session.hadTooMuchPressure ? "Too much pressure" : "Good pressure"))
         }
-        .chartForegroundStyleScale(["Brushing": Color.fresh, "Too much pressure": Color.pressure])
+        .chartForegroundStyleScale(["Good pressure": Color.fresh, "Too much pressure": Color.pressure])
         .chartXScale(domain: days)
         .chartXAxis {
             AxisMarks(values: .stride(by: .day, count: range == .week ? 1 : 7)) {
@@ -111,7 +108,7 @@ private struct SessionRow: View {
                 Text(Duration.seconds(session.duration), format: .time(pattern: .minuteSecond))
                     .font(.subheadline.weight(.medium))
                     .monospacedDigit()
-                if let pressure = session.pressureSeconds, pressure > 0 {
+                if let pressure = session.pressureSeconds, session.hadTooMuchPressure {
                     Label("\(max(1, Int(pressure.rounded()))) s too much pressure", systemImage: "exclamationmark.triangle.fill")
                         .font(.footnote)
                         .foregroundStyle(.warning)
