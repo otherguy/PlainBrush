@@ -43,10 +43,13 @@ struct BrushPage: View {
             .padding(.vertical)
         }
         .background(.page)
+        // With several brushes, this tells their pages apart.
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(color.name))
     }
 
     private var brush: some View {
-        FloatingBrush(handle: "diamondclean-9000", color: color, battery: reading.battery, head: reading.head)
+        FloatingBrush(handle: "diamondclean-9000", color: color, reading: reading)
     }
 
     private var values: some View {
@@ -57,10 +60,13 @@ struct BrushPage: View {
                 if let head = reading.head {
                     BristleRing(head: head, sessions: sessions)
                     HeadLabel(head: head, handle: reading)
+                } else {
+                    EmptyRing(hasNoHead: reading.hasNoHead)
                 }
                 HandleValues(reading: reading, lastSession: sessions.first)
             }
         }
+        .animation(.easeInOut(duration: 0.45), value: [reading.isBrushing, reading.hasNoHead, reading.head == nil])
         .padding(typeSize.isAccessibilitySize ? .horizontal : .trailing)
         .frame(maxWidth: .infinity)
     }
@@ -80,7 +86,7 @@ private struct ConnectionLabel: View {
             } else {
                 label.font(.subheadline.weight(.medium))
                 if case let .searching(date?) = connection {
-                    Text("Last connected \(date, format: .relative(presentation: .named))")
+                    Text("Last connected \(.currentDate, format: .reference(to: date))")
                         .font(.footnote)
                         .foregroundStyle(.secondaryInk)
                 }
@@ -88,7 +94,8 @@ private struct ConnectionLabel: View {
         }
         .foregroundStyle(.ink)
         .multilineTextAlignment(.center)
-        .padding(.horizontal)
+        // The button for the settings is next to this label.
+        .padding(.horizontal, 64)
     }
 
     private var label: Label<Text, Image> {
@@ -110,6 +117,7 @@ extension BrushPage {
 }
 
 #Preview("Demo") { BrushPage(DemoBrush()) {} }
+#Preview("No head") { BrushPage(DemoBrush(ringID: nil)) {} }
 #Preview("Unknown head, low battery") { BrushPage(DemoBrush(ringID: 99, battery: 15)) {} }
 #Preview("Brushing, too much pressure") {
     let demo = DemoBrush(elapsed: 47, hasTooMuchPressure: true)

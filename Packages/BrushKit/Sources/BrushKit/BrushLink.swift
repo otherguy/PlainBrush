@@ -174,13 +174,20 @@ extension BrushLink: @preconcurrency CBCentralManagerDelegate {
         finish("find", error: nil)
     }
 
-    public func centralManager(_: CBCentralManager, didConnect _: CBPeripheral) { finish("connect", error: nil) }
+    // The answer of a handle can arrive after the app has selected another one.
 
-    public func centralManager(_: CBCentralManager, didFailToConnect _: CBPeripheral, error: (any Error)?) {
+    public func centralManager(_: CBCentralManager, didConnect peripheral: CBPeripheral) {
+        guard peripheral === self.peripheral else { return }
+        finish("connect", error: nil)
+    }
+
+    public func centralManager(_: CBCentralManager, didFailToConnect peripheral: CBPeripheral, error: (any Error)?) {
+        guard peripheral === self.peripheral else { return }
         finish("connect", error: error ?? BrushError.disconnected)
     }
 
-    public func centralManager(_: CBCentralManager, didDisconnectPeripheral _: CBPeripheral, error: (any Error)?) {
+    public func centralManager(_: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: (any Error)?) {
+        guard peripheral === self.peripheral else { return }
         onEvent?(.disconnected(error))
         failAll(BrushError.disconnected)
         onDisconnect?()

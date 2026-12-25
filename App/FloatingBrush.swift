@@ -2,38 +2,39 @@ import BrushKit
 import RealityKit
 import SwiftUI
 
-/// The brush in 3D. It moves up and down slowly, and stands still with Reduce Motion.
-/// A drag turns it a little, so that it shows its depth but never its back.
+/// The brush in 3D, with the lights and the head of the handle. It moves up and down slowly, and stands still with
+/// Reduce Motion. A drag turns it a little, so that it shows its depth but never its back.
 struct FloatingBrush: View {
     let handle: String
     let color: HandleColor
-    /// The charge in percent.
-    var battery: Int?
-    let head: BrushHead?
+    let reading: HandleReading
 
     @GestureState(resetTransaction: Transaction(animation: .spring(duration: 0.5, bounce: 0.3))) private var drag = CGSize.zero
 
     var body: some View {
-        BrushScene(handle: handle, color: color, battery: color.batteryLight(level: battery), head: head.map(HeadLook.init), drag: drag)
-            .contentShape(.rect)
-            .gesture(DragGesture(minimumDistance: 0).updating($drag) { value, drag, transaction in
-                drag = value.translation
-                transaction.animation = .interactiveSpring
-            })
-            .accessibilityHidden(true)
+        BrushScene(
+            handle: handle, color: color, lights: HandleLights(reading), head: reading.head.map(HeadLook.init), drag: drag
+        )
+        .contentShape(.rect)
+        .gesture(DragGesture(minimumDistance: 0).updating($drag) { value, drag, transaction in
+            drag = value.translation
+            transaction.animation = .interactiveSpring
+        })
+        .accessibilityHidden(true)
     }
 }
 
 private struct BrushScene: View, Animatable {
     let handle: String
     let color: HandleColor
-    let battery: CGColor
+    let lights: HandleLights
     let head: HeadLook?
     var drag: CGSize
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Turns with the drag. The brush inside it floats.
     @State private var stand = Entity()
+    @State private var brush: Entity?
     @State private var isLoaded = false
 
     nonisolated var animatableData: CGSize.AnimatableData {
@@ -51,8 +52,18 @@ private struct BrushScene: View, Animatable {
         }
         .opacity(isLoaded ? 1 : 0)
         .animation(.easeOut(duration: 0.4), value: isLoaded)
-        .task(id: [handle, color, battery, head, reduceMotion] as [AnyHashable]) {
-            guard let brush = try? await BrushEntity.make(handle: handle, color: color, battery: battery, head: head) else { return }
+        .task(id: [handle, color, reduceMotion] as [AnyHashable]) {
+            guard let new = try? await BrushEntity.make(handle: handle, color: color), !Task.isCancelled else { return }
+            brush = new
+        }
+        .onChange(of: [brush?.id, lights] as [AnyHashable]) {
+            if let brush { BrushEntity.setLights(lights, color: color, on: brush) }
+        }
+        .task(id: [brush?.id, head] as [AnyHashable]) {
+            guard let brush else { return }
+            let isShown = brush.parent != nil
+            try? await BrushEntity.setHead(head, on: brush, isAnimated: isShown && !reduceMotion)
+            guard !isShown, !Task.isCancelled else { return }
             brush.transform = BrushPose.floating(isRaised: false)
             stand.children.replaceAll([brush])
             isLoaded = true
@@ -98,6 +109,6 @@ enum BrushPose {
 }
 
 #Preview {
-    FloatingBrush(handle: "diamondclean-9000", color: .purple, head: DemoBrush().reading.head)
+    FloatingBrush(handle: "diamondclean-9000", color: .purple, reading: DemoBrush().reading)
         .background(.page)
 }

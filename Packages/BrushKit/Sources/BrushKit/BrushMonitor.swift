@@ -9,22 +9,29 @@ public final class BrushMonitor {
         case idle, searching, connected, bluetoothOff, notAllowed, unsupported
     }
 
-    /// Where the sessions of a handle go. The closures run on the main actor.
-    public struct SessionStore {
-        /// The number of the newest session in the last save for the handle. After a reset of its memory, the handle
-        /// starts again at 1, so this is not always the highest number. A reset stays unnoticed when the handle has
-        /// stored as many sessions again before the next load.
-        let newestSaved: () -> Int?
-        /// Gets at least one session, the newest first.
-        let save: ([StoredSession]) -> Void
+    /// Where the values and the sessions of a handle go. The closures run on the main actor.
+    public struct Store {
+        /// Gets the serial number of the handle, and returns the number of the newest session in its last save. After a
+        /// reset of its memory, the handle starts again at 1, so this is not always the highest number. A reset stays
+        /// unnoticed when the handle has stored as many sessions again before the next load.
+        let newestSaved: (String) throws -> Int?
+        /// Gets at least one session, the newest first. It must throw when the sessions are not safe, because the clock
+        /// that gives them their dates changes after it.
+        let save: ([StoredSession]) throws -> Void
+        /// Gets the values at the start and at the end of each connection.
+        let keep: (HandleReading) -> Void
 
-        public init(newestSaved: @escaping () -> Int?, save: @escaping ([StoredSession]) -> Void) {
+        public init(
+            newestSaved: @escaping (String) throws -> Int?, save: @escaping ([StoredSession]) throws -> Void,
+            keep: @escaping (HandleReading) -> Void
+        ) {
             self.newestSaved = newestSaved
             self.save = save
+            self.keep = keep
         }
     }
 
-    private enum Change { case motor(isRunning: Bool), head, newestSession }
+    private enum Change { case motor(isRunning: Bool), head, mode, newestSession }
 
     public private(set) var status = Status.idle
     /// The handle that `status` and `reading` belong to, or nil for any handle.
@@ -54,7 +61,7 @@ public final class BrushMonitor {
     }
 
     /// Connects whenever the handle is awake, until the task is cancelled. A new call ends the one before it.
-    public func run(handle identifier: UUID?, sessions store: SessionStore?) async {
+    public func run(handle identifier: UUID?, store: Store?) async {
         let previous = connection
         let current = Task {
             previous?.cancel()
@@ -65,7 +72,7 @@ public final class BrushMonitor {
         await withTaskCancellationHandler { await current.value } onCancel: { current.cancel() }
     }
 
-    private func stayConnected(to identifier: UUID?, _ store: SessionStore?) async {
+    private func stayConnected(to identifier: UUID?, _ store: Store?) async {
         handle = identifier
         reading = HandleReading()
         defer { status = .idle }
@@ -92,7 +99,7 @@ public final class BrushMonitor {
     }
 
     /// Publishes the values of the connected handle until it disconnects.
-    private func follow(_ store: SessionStore?) async throws {
+    private func follow(_ store: Store?) async throws {
         let (changes, continuation) = AsyncStream.makeStream(of: Change.self)
         let listener = link.addListener { [self] id, value in
             let wasBrushing = reading.isBrushing
@@ -101,6 +108,7 @@ public final class BrushMonitor {
             switch id {
             case .handleState where reading.isBrushing != wasBrushing: continuation.yield(.motor(isRunning: reading.isBrushing))
             case .headChip: continuation.yield(.head)
+            case .mode: continuation.yield(.mode)
             // The handle repeats the number during each transfer.
             case .newestSession where reading.newestSession != newestSession: continuation.yield(.newestSession)
             default: break
@@ -115,6 +123,8 @@ public final class BrushMonitor {
         for id in Self.live where link.has(id) { try await whileConnected { try await link.subscribe(id) } }
         try await refresh(Self.values)
         status = .connected
+        store?.keep(reading)
+        defer { store?.keep(reading) }
         var search: Task<Void, Never>?
         defer { search?.cancel() }
         func loadAndSearch() async throws {
@@ -139,6 +149,8 @@ public final class BrushMonitor {
                     try await loadAndSearch()
                 }
             case .head: try await refresh(Self.head)
+            // Some models name the mode only here.
+            case .mode: try await refresh([.routineIDs])
             case .newestSession:
                 search?.cancel()
                 if !reading.isBrushing { try await whileConnected { try await load(store) } }
@@ -173,16 +185,17 @@ public final class BrushMonitor {
 
     /// Saves the sessions that are new on the handle, then sets its clock. The clock comes last because the date of a
     /// session follows from the clock that the handle had when it stored the session.
-    private func load(_ store: SessionStore?) async throws {
-        guard let store, link.has(.sessionData), reading.serialNumber != nil, let newest = reading.newestSession else { return }
+    private func load(_ store: Store?) async throws {
+        guard let store, link.has(.sessionData), let serialNumber = reading.serialNumber, let newest = reading.newestSession
+        else { return }
         let hadStoredAllSessions = reading.hasStoredAllSessions
         let clock = try await link.readClock()
-        var newestSaved = store.newestSaved() ?? 0
+        var newestSaved = try store.newestSaved(serialNumber) ?? 0
         // A lower number than the saved one means that the memory of the handle was reset.
         if newestSaved > newest { newestSaved = 0 }
         if newestSaved < newest {
             let sessions = try await sessions(from: newest, downTo: newestSaved, clock: clock)
-            if !sessions.isEmpty { store.save(sessions) }
+            if !sessions.isEmpty { try store.save(sessions) }
             // Without its date now, the newest session needs this clock at the next load.
             guard sessions.first?.number == newest else { return }
         }

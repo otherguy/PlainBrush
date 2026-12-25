@@ -19,6 +19,17 @@ public struct BrushModel: Equatable, Sendable {
     public enum Family: String, Codable, Sendable, CaseIterable {
         case diamondClean9000, diamondCleanSmart, prestige, expertClean, other
 
+        /// Nil for a model that the app does not know.
+        public var name: String? {
+            switch self {
+            case .diamondClean9000: "DiamondClean 9000"
+            case .diamondCleanSmart: "DiamondClean Smart"
+            case .prestige: "Prestige 9900"
+            case .expertClean: "ExpertClean"
+            case .other: nil
+            }
+        }
+
         /// Confirmed means tested with BrushKit on a real handle. All others follow reports from other projects.
         public var isConfirmed: Bool { self == .diamondClean9000 }
     }

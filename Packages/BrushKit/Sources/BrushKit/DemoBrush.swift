@@ -6,9 +6,9 @@ public struct DemoBrush: Sendable {
     /// The newest session first, two on each day.
     public let sessions: [StoredSession]
 
-    /// With a number of elapsed seconds, a brushing of two minutes is in progress.
+    /// Without a ring ID, no head is attached. With a number of elapsed seconds, a brushing of two minutes is in progress.
     public init(
-        ringID: Int = 10, battery: Int = 82, sessionCount: Int = 26, elapsed: Int? = nil, hasTooMuchPressure: Bool = false,
+        ringID: Int? = 10, battery: Int = 82, sessionCount: Int = 26, elapsed: Int? = nil, hasTooMuchPressure: Bool = false,
         now: Date = .now
     ) {
         let chip = Data([4, 1, 2, 3, 4, 5, 6])
@@ -20,14 +20,14 @@ public struct DemoBrush: Sendable {
             return StoredSession(
                 number: sessionCount - index, startedAt: now.addingTimeInterval(-Double(index) * 43200 - 3600),
                 duration: duration, pressureSeconds: index % 5 == 2 ? 4 : 0,
-                head: .init(chipID: chip, kind: .white, ringID: ringID, useSeconds: use)
+                head: .init(chipID: chip, kind: .white, ringID: ringID ?? 10, useSeconds: use)
             )
         }.reversed()
         var reading = HandleReading()
         for (id, value) in [
             (.modelNumber, Data("HX991X".utf8)), (.firmware, Data("1.7.3".utf8)), (.battery, Data([UInt8(battery)])), (.mode, Data([1])),
-            (.intensity, Data([2])), (.headChip, chip), (.headKind, Data([1])),
-            (.headRing, .littleEndian(ringID, bytes: 2)), (.headLimit, .littleEndian(21600, bytes: 2)),
+            (.intensity, Data([2])), (.headChip, ringID == nil ? Data(count: 7) : chip), (.headKind, Data([1])),
+            (.headRing, .littleEndian(ringID ?? 0, bytes: 2)), (.headLimit, .littleEndian(21600, bytes: 2)),
             (.headUse, .littleEndian(use, bytes: 2))
         ] as [(CharacteristicID, Data)] {
             reading.apply(value, from: id)

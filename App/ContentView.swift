@@ -3,20 +3,25 @@ import SwiftUI
 
 /// The start page, the demo, or one page for each handle of the user.
 struct ContentView: View {
-    @State private var library = Library()
+    @State private var library = Library(file: .applicationSupportDirectory.appending(path: "Handles.json"))
     @State private var accessories = Accessories()
     @State private var monitor = BrushMonitor(link: BrushLink())
     @State private var selection: UUID?
     @State private var showsDemo = false
+    @State private var showsSettings = false
     @Environment(\.scenePhase) private var scenePhase
 
-    private var shown: UUID? { selection ?? library.handles.first?.id }
+    /// The page on the screen. At the start this is the first handle that the app can connect to.
+    private var shown: UUID? {
+        let ids = library.handles.map(\.id)
+        return ids.first { $0 == selection } ?? ids.first(where: isAllowed) ?? ids.first
+    }
 
     /// The handle to connect to. The app is not connected in the background.
-    private var wanted: UUID? {
-        guard scenePhase != .background, let shown, accessories.allowed?.contains(shown) == true else { return nil }
-        return shown
-    }
+    private var wanted: UUID? { scenePhase == .background ? nil : shown.flatMap { isAllowed($0) ? $0 : nil } }
+
+    /// The screen stays on during these, because the background ends the connection.
+    private var isBusy: Bool { monitor.reading.isBrushing || monitor.loadingProgress != nil }
 
     var body: some View {
         @Bindable var accessories = accessories
@@ -34,34 +39,41 @@ struct ContentView: View {
                     ForEach(library.handles) { page($0).tag($0.id) }
                 }
                 .tabViewStyle(.page)
+                .indexViewStyle(.page(backgroundDisplayMode: .always))
                 .background(.page)
+            }
+        }
+        .overlay(alignment: .topTrailing) {
+            if !library.handles.isEmpty {
+                Button("Settings", systemImage: "gearshape") { showsSettings = true }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.glass)
+                    .buttonBorderShape(.circle)
+                    .controlSize(.large)
+                    .tint(.fresh)
+                    .padding(.trailing)
             }
         }
         .preferredColorScheme(.light)
         .task(id: wanted) {
-            guard let wanted else { return }
-            await monitor.run(handle: wanted, sessions: .init(
-                newestSaved: { library[wanted]?.history.newestSaved },
-                save: { sessions in library.update(wanted) { $0.history.add(sessions) } }
-            ))
+            if let wanted { await monitor.run(handle: wanted, store: library.store(for: wanted)) }
         }
-        .onChange(of: monitor.status == .connected ? monitor.reading.lasting : nil) { _, reading in
-            guard let reading, let handle = monitor.handle else { return }
-            library.update(handle) { $0.history.keep(reading, at: .now) }
-        }
+        .onChange(of: isBusy) { UIApplication.shared.isIdleTimerDisabled = isBusy }
         // The pairing sheet does not offer a handle that iOS already allows, so each allowed handle gets its page.
-        .onChange(of: accessories.allowed) { _, allowed in allowed?.forEach(library.add) }
-        .onChange(of: accessories.added) { _, handle in selection = handle ?? selection }
-        .sheet(item: $accessories.added) { handle in
-            ColorChoice(
-                color: Binding { library[handle]?.color ?? .purple } set: { color in library.update(handle) { $0.color = color } },
-                head: library[handle]?.history.reading.head
-            )
+        .onChange(of: accessories.allowed) { _, allowed in
+            do { try allowed?.forEach(library.add) } catch { accessories.hasFailed = true }
         }
+        .onChange(of: accessories.added) { _, handle in selection = handle ?? selection }
+        .sheet(item: $accessories.added) { id in
+            if let handle = library[id] { ColorChoice(handle: handle) { try? library.setColor($0, of: id) } }
+        }
+        .sheet(isPresented: $showsSettings) { SettingsPage(library: library, addBrush: accessories.showPicker) }
         .alert("The Brush Was Not Added", isPresented: $accessories.hasFailed) {} message: {
             Text("Press the power button on your brush, hold it near your iPhone and try again.")
         }
     }
+
+    private func isAllowed(_ handle: UUID) -> Bool { accessories.allowed?.contains(handle) == true }
 
     private func page(_ handle: SavedHandle) -> some View {
         let isConnected = handle.id == monitor.handle && monitor.status == .connected

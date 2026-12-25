@@ -1,6 +1,21 @@
+import BrushKit
 import CoreText
 import RealityKit
 import SwiftUI
+
+/// What shines on the handle.
+struct HandleLights: Hashable {
+    let mode: BrushingMode?
+    let intensity: Intensity?
+    /// The charge in percent.
+    let battery: Int?
+
+    init(_ reading: HandleReading) {
+        mode = reading.mode
+        intensity = reading.intensity
+        battery = reading.battery
+    }
+}
 
 /// Builds the 3D brush: handle, attached head and studio light. All sizes are in metres.
 @MainActor
@@ -8,45 +23,84 @@ enum BrushEntity {
     /// The height of the handle with a head.
     static let height: Float = 0.284
 
-    /// Returns a brush whose centre is the origin, so that it turns and floats around its middle.
-    static func make(handle: String, color: HandleColor, battery: CGColor, head: HeadLook?) async throws -> Entity {
+    /// Returns a brush without a head. The centre of the brush is the origin, so that it turns and floats around its middle.
+    static func make(handle: String, color: HandleColor) async throws -> Entity {
         // These two take the most time.
         async let environment = EnvironmentResource(equirectangular: studio())
         async let handleModel = Entity(named: handle)
         let surface = try await surface(color)
 
         let brush = Entity()
-        let light = Entity()
-        try await light.components.set(ImageBasedLightComponent(source: .single(environment), intensityExponent: 1.35))
-        brush.addChild(light)
-        func add(_ model: Entity, material: (String) -> PhysicallyBasedMaterial) {
-            model.position.y = -height / 2
-            model.forEachDescendant { part in
-                guard part.components.has(ModelComponent.self) else { return }
-                part.components[ModelComponent.self]?.materials = [material(part.name)]
-                part.components.set(ImageBasedLightReceiverComponent(imageBasedLight: light))
-            }
-            brush.addChild(model)
+        try await brush.components.set(ImageBasedLightComponent(source: .single(environment), intensityExponent: 1.35))
+        try await add(handleModel, named: "handle", to: brush) { handlePart($0, surface: surface) }
+        return brush
+    }
+
+    /// Shows what the handle shows: the light of its mode, its intensity and its battery.
+    static func setLights(_ lights: HandleLights, color: HandleColor, on brush: Entity) {
+        func sign(isLit: Bool) -> PhysicallyBasedMaterial {
+            isLit ? glowing(color.light) : material(color.unlitSign, metallic: 0, roughness: 0.5)
         }
-        try await add(handleModel) { handlePart($0, color: color, battery: battery, surface: surface) }
+        for (index, mode) in [BrushingMode.clean, .whitePlus, .gumHealth, .deepCleanPlus].enumerated() {
+            brush.setMaterial(sign(isLit: lights.mode == mode), ofPart: "mode\(index + 1)")
+        }
+        for (index, intensity) in [Intensity.low, .medium, .high].enumerated() {
+            let isLit = lights.intensity.map { $0.rawValue >= intensity.rawValue } ?? false
+            brush.setMaterial(sign(isLit: isLit), ofPart: "intensity\(index + 1)")
+        }
+        brush.setMaterial(glowing(color.batteryLight(level: lights.battery)), ofPart: "battery")
+    }
+
+    /// Attaches a head in the place of the one before, or removes it. With an animation, a head comes off upwards.
+    static func setHead(_ head: HeadLook?, on brush: Entity, isAnimated: Bool) async throws {
+        var model: Entity?
         if let head {
             let neck = try await neck(head), bristles = try await texture(bristles())
-            try await add(Entity(named: head.model)) { headPart($0, of: head, neck: neck, bristles: bristles) }
+            model = try await Entity(named: head.model)
+            try Task.checkCancellation()
+            add(model!, named: "head", to: brush) { headPart($0, of: head, neck: neck, bristles: bristles) }
         }
-        return brush
+        let old = brush.children.filter { $0.name == "head" && $0 !== model }
+        guard isAnimated else { return old.forEach { $0.removeFromParent() } }
+        let lift: Float = 0.012
+        model?.position.y += lift
+        model?.components.set(OpacityComponent(opacity: 0))
+        for head in old {
+            // The next change must not find it again.
+            head.name = ""
+            head.components.set(OpacityComponent(opacity: 1))
+        }
+        Entity.animate(.easeInOut(duration: 0.45)) {
+            for head in old {
+                head.position.y += lift
+                head.components[OpacityComponent.self]?.opacity = 0
+            }
+            model?.position.y -= lift
+            model?.components[OpacityComponent.self]?.opacity = 1
+        } completion: {
+            old.forEach { $0.removeFromParent() }
+        }
+    }
+
+    private static func add(
+        _ model: Entity, named name: String, to brush: Entity, material: (String) -> PhysicallyBasedMaterial
+    ) {
+        model.name = name
+        model.position.y = -height / 2
+        model.forEachDescendant { part in
+            guard part.components.has(ModelComponent.self) else { return }
+            part.components[ModelComponent.self]?.materials = [material(part.name)]
+            part.components.set(ImageBasedLightReceiverComponent(imageBasedLight: brush))
+        }
+        brush.addChild(model)
     }
 
     // MARK: Handle
 
-    private static func handlePart(
-        _ name: String, color: HandleColor, battery: CGColor, surface: PhysicallyBasedMaterial
-    ) -> PhysicallyBasedMaterial {
+    private static func handlePart(_ name: String, surface: PhysicallyBasedMaterial) -> PhysicallyBasedMaterial {
         switch name {
         case "body", "buttons": surface
         case "sign": material(.hex(0xBFAE9B), metallic: 0.6, roughness: 0.4)
-        case "intensity1", "intensity2", "intensity3", "mode1": glowing(color.light)
-        case "battery": glowing(battery)
-        case "mode2", "mode3", "mode4": material(.hex(0x9A97A3), metallic: 0, roughness: 0.5)
         default: material(.hex(0xE3CFC4), metallic: 1, roughness: 0.15)
         }
     }
@@ -184,5 +238,9 @@ private extension Entity {
             body(child)
             child.forEachDescendant(body)
         }
+    }
+
+    func setMaterial(_ material: PhysicallyBasedMaterial, ofPart name: String) {
+        findEntity(named: name)?.components[ModelComponent.self]?.materials = [material]
     }
 }

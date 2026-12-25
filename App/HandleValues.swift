@@ -21,7 +21,7 @@ struct HandleValues: View {
                 row("Mode", reading.intensity.map { Text("\(name), \(Text($0.name))") } ?? name, symbol: "dial.medium")
             }
             if let start = lastSession?.startedAt {
-                row("Last brushing", Text(start, format: .relative(presentation: .named)), symbol: "clock")
+                row("Last brushing", Text(.currentDate, format: .reference(to: start)), symbol: "clock")
             }
         }
         .foregroundStyle(.ink)

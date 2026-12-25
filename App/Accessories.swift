@@ -25,7 +25,10 @@ final class Accessories {
     private func receive(_ type: ASAccessoryEventType, _ handle: UUID?) {
         switch type {
         case .activated, .accessoryRemoved, .accessoryChanged: break
-        case .accessoryAdded: picked = handle
+        case .accessoryAdded:
+            // Bluetooth starts only after the sheet has closed.
+            picked = handle
+            return
         case .pickerDidDismiss:
             added = picked
             picked = nil
@@ -46,8 +49,8 @@ final class Accessories {
         Task {
             do {
                 try await session.showPicker(for: [item])
-            } catch ASError.userCancelled {
-                // The user closed the sheet.
+            } catch ASError.userCancelled, ASError.pickerAlreadyActive {
+                // The user closed the sheet, or tapped the button twice.
             } catch {
                 hasFailed = true
             }

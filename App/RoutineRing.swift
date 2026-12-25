@@ -34,12 +34,15 @@ struct RoutineRing: View {
             }
             .aspectRatio(1, contentMode: .fit)
             .animation(.linear(duration: 1), value: elapsed)
-            Label(
-                isTooHigh ? "Press less" : "Pressure is good",
-                systemImage: isTooHigh ? "exclamationmark.triangle.fill" : "checkmark.circle.fill"
-            )
-            .font(.headline)
-            .foregroundStyle(isTooHigh ? .warning : .fresh)
+            // Some models have no pressure sensor.
+            if reading.pressure != nil {
+                Label(
+                    isTooHigh ? "Press less" : "Pressure is good",
+                    systemImage: isTooHigh ? "exclamationmark.triangle.fill" : "checkmark.circle.fill"
+                )
+                .font(.headline)
+                .foregroundStyle(isTooHigh ? .warning : .fresh)
+            }
         }
         .foregroundStyle(.ink)
         .accessibilityElement(children: .combine)

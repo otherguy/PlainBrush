@@ -73,6 +73,9 @@ public struct HandleReading: Codable, Equatable, Sendable {
         )
     }
 
+    /// True when the handle finds no chip. A head without a chip looks the same to the handle as no head.
+    public var hasNoHead: Bool { headValues[.headChip]?.allSatisfy { $0 == 0 } == true }
+
     /// The part of the routine that is in progress, counted from 1.
     public var segment: Int? {
         guard let elapsed, let target, target > 0 else { return nil }

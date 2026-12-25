@@ -10,11 +10,11 @@ struct BrushMonitorTests {
         var sessions: [StoredSession] = []
         var newestSaved: Int?
 
-        var closures: BrushMonitor.SessionStore {
-            .init(newestSaved: { self.newestSaved }, save: { sessions in
+        var closures: BrushMonitor.Store {
+            .init(newestSaved: { _ in self.newestSaved }, save: { sessions in
                 self.sessions += sessions
                 self.newestSaved = sessions.first?.number
-            })
+            }, keep: { _ in })
         }
 
         /// True when each of these sessions, and no other, is saved once and with a date.
@@ -31,7 +31,7 @@ struct BrushMonitorTests {
         during script: () async throws -> Void = {}
     ) async throws {
         let monitor = BrushMonitor(link: handle, searchInterval: searchInterval)
-        let run = Task { await monitor.run(handle: nil, sessions: store.closures) }
+        let run = Task { await monitor.run(handle: nil, store: store.closures) }
         while monitor.status != .connected { try await Task.sleep(for: .milliseconds(1)) }
         try await script()
         try await wait(until: isDone)
@@ -200,6 +200,33 @@ struct BrushMonitorTests {
         try await connect(to: handle, until: { store.sessions.count == 3 })
         #expect(store.hasDates(for: 1 ... 3))
         #expect(handle.clockWrites == 0)
+    }
+
+    @Test func followsEachChangeAtTheHandle() async throws {
+        let handle = SimulatedHandle(sessions: 1), monitor = BrushMonitor(link: handle)
+        handle.setHead(ringID: 10, use: 240)
+        let run = Task { await monitor.run(handle: nil, store: nil) }
+        try await wait { monitor.reading.head?.sessionsLeft == 178 }
+
+        handle.report(.battery, Data([19]))
+        handle.report(.intensity, Data([0]))
+        handle.report(.mode, Data([3]))
+        #expect(monitor.reading.battery == 19)
+        #expect(monitor.reading.intensity == .low)
+        #expect(monitor.reading.mode == .deepCleanPlus)
+
+        handle.setHead(ringID: 0, use: 0)
+        #expect(monitor.reading.hasNoHead)
+        #expect(monitor.reading.head == nil)
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(monitor.reading.head == nil)
+
+        handle.setHead(ringID: 1, use: 0)
+        #expect(!monitor.reading.hasNoHead)
+        try await wait { monitor.reading.head?.sessionsLeft == 180 }
+        #expect(monitor.reading.head?.product?.letters == "C3")
+        run.cancel()
+        await run.value
     }
 
     @Test func savesASessionWithoutTheRecordsThatTheHandleDoesNotSend() async throws {

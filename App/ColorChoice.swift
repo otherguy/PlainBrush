@@ -1,34 +1,18 @@
 import BrushKit
 import SwiftUI
 
-/// The handle does not report its colour, so the user picks it once.
+/// The first question about a new handle, because the handle does not report its colour.
 struct ColorChoice: View {
-    @Binding var color: HandleColor
-    let head: BrushHead?
+    let handle: SavedHandle
+    let pick: (HandleColor) -> Void
 
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 24) {
-                FloatingBrush(handle: "diamondclean-9000", color: color, head: head)
-                HStack(spacing: 20) {
-                    ForEach(HandleColor.allCases, id: \.self) { choice in
-                        Button { color = choice } label: {
-                            Circle()
-                                .fill(LinearGradient(
-                                    colors: choice.gradient.map { Color(cgColor: $0.color) }, startPoint: .bottom, endPoint: .top
-                                ))
-                                .stroke(.secondaryInk.opacity(0.4))
-                                .frame(width: 44, height: 44)
-                                .padding(5)
-                                .overlay { if choice == color { Circle().stroke(.fresh, lineWidth: 3) } }
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(Text(choice.name))
-                        .accessibilityAddTraits(choice == color ? .isSelected : [])
-                    }
-                }
+                FloatingBrush(handle: "diamondclean-9000", color: handle.color, reading: handle.history.reading)
+                HandleColorPicker(color: handle.color, pick: pick)
             }
             .padding(.vertical, 24)
             .frame(maxWidth: .infinity)
@@ -40,6 +24,32 @@ struct ColorChoice: View {
             }
         }
         .tint(.fresh)
+    }
+}
+
+/// One round button for each colour.
+struct HandleColorPicker: View {
+    let color: HandleColor
+    let pick: (HandleColor) -> Void
+
+    var body: some View {
+        HStack(spacing: 14) {
+            ForEach(HandleColor.allCases, id: \.self) { choice in
+                Button { pick(choice) } label: {
+                    Circle()
+                        .fill(LinearGradient(
+                            colors: choice.gradient.map { Color(cgColor: $0.color) }, startPoint: .bottom, endPoint: .top
+                        ))
+                        .stroke(.secondaryInk.opacity(0.4))
+                        .frame(width: 44, height: 44)
+                        .padding(5)
+                        .overlay { if choice == color { Circle().stroke(.fresh, lineWidth: 3) } }
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(choice.name))
+                .accessibilityAddTraits(choice == color ? .isSelected : [])
+            }
+        }
     }
 }
 
@@ -56,5 +66,7 @@ extension HandleColor {
 
 #Preview {
     @Previewable @State var color = HandleColor.purple
-    ColorChoice(color: $color, head: DemoBrush().reading.head)
+    HandleColorPicker(color: color) { color = $0 }
+        .padding()
+        .background(.page)
 }

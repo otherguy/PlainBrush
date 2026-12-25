@@ -1,9 +1,7 @@
+import BrushKit
 import CoreGraphics
 
-/// The colours of the handles. The brush does not report its colour, so the user picks it.
-enum HandleColor: String, CaseIterable, Codable {
-    case purple, blue, pink, white
-
+extension HandleColor {
     /// The colours from the foot to the shoulder of the handle. The parts between them blend.
     var gradient: [(height: CGFloat, color: CGColor)] {
         switch self {
@@ -14,9 +12,21 @@ enum HandleColor: String, CaseIterable, Codable {
         }
     }
 
-    /// The colour of the signs that shine through the handle.
+    /// The colour of the signs that shine. On a bright handle they are dark, so that they stand out.
     var light: CGColor {
-        self == .blue ? .hex(0x7FD0F5) : .hex(0xFFFFFF)
+        switch self {
+        case .purple: .hex(0xFFFFFF)
+        case .blue: .hex(0x7FD0F5)
+        case .pink, .white: .hex(0x3E4A55)
+        }
+    }
+
+    /// The colour of the names of the other modes, and of the steps above the intensity.
+    var unlitSign: CGColor {
+        switch self {
+        case .purple, .blue: .hex(0x9A97A3)
+        case .pink, .white: .hex(0xB9B6BC)
+        }
     }
 
     /// The colour of the battery sign: yellow below 20 %, amber below 10 %.

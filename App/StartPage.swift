@@ -9,7 +9,7 @@ struct StartPage: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
-                FloatingBrush(handle: "diamondclean-9000", color: .purple, head: DemoBrush().reading.head)
+                FloatingBrush(handle: "diamondclean-9000", color: .purple, reading: DemoBrush().reading)
                     .containerRelativeFrame(.vertical) { height, _ in height * 0.56 }
                 Text("Plain Brush")
                     .font(.system(.largeTitle, design: .rounded, weight: .semibold))

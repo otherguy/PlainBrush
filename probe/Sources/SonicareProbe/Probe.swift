@@ -56,14 +56,15 @@ struct Probe {
     static func monitor(_ link: BrushLink, seconds: Int, sessions count: Int) async {
         let monitor = BrushMonitor(link: link)
         var newestSaved: Int?
-        let store = BrushMonitor.SessionStore(
-            newestSaved: { newestSaved ?? monitor.reading.newestSession.map { max(0, $0 - count) } },
+        let store = BrushMonitor.Store(
+            newestSaved: { _ in newestSaved ?? monitor.reading.newestSession.map { max(0, $0 - count) } },
             save: { sessions in
                 newestSaved = sessions.first?.number
                 for session in sessions { print(summary(of: session, on: monitor.reading.model)) }
-            }
+            },
+            keep: { _ in }
         )
-        let run = Task { await monitor.run(handle: nil, sessions: store) }
+        let run = Task { await monitor.run(handle: nil, store: store) }
         let end = ContinuousClock.now + .seconds(seconds)
         var shown = ""
         while ContinuousClock.now < end {

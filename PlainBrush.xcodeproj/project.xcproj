@@ -54,10 +54,10 @@
         { "path": "HeadLook.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
         { "path": "History.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
         { "path": "Info.plist" },
-        { "path": "Library.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
         { "path": "Palette.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
         { "path": "PlainBrushApp.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
         { "path": "RoutineRing.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
+        { "path": "SettingsPage.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
         { "path": "StartPage.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
       ],
     }, {
