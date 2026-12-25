@@ -1,0 +1,71 @@
+---
+name: CI
+
+'on':
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install the pinned tools
+        uses: jdx/mise-action@v5
+        with:
+          install_args: swiftlint swiftformat node markdownlint-cli2
+
+      - name: SwiftFormat
+        run: swiftformat --lint --config .swiftformat .
+
+      - name: SwiftLint
+        run: swiftlint lint --quiet --strict
+
+      - name: Markdownlint
+        run: markdownlint-cli2 "**/*.md"
+
+      - name: YAMLlint
+        run: |
+          python3 -m pip install --disable-pip-version-check yamllint==1.38.0
+          yamllint --strict -c .yamllint.yml .
+
+  test:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      # project.xcproj needs Xcode 27.2 or later.
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install XcodeGen
+        uses: jdx/mise-action@v5
+        with:
+          install_args: xcodegen
+
+      - name: The committed project matches project.yml
+        run: |
+          xcodegen generate --quiet
+          git diff --exit-code
+
+      - name: BrushKit tests
+        run: swift test --package-path Packages/BrushKit
+
+      - name: Build the app
+        run: >-
+          xcodebuild build -project PlainBrush.xcodeproj -scheme PlainBrush
+          -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO
+
+      - name: Build the probe
+        run: swift build --package-path probe

@@ -1,0 +1,27 @@
+# Plain Brush agent instructions
+
+## Release
+
+- A push to `main` is a release: Xcode Cloud archives the app and gives it to the internal TestFlight group.
+- `project.yml` is the source of `PlainBrush.xcodeproj`. After a change, run `mise exec -- xcodegen generate` and commit
+  the project, because Xcode Cloud does not run XcodeGen.
+
+## Checks
+
+- Run `mise install` and `lefthook install` once for each checkout. The hooks run the linters and tests of
+  `.github/workflows/ci.yml`.
+- BrushKit: `swift test --package-path Packages/BrushKit`. No test needs a toothbrush.
+- App on a simulator: `xcode-runner xcode build --sim <task> -project PlainBrush.xcodeproj -scheme PlainBrush`.
+- Real toothbrush: `probe/build.sh`, then `probe/run.sh dump` or `probe/run.sh monitor`. `monitor` runs the code of the
+  app.
+
+## Limits
+
+- BrushKit writes only to the characteristics in `CharacteristicID.writable`. Others can start the motor or change the
+  handle in a way that nobody has tested. `docs/PROTOCOL.md` lists what is known.
+- This repository is public. Captures hold a serial number and a brushing history, so they stay in `captures/`, which
+  git ignores. Replace the chip ID and the dates before a record becomes test data.
+- No third-party packages, no network access and no analytics in the app.
+- No Philips logo, product picture or brand name in the app name, icon or store texts.
+- Code from other projects must have a licence that lets the copyright holder publish the app in the App Store. Record
+  it in `NOTICES.md`.

@@ -1,0 +1,73 @@
+@testable import BrushKit
+import Foundation
+import Testing
+
+struct HandleReadingTests {
+    /// The handle reports a full segment count at 20, 40 and 60 s of a 120 s routine.
+    @Test(arguments: [(0, 1), (19, 1), (20, 2), (40, 3), (60, 4), (119, 6), (125, 6)])
+    func countsSegmentsLikeTheHandle(elapsed: Int, segment: Int) {
+        var reading = HandleReading.diamondClean9000([.mode: "00", .target: "7800"])
+        reading.apply(.littleEndian(elapsed, bytes: 2), from: .elapsed)
+        #expect(reading.segment == segment)
+    }
+
+    @Test func countsMoreSegmentsInModesThatRepeatTeeth() {
+        let reading = HandleReading.diamondClean9000([.mode: "01", .target: "a000", .elapsed: "7800"])
+        #expect(reading.mode == .whitePlus)
+        #expect(reading.segmentCount == 8)
+        #expect(reading.segment == 7)
+    }
+
+    @Test func showsPressureOnlyWhileTheMotorRuns() {
+        var reading = HandleReading.diamondClean9000([.handleState: "02"])
+        reading.apply(Data(hex: "010007002c0102"), from: .sensorData)
+        #expect(reading.pressure == Pressure(value: 300, isTooHigh: true))
+        reading.apply(Data(hex: "02000800801f"), from: .sensorData)
+        #expect(reading.pressure?.value == 300)
+        reading.apply(Data(hex: "01"), from: .handleState)
+        #expect(reading.pressure == nil)
+        reading.apply(Data(hex: "010009002c0102"), from: .sensorData)
+        #expect(reading.pressure == nil)
+    }
+
+    @Test func calculatesTheWearOfAHead() throws {
+        let head = try #require(HandleReading.diamondClean9000([
+            .headChip: "04aabbccddeeff", .headKind: "01", .headRing: "0a00", .headLimit: "60540000", .headUse: "f7050000"
+        ]).head)
+        #expect(head.sessionsLeft == 167)
+        #expect(head.sessionLimit == 180)
+        #expect((head.wear * 100).rounded() == 7)
+        #expect(head.product == HeadProduct("Optimal White", black: true))
+    }
+
+    @Test func hasNoHeadWhenTheChipIsAllZeros() {
+        #expect(HandleReading.diamondClean9000([.headChip: "00000000000000"]).head == nil)
+    }
+
+    @Test func aWornOutHeadHasNoSessionsLeft() throws {
+        let head = try #require(BrushHead(chipID: Data([1]), kind: 0, ringID: 1, useSeconds: 30000, limitSeconds: 21600))
+        #expect(head.sessionsLeft == 0)
+        #expect(head.wear == 1)
+    }
+
+    @Test func readsTheModeFromTheRoutineIDOnPrestige() {
+        let reading = HandleReading.reading([.modelNumber: Data("HX999X".utf8).hex, .mode: "00", .routineIDs: "04"])
+        #expect(reading.mode == .deepCleanPlus)
+        #expect(HandleReading.diamondClean9000([.mode: "03", .routineIDs: "00010204"]).mode == .deepCleanPlus)
+    }
+
+    @Test func keepsWorkingWithAnUnknownModel() {
+        let reading = HandleReading.reading([.modelNumber: Data("HX0000".utf8).hex, .mode: "09", .battery: "50"])
+        #expect(reading.model?.family == .other)
+        #expect(reading.mode == nil)
+        #expect(reading.battery == 80)
+    }
+}
+
+@MainActor
+struct BrushLinkTests {
+    @Test(arguments: [CharacteristicID.routineIDs, .intensity, .handleState, .routineState, "4420"])
+    func refusesToWriteValuesThatChangeTheHandle(id: CharacteristicID) async {
+        await #expect(throws: BrushError.notWritable(id)) { try await BrushLink().write(Data([0]), to: id) }
+    }
+}

@@ -1,0 +1,32 @@
+---
+# Git hooks managed by Lefthook; run `lefthook install` once per checkout.
+# The jobs run the linters of .github/workflows/ci.yml with the versions in .tool-versions.
+
+glob_matcher: doublestar
+
+pre-commit:
+  jobs:
+    - name: swiftformat
+      glob: "**/*.swift"
+      run: mise exec -- swiftformat --lint --config .swiftformat {staged_files}
+
+    - name: swiftlint
+      glob: ["**/*.swift", ".swiftlint.yml"]
+      run: mise exec -- swiftlint lint --quiet --strict
+
+    - name: markdownlint
+      glob: "**/*.md"
+      run: mise exec -- markdownlint-cli2 {staged_files}
+
+    - name: yamllint
+      glob: "**/*.{yml,yaml}"
+      run: mise exec -- yamllint --strict -c .yamllint.yml {staged_files}
+
+    # Xcode Cloud builds the committed project, so it must match project.yml.
+    - name: xcodegen
+      glob: ["project.yml", "App/**", "Watch/**"]
+      run: mise exec -- xcodegen generate --quiet && git diff --exit-code -- PlainBrush.xcodeproj App/Info.plist
+
+    - name: brushkit-tests
+      glob: "Packages/BrushKit/**"
+      run: swift test --package-path Packages/BrushKit

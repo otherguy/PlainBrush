@@ -1,0 +1,2 @@
+// Copy this file to Local.xcconfig and enter the team ID from developer.apple.com > Membership.
+DEVELOPMENT_TEAM =

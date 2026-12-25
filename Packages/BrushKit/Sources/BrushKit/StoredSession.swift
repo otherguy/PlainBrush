@@ -1,0 +1,107 @@
+import Foundation
+
+/// CRC-16 with polynomial 0x1021 and start value 0xFFFF.
+func checksum(_ data: Data) -> Int {
+    data.reduce(0xFFFF) { crc, byte in
+        (0 ..< 8).reduce(crc ^ Int(byte) << 8) { value, _ in (value << 1 ^ (value & 0x8000 != 0 ? 0x1021 : 0)) & 0xFFFF }
+    }
+}
+
+enum RecordType: Int {
+    case routine = 0
+    case head = 4
+    case pressure = 5
+}
+
+/// One answer of the session memory: a header on `40E0`, then the data on `4100` in one or more pieces.
+struct RecordTransfer {
+    var header = Data()
+    var pieces: [Data] = []
+    var status: Int?
+
+    /// The data without the leading byte that numbers each piece.
+    var content: Data { pieces.reduce(Data()) { $0 + $1.dropFirst() } }
+
+    /// Compares the data with the session, length and checksum in the header.
+    func isIntact(session: Int) -> Bool {
+        header.littleEndian(0 ..< 2) == session && header.littleEndian(2 ..< 4) == content.count
+            && header.littleEndian(6 ..< 8) == checksum(content)
+    }
+}
+
+/// A brushing session from the memory of the handle.
+public struct StoredSession: Equatable, Sendable {
+    public struct HeadUse: Equatable, Sendable {
+        public let chipID: Data
+        public let kind: HeadKind?
+        public let ringID: Int
+        public let useSeconds: Int
+    }
+
+    public let number: Int
+    /// The start on the clock of the handle, which can count from any point in time.
+    public let clockStamp: Int
+    public let duration: Int
+    public let target: Int
+    public let intensity: Intensity?
+    let modeNumber: Int
+    let routineID: Int?
+    /// Nil when the handle read no chip, for example because the head was already removed.
+    public internal(set) var head: HeadUse?
+    /// Seconds with too much pressure.
+    public internal(set) var pressureSeconds: Double?
+    /// Nil when the clock of the handle was not set at that time.
+    public internal(set) var startedAt: Date?
+
+    /// Reads a record of type 0. Returns nil for a layout that this version does not know.
+    init?(routine record: Data) {
+        guard let stamp = record.littleEndian(0 ..< 4), let number = record.littleEndian(4 ..< 6),
+              let duration = record.littleEndian(6 ..< 8), let target = record.littleEndian(8 ..< 10),
+              let mode = record.littleEndian(10 ..< 11), let intensity = record.littleEndian(11 ..< 12),
+              target > 0 else { return nil }
+        self.number = number
+        clockStamp = stamp
+        self.duration = duration
+        self.target = target
+        self.intensity = Intensity(rawValue: intensity)
+        modeNumber = mode
+        routineID = record.littleEndian(12 ..< 13)
+    }
+
+    public func mode(on model: BrushModel) -> BrushingMode? { model.mode(number: modeNumber, routineID: routineID) }
+}
+
+extension StoredSession.HeadUse {
+    /// Reads a record of type 4.
+    init?(record: Data) {
+        guard let kind = record.littleEndian(0 ..< 1), let use = record.littleEndian(8 ..< 10),
+              let ring = record.littleEndian(10 ..< 12) else { return nil }
+        let chip = Data(record.dropFirst().prefix(7))
+        guard !chip.isAllZero else { return nil }
+        self.init(chipID: chip, kind: HeadKind(rawValue: kind), ringID: ring, useSeconds: use)
+    }
+}
+
+/// The clock of the handle compared with the clock of this device, read at the same moment.
+public struct ClockReading: Equatable, Sendable {
+    /// Sonicare handles with Bluetooth did not exist before this date (1 January 2015).
+    static let earliestSession = Date(timeIntervalSince1970: 1_420_070_400)
+
+    public let handle: Int
+    public let device: Date
+
+    public init(handle: Int, device: Date) {
+        self.handle = handle
+        self.device = device
+    }
+
+    /// Seconds that the handle is behind this device.
+    public var offset: TimeInterval { device.timeIntervalSince1970 - TimeInterval(handle) }
+
+    /// Returns nil when the stamp cannot come from the current run of the clock, because the clock was changed since.
+    public func date(ofStamp stamp: Int) -> Date? {
+        guard stamp <= handle else { return nil }
+        let date = Date(timeIntervalSince1970: TimeInterval(stamp) + offset)
+        return date >= Self.earliestSession ? date : nil
+    }
+}

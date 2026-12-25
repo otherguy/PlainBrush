@@ -16,4 +16,4 @@ open -n -W --stdout "$log" --stderr "$log" ../.build/SonicareProbe.app --args "$
 wait $! || true
 sleep 1
 # "open" returns 0 for every exit code of the app.
-if grep -Eq '^(FAILED|No brush found|usage:)' "$log"; then exit 1; fi
+if grep -Eq '^(FAILED|usage:)' "$log"; then exit 1; fi

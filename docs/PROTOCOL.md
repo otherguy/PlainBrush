@@ -4,7 +4,7 @@ Result: a private app can read the sessions, the timer, the pressure and the bru
 clock. Mode and intensity cannot be set. Motion gave no data. The open points are at the end.
 
 - **Brush:** DiamondClean 9000 HX991A. It reports model `HX991X`, firmware 1.7.3.
-- **Test date:** 2026-12-25, from a Mac with CoreBluetooth and [the probe](../probe/SonicareProbe.swift).
+- **Test date:** 2026-12-25, from a Mac with CoreBluetooth and [the probe](../probe/).
 - **App facts:** second-hand, mostly from public notes whose authors read the official Android app 10.21.1. The
   cross-check below compares them with other sources.
 
@@ -221,8 +221,8 @@ Build once, then run a command. Each run writes a capture to `captures/`, which 
 ./probe/run.sh dump --wait 120
 ```
 
-Other commands: `scan`, `live` (stream while you brush), `watch` (show mode and brush head changes), and `clock` (set
-the brush clock).
+Other commands: `scan`, and `monitor`, which follows the brush with the code of the app. `monitor` also sets the clock of
+the brush.
 
 ## Other sources
 

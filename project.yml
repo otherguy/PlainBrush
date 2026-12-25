@@ -1,0 +1,72 @@
+---
+# Run `mise exec -- xcodegen generate` after a change here or after adding or removing files,
+# and commit the project: Xcode Cloud builds it and does not run XcodeGen.
+name: PlainBrush
+
+options:
+  deploymentTarget:
+    iOS: "26.0"
+    watchOS: "26.0"
+  xcodeVersion: "27.2"
+  # Writes the JSON project.xcproj, which only Xcode 27.2 and later can open.
+  projectFileFormat: xcproj
+  groupSortPosition: top
+
+configFiles:
+  Debug: Config/Shared.xcconfig
+  Release: Config/Shared.xcconfig
+
+settings:
+  base:
+    CODE_SIGN_STYLE: Automatic
+    CURRENT_PROJECT_VERSION: 1
+    ENABLE_USER_SCRIPT_SANDBOXING: true
+    LOCALIZATION_PREFERS_STRING_CATALOGS: true
+    MARKETING_VERSION: 1.0.0
+    SWIFT_EMIT_LOC_STRINGS: true
+    SWIFT_STRICT_CONCURRENCY: complete
+    SWIFT_VERSION: "6"
+
+packages:
+  BrushKit:
+    path: Packages/BrushKit
+
+targets:
+  PlainBrush:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+        excludes:
+          - AppIcon.icon
+      - path: App/AppIcon.icon
+        buildPhase: resources
+    dependencies:
+      - package: BrushKit
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Plain Brush
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.healthcare-fitness
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIUserInterfaceStyle: Light
+    settings:
+      base:
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        PRODUCT_BUNDLE_IDENTIFIER: app.plainbrush
+        TARGETED_DEVICE_FAMILY: "1"
+
+schemes:
+  PlainBrush:
+    build:
+      targets:
+        PlainBrush: all
+    test:
+      targets:
+        - package: BrushKit/BrushKitTests
+    archive:
+      config: Release

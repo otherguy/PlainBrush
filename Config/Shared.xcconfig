@@ -1,0 +1,2 @@
+// The team ID stays out of the repository. Xcode Cloud writes it with ci_scripts/ci_post_clone.sh.
+#include? "Local.xcconfig"

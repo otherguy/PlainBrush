@@ -2,7 +2,6 @@
 .build/
 .swiftpm/
 DerivedData/
-*.xcodeproj/
 # Captures hold the serial number and the brushing history
 captures/
 # Holds the developer team ID

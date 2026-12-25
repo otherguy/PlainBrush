@@ -1,0 +1,22 @@
+---
+strict: true
+
+disabled_rules:
+  - cyclomatic_complexity
+  - file_length
+  - function_body_length
+  - function_parameter_count
+  - large_tuple
+  - line_length
+  - nesting
+  - type_body_length
+
+included:
+  - App
+  - Packages
+  - Watch
+  - probe
+
+excluded:
+  - "**/.build"
+  - DerivedData

@@ -1,0 +1,10 @@
+# https://github.com/nicklockwood/SwiftFormat
+--swiftversion 6.3
+--exclude DerivedData,build,.build,.swiftpm
+
+# Match stock SwiftLint style rules.
+--trailing-commas never
+--disable wrapMultilineStatementBraces
+
+# Keep short conditions and closures on one line.
+--disable wrapIfStatementBodies,wrapFunctionBodies,wrapPropertyBodies,wrapLoopBodies,blankLinesAtEndOfScope,conditionalAssignment,hoistTry,swiftTestingTestCaseNames,redundantThrows
