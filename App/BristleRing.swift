@@ -13,7 +13,7 @@ struct BristleRing: View {
     /// From this number of sessions on, the ring shows that the head wears out soon.
     static let lastSessions = 30
     /// The longest routine of a handle in seconds. It fills the ring up to its edge.
-    private static let longestSession = 180
+    private nonisolated static let longestSession = 180
 
     /// The oldest session first.
     let used: [Bristle]
