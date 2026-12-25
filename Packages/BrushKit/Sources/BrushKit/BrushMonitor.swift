@@ -161,8 +161,8 @@ public final class BrushMonitor {
     }
 
     /// Waits up to a minute for a session that the handle stores after a pause. It is not known whether every handle
-    /// reports the new number by itself. It does not report a head that was attached while it slept, so this looks for
-    /// that too.
+    /// reports the new number by itself. This looks for the head too, because philips_sonicare_ble says that a handle does
+    /// not report one that was attached while it slept.
     private func waitForNewSession() async {
         let known = reading.newestSession
         for _ in 0 ..< 12 where !Task.isCancelled && reading.newestSession == known {

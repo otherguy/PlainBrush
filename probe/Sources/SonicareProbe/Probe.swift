@@ -80,11 +80,14 @@ struct Probe {
 
     static func summary(of reading: HandleReading, status: BrushMonitor.Status) -> String {
         guard status == .connected else { return "\(status)" }
-        var parts = ["battery \(reading.battery ?? -1) %", reading.mode?.rawValue ?? "unknown mode"]
+        var parts = [
+            "battery \(reading.battery ?? -1) %", reading.mode?.rawValue ?? "unknown mode",
+            reading.intensity.map { "\($0)" } ?? "unknown intensity"
+        ]
         if let head = reading.head {
             parts.append("\(head.product?.name ?? "unknown head"), \(head.sessionsLeft) of \(head.sessionLimit) sessions left")
         } else {
-            parts.append("no head")
+            parts.append(reading.hasNoHead ? "no head" : "head not read yet")
         }
         if reading.isBrushing {
             parts.append("\(reading.elapsed ?? 0) of \(reading.target ?? 0) s, segment \(reading.segment ?? 0) of \(reading.segmentCount)")

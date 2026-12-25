@@ -9,6 +9,7 @@ struct ContentView: View {
     @State private var selection: UUID?
     @State private var showsDemo = false
     @State private var showsSettings = false
+    @State private var cannotSave = false
     @Environment(\.scenePhase) private var scenePhase
 
     /// The page on the screen. At the start this is the first handle that the app can connect to.
@@ -62,7 +63,12 @@ struct ContentView: View {
         .onChange(of: isBusy) { UIApplication.shared.isIdleTimerDisabled = isBusy }
         // The pairing sheet does not offer a handle that iOS already allows, so each allowed handle gets its page.
         .onChange(of: accessories.allowed) { _, allowed in
-            do { try allowed?.forEach(library.add) } catch { accessories.hasFailed = true }
+            do {
+                try allowed?.forEach(library.add)
+            } catch {
+                accessories.added = nil
+                cannotSave = true
+            }
         }
         .onChange(of: accessories.added) { _, handle in selection = handle ?? selection }
         .sheet(item: $accessories.added) { id in
@@ -71,6 +77,9 @@ struct ContentView: View {
         .sheet(isPresented: $showsSettings) { SettingsPage(library: library, addBrush: accessories.showPicker) }
         .alert("The Brush Was Not Added", isPresented: $accessories.hasFailed) {} message: {
             Text("Press the power button on your brush, hold it near this device and try again.")
+        }
+        .alert("The Brush Cannot Be Saved", isPresented: $cannotSave) {} message: {
+            Text("Free some storage on this device, then open the app again.")
         }
     }
 

@@ -114,7 +114,11 @@ All numbers are little-endian. Philips characteristics use the base `477ea600-a2
 - **Routine state `4082`:** 0 idle, 1 running, 2 paused, 3 complete, 4 ended early. Seen: all.
 - **Mode `4080`:** 0 Clean (120 s), 1 White+ (160 s), 2 Gum Health, 3 Deep Clean+ (180 s). Seen live: 0. Seen in
   sessions: 0, 1, 3. The IDs in `4022` use other numbers: there, Deep Clean+ is 4.
-- **Intensity `40B0`:** 0 low, 1 medium, 2 high. Seen: 2.
+- **Intensity `40B0`:** 0 low, 1 medium, 2 high. Seen: 2. The brush offers notifications. A change was not yet seen
+  live.
+- **Chip of the head `4230`:** the brush reported it by itself at the end of all four routines that we followed, each
+  time with the same chip. A report of a removed or a new head was not yet seen. philips_sonicare_ble says that a head
+  that was attached while the brush slept is not reported, so the app reads the head again during the first minute.
 
 ### Sensor stream
 
