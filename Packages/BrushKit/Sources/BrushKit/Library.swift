@@ -57,7 +57,10 @@ public final class Library {
                 return self[id]?.history.newestSaved
             },
             save: { sessions in try self.update(id) { $0.history.add(sessions) } },
-            keep: { reading in try? self.update(id) { $0.history.keep(reading, at: .now) } }
+            keep: { reading in
+                if let serialNumber = reading.serialNumber { try? self.recognize(id, serialNumber) }
+                try? self.update(id) { $0.history.keep(reading, at: .now) }
+            }
         )
     }
 
@@ -65,7 +68,8 @@ public final class Library {
     /// number then leads to the colour and the sessions that are already here.
     private func recognize(_ id: UUID, _ serialNumber: String) throws {
         guard let handle = self[id], handle.serialNumber != serialNumber else { return }
-        let earlier = handles.first { $0.serialNumber == serialNumber }
+        // Two handles that send no serial number are not the same.
+        let earlier = serialNumber.isEmpty ? nil : handles.first { $0.serialNumber == serialNumber }
         try save { handles in
             handles.removeAll { $0.id == earlier?.id }
             guard let index = handles.firstIndex(where: { $0.id == id }) else { return }

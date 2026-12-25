@@ -229,6 +229,20 @@ struct BrushMonitorTests {
         await run.value
     }
 
+    @Test func showsAHeadThatIsAttachedDuringALoad() async throws {
+        let handle = SimulatedHandle(sessions: 40), monitor = BrushMonitor(link: handle)
+        handle.setHead(ringID: 0, use: 0)
+        let store = BrushMonitor.Store(newestSaved: { _ in nil }, save: { _ in }, keep: { _ in })
+        let run = Task { await monitor.run(handle: nil, store: store) }
+        try await wait { monitor.loadingProgress != nil && monitor.reading.hasNoHead }
+
+        handle.setHead(ringID: 10, use: 240)
+        try await wait { monitor.reading.head?.sessionsLeft == 178 }
+        #expect(monitor.loadingProgress != nil)
+        run.cancel()
+        await run.value
+    }
+
     @Test func findsAHeadThatWasAttachedWhileTheHandleSlept() async throws {
         let handle = SimulatedHandle(sessions: 1), monitor = BrushMonitor(link: handle, searchInterval: .milliseconds(50))
         handle.setHead(ringID: 0, use: 0)

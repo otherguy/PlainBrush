@@ -1,7 +1,7 @@
 import BrushKit
 import SwiftUI
 
-/// The values of a handle that is not brushing.
+/// The battery, the settings and the last session of a handle.
 struct HandleValues: View {
     let reading: HandleReading
     let lastSession: StoredSession?

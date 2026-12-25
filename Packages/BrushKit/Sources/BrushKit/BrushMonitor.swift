@@ -31,7 +31,7 @@ public final class BrushMonitor {
         }
     }
 
-    private enum Change { case motor(isRunning: Bool), head, mode, newestSession }
+    private enum Change { case motor(isRunning: Bool), newestSession }
 
     public private(set) var status = Status.idle
     /// The handle that `status` and `reading` belong to, or nil for any handle.
@@ -101,14 +101,19 @@ public final class BrushMonitor {
     /// Publishes the values of the connected handle until it disconnects.
     private func follow(_ store: Store?) async throws {
         let (changes, continuation) = AsyncStream.makeStream(of: Change.self)
+        // The user can change the head and the mode during a load, so these reads do not wait for its end.
+        let (outdated, outdatedValues) = AsyncStream.makeStream(of: [CharacteristicID].self)
+        let refresher = Task { for await ids in outdated { try? await refresh(ids) } }
+        defer { refresher.cancel() }
         let listener = link.addListener { [self] id, value in
             let wasBrushing = reading.isBrushing
             let newestSession = reading.newestSession
             reading.apply(value, from: id)
             switch id {
             case .handleState where reading.isBrushing != wasBrushing: continuation.yield(.motor(isRunning: reading.isBrushing))
-            case .headChip: continuation.yield(.head)
-            case .mode: continuation.yield(.mode)
+            case .headChip: outdatedValues.yield(Self.head)
+            // Some models name the mode only here.
+            case .mode: outdatedValues.yield([.routineIDs])
             // The handle repeats the number during each transfer.
             case .newestSession where reading.newestSession != newestSession: continuation.yield(.newestSession)
             default: break
@@ -148,9 +153,6 @@ public final class BrushMonitor {
                     try await refresh(Self.head)
                     try await loadAndSearch()
                 }
-            case .head: try await refresh(Self.head)
-            // Some models name the mode only here.
-            case .mode: try await refresh([.routineIDs])
             case .newestSession:
                 search?.cancel()
                 if !reading.isBrushing { try await whileConnected { try await load(store) } }

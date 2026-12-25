@@ -58,15 +58,13 @@ struct BrushPage: View {
         VStack(spacing: 20) {
             if reading.isBrushing {
                 RoutineRing(reading: reading)
+            } else if let head = reading.head {
+                BristleRing(head: head, sessions: sessions)
+                HeadLabel(head: head, handle: reading)
             } else {
-                if let head = reading.head {
-                    BristleRing(head: head, sessions: sessions)
-                    HeadLabel(head: head, handle: reading)
-                } else {
-                    EmptyRing(hasNoHead: reading.hasNoHead)
-                }
-                HandleValues(reading: reading, lastSession: sessions.first)
+                EmptyRing(hasNoHead: reading.hasNoHead)
             }
+            HandleValues(reading: reading, lastSession: reading.isBrushing ? nil : sessions.first)
         }
         .animation(.easeInOut(duration: 0.45), value: [reading.isBrushing, reading.hasNoHead, reading.head == nil])
         .padding(typeSize.isAccessibilitySize ? .horizontal : .trailing)

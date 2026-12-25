@@ -68,6 +68,32 @@ struct LibraryTests {
         #expect(library[other]?.history.sessions.allSatisfy { $0.startedAt != nil } == true)
     }
 
+    @Test func bringsTheColorBackWhileTheMotorRuns() async throws {
+        let library = Library(file: file), handle = SimulatedHandle(sessions: 3), other = UUID()
+        try library.add(id)
+        try library.setColor(.blue, of: id)
+        try await connect(handle, as: id, in: library) { handle.clockWrites > 0 }
+
+        handle.startMotor()
+        try library.add(other)
+        try await connect(handle, as: other, in: library) { handle.isStreaming }
+        #expect(library.handles.map(\.id) == [other])
+        #expect(library[other]?.color == .blue)
+        #expect(library[other]?.history.sessions.count == 3)
+    }
+
+    @Test func keepsHandlesWithoutASerialNumberApart() async throws {
+        let library = Library(file: file), other = UUID()
+        for (id, count) in [(id, 5), (other, 8)] {
+            let handle = SimulatedHandle(sessions: count)
+            handle.notify(.serialNumber, Data())
+            try library.add(id)
+            try await connect(handle, as: id, in: library) { handle.clockWrites > 0 }
+        }
+        #expect(library[id]?.history.sessions.count == 5)
+        #expect(library[other]?.history.sessions.count == 8)
+    }
+
     @Test func movesADamagedFileAside() throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try Data("damaged".utf8).write(to: file)
