@@ -17,7 +17,11 @@ struct HandleValues: View {
             if let battery = reading.battery {
                 // The symbols exist in steps of 25 %.
                 let step = Int((Double(battery) / 25).rounded()) * 25
-                row("Battery", Text(battery, format: .percent), symbol: "battery.\(step)percent", isWarning: battery < 20)
+                // This symbol is wide and filled, so it looks as large as the others in a smaller size.
+                row(
+                    "Battery", Text(battery, format: .percent), symbol: "battery.\(step)percent", largeFont: .title2,
+                    isWarning: battery < 20
+                )
             }
             if let mode = reading.mode {
                 let name = Text(mode.name)
@@ -36,13 +40,15 @@ struct HandleValues: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func row(_ title: LocalizedStringKey, _ value: Text, symbol: String, isWarning: Bool = false) -> some View {
+    private func row(
+        _ title: LocalizedStringKey, _ value: Text, symbol: String, largeFont: Font = .title, isWarning: Bool = false
+    ) -> some View {
         HStack(spacing: 10) {
             Image(systemName: symbol)
-                .font(isLarge ? .title : .body)
+                .font(isLarge ? largeFont : .body)
                 .foregroundStyle(isWarning ? .warning : .fresh)
                 // The symbols have different widths, but the texts next to them start at one edge.
-                .frame(width: (isLarge ? 42 : 26) * scale)
+                .frame(width: (isLarge ? 36 : 26) * scale)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
                 Text(title)
