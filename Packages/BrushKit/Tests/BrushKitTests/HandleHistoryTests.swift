@@ -38,6 +38,21 @@ struct HandleHistoryTests {
         #expect(history.reading.head?.ringID == 1)
     }
 
+    @Test func takesTheHeadOfTheNewestSessionWhenTheHandleNeverReportedOne() {
+        let demo = DemoBrush(ringID: 10)
+        var history = HandleHistory()
+        history.add(demo.sessions, loadedAt: .now)
+        history.keep(DemoBrush(ringID: nil).reading, at: .now)
+        #expect(history.reading.head == demo.reading.head)
+    }
+
+    /// A handle with a head without a chip never reports one.
+    @Test func remembersThatNoHeadIsOnWhenNoneIsKnown() {
+        var history = HandleHistory()
+        for _ in 1 ... 2 { history.keep(DemoBrush(ringID: nil).reading, at: .now) }
+        #expect(history.reading.hasNoHead)
+    }
+
     /// The handle sends the chip of a new head before its use. The values of the earlier head would be wrong for it.
     @Test func forgetsTheLastHeadWhenTheConnectionEndsRightAfterAChange() {
         var history = HandleHistory()

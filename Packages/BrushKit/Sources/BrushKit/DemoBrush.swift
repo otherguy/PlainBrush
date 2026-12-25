@@ -33,7 +33,7 @@ public struct DemoBrush: Sendable {
         for (id, value) in [
             (.modelNumber, Data("HX991X".utf8)), (.firmware, Data("1.7.3".utf8)), (.battery, Data([UInt8(battery)])), (.mode, Data([1])),
             (.intensity, Data([2])), (.headChip, ringID == nil ? Data(count: 7) : chip), (.headKind, Data([1])),
-            (.headRing, .littleEndian(ringID ?? 0, bytes: 2)), (.headLimit, .littleEndian(21600, bytes: 2)),
+            (.headRing, .littleEndian(ringID ?? 0, bytes: 2)), (.headLimit, .littleEndian(BrushHead.usualLimitSeconds, bytes: 2)),
             (.headUse, .littleEndian(use, bytes: 2))
         ] as [(CharacteristicID, Data)] {
             reading.apply(value, from: id)

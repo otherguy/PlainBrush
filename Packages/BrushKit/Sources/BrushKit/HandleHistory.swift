@@ -13,12 +13,19 @@ public struct HandleHistory: Codable, Equatable, Sendable {
     var newestSaved: Int? { sessions.first?.number }
 
     /// Keeps the values of a connected handle that stay true without a connection. When no head is on, the last known head
-    /// stays, because nobody reports a head that is attached after the end of the connection.
+    /// stays, because nobody reports a head that is attached after the end of the connection. Without one, it is the head of
+    /// the newest session.
     mutating func keep(_ reading: HandleReading, at date: Date) {
         let last = self.reading
         self.reading = reading
         self.reading.endConnection()
-        if reading.head == nil, !reading.hasOtherHead(than: last) { self.reading.replaceHead(with: last) }
+        if reading.head == nil, !reading.hasOtherHead(than: last) {
+            if last.head != nil {
+                self.reading.replaceHead(with: last)
+            } else if let head = sessions.lazy.compactMap(\.head).first {
+                self.reading.replaceHead(with: head)
+            }
+        }
         readAt = date
     }
 

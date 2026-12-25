@@ -72,6 +72,8 @@ public struct HeadProduct: Equatable, Sendable {
 public struct BrushHead: Equatable, Sendable {
     /// A routine of the usual length, which the count of remaining sessions is based on.
     public static let sessionSeconds = 120
+    /// The limit of every head seen so far.
+    static let usualLimitSeconds = 21600
 
     public let chipID: Data
     public let kind: HeadKind?

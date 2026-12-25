@@ -45,9 +45,13 @@ struct BrushPage: View {
                 } else {
                     HStack(spacing: 0) {
                         brush.containerRelativeFrame(.horizontal) { width, _ in width * 0.4 }
-                        values
+                            .frame(maxHeight: .infinity)
+                        // The minimum keeps the size of the brush when its head comes off, and leaves space for the streak on
+                        // the first screen.
+                        values.frame(minHeight: 440)
                     }
-                    .containerRelativeFrame(.vertical) { height, _ in min(height * 0.8, 600) }
+                    // The brush is as high as the values next to it.
+                    .fixedSize(horizontal: false, vertical: true)
                 }
                 if connection == .demo || connection == .notAllowed {
                     AddBrushButton(action: addBrush).padding(.horizontal)
@@ -77,7 +81,7 @@ struct BrushPage: View {
     }
 
     private var values: some View {
-        VStack(spacing: 20) {
+        VStack(spacing: 12) {
             if reading.isBrushing {
                 RoutineRing(reading: reading)
                     .sensoryFeedback(.warning, trigger: reading.pressure?.isTooHigh == true) { _, isTooHigh in isTooHigh }
@@ -87,6 +91,7 @@ struct BrushPage: View {
             } else {
                 EmptyRing(hasNoHead: reading.hasNoHead)
             }
+            Spacer(minLength: 4)
             HandleValues(reading: reading, lastSession: reading.isBrushing ? nil : sessions.first)
         }
         .animation(.easeInOut(duration: 0.45), value: [reading.isBrushing, reading.hasNoHead, reading.head == nil])

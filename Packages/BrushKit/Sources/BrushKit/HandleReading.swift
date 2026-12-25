@@ -90,8 +90,16 @@ public struct HandleReading: Codable, Equatable, Sendable {
 
     public var segmentCount: Int { mode?.segmentCount ?? 6 }
 
-    /// Takes the head of the other reading, or no chip values when that one has no head.
-    mutating func replaceHead(with other: HandleReading) { headValues = other.head == nil ? [:] : other.headValues }
+    mutating func replaceHead(with other: HandleReading) { headValues = other.headValues }
+
+    /// Takes the head that a session was brushed with. A session does not have the limit of its head.
+    mutating func replaceHead(with use: StoredSession.HeadUse) {
+        headValues = [
+            .headChip: use.chipID, .headRing: .littleEndian(use.ringID, bytes: 2), .headUse: .littleEndian(use.useSeconds, bytes: 2),
+            .headLimit: .littleEndian(BrushHead.usualLimitSeconds, bytes: 2)
+        ]
+        headValues[.headKind] = use.kind.map { .littleEndian($0.rawValue, bytes: 1) }
+    }
 
     /// Removes the values that are only true during a connection. The next one can be to another handle.
     mutating func endConnection() {
