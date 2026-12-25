@@ -16,7 +16,7 @@ public enum BrushingMode: String, Codable, Sendable, CaseIterable {
 
 /// What the app knows about a handle, looked up by the model number that the handle reports.
 public struct BrushModel: Equatable, Sendable {
-    public enum Family: String, Codable, Sendable, CaseIterable {
+    public enum Family: String, Codable, Sendable {
         case diamondClean9000, diamondCleanSmart, prestige, expertClean, other
 
         /// Nil for a model that the app does not know.
@@ -29,9 +29,6 @@ public struct BrushModel: Equatable, Sendable {
             case .other: nil
             }
         }
-
-        /// Confirmed means tested with BrushKit on a real handle. All others follow reports from other projects.
-        public var isConfirmed: Bool { self == .diamondClean9000 }
     }
 
     public let family: Family

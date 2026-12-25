@@ -59,7 +59,7 @@ struct Probe {
         let store = BrushMonitor.Store(
             newestSaved: { _ in newestSaved ?? monitor.reading.newestSession.map { max(0, $0 - count) } },
             save: { sessions in
-                newestSaved = sessions.first?.number
+                newestSaved = sessions.first?.number ?? newestSaved
                 for session in sessions { print(summary(of: session, on: monitor.reading.model)) }
             },
             keep: { _ in }

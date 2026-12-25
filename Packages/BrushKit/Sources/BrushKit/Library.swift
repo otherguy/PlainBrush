@@ -96,7 +96,7 @@ public final class Library {
                 try self.recognize(id, serialNumber)
                 return self[id]?.history.newestSaved
             },
-            save: { sessions in try self.update(id) { $0.history.add(sessions) } },
+            save: { sessions in try self.update(id) { $0.history.add(sessions, loadedAt: .now) } },
             keep: { reading in
                 if let serialNumber = reading.serialNumber { try? self.recognize(id, serialNumber) }
                 try? self.update(id) { $0.history.keep(reading, at: .now) }
@@ -118,7 +118,7 @@ public final class Library {
             handles[index].chosenColor = handle.chosenColor ?? earlier.chosenColor
             handles[index].name = handle.name ?? earlier.name
             handles[index].savedToHealth = earlier.savedToHealth
-            handles[index].history.add(earlier.history.sessions)
+            handles[index].history.add(earlier.history.sessions, loadedAt: earlier.history.loadedAt)
         }
     }
 

@@ -61,6 +61,8 @@ public struct StoredSession: Codable, Equatable, Sendable {
     public var hadTooMuchPressure: Bool { (pressureSeconds ?? 0) > 0 }
     /// Nil when the clock of the handle was not set at that time.
     public internal(set) var startedAt: Date?
+    /// The seconds from UTC to the time on the clock where the app loaded the session.
+    var utcOffset: Int?
 
     /// A session that no handle stored.
     init(number: Int, startedAt: Date, duration: Int, modeNumber: Int = 0, pressureSeconds: Double, head: HeadUse) {

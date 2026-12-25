@@ -12,6 +12,7 @@ public extension HandleConnection {
         guard let routine = try await record(.routine, of: number, while: isWanted) else { return nil }
         guard var session = StoredSession(routine: routine) else { throw BrushError.unreadable(session: number) }
         session.startedAt = clock.date(ofStamp: session.clockStamp)
+        session.utcOffset = session.startedAt.map(TimeZone.current.secondsFromGMT)
         session.head = try await detail(.head, of: number, while: isWanted).flatMap(StoredSession.HeadUse.init)
         session.pressureSeconds = try await detail(.pressure, of: number, while: isWanted)?.littleEndian(1 ..< 3)
             .map { Double($0) / 100 }

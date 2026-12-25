@@ -1,5 +1,6 @@
 @testable import BrushKit
 import Foundation
+import Observation
 import Testing
 
 @MainActor
@@ -13,13 +14,13 @@ struct BrushMonitorTests {
         var closures: BrushMonitor.Store {
             .init(newestSaved: { _ in self.newestSaved }, save: { sessions in
                 self.sessions += sessions
-                self.newestSaved = sessions.first?.number
+                self.newestSaved = sessions.first?.number ?? self.newestSaved
             }, keep: { _ in })
         }
 
         /// True when each of these sessions, and no other, is saved once and with a date.
         func hasDates(for numbers: ClosedRange<Int>) -> Bool {
-            sessions.map(\.number).sorted() == Array(numbers) && sessions.allSatisfy { $0.startedAt != nil }
+            sessions.map(\.number).sorted() == Array(numbers) && sessions.allSatisfy { $0.startedAt != nil && $0.utcOffset != nil }
         }
     }
 
@@ -257,6 +258,22 @@ struct BrushMonitorTests {
         handle.setHead(ringID: 0, use: 0, isReported: false)
         try await wait { monitor.reading.hasNoHead }
         run.cancel()
+        await run.value
+    }
+
+    /// Each report makes the page draw itself again, also while it scrolls.
+    @Test func reportsNoChangeWhenTheHandleRepeatsItsValues() async throws {
+        let handle = SimulatedHandle(sessions: 1), monitor = BrushMonitor(link: handle, searchInterval: .milliseconds(5))
+        let run = Task { await monitor.run(handle: nil, store: nil) }
+        handle.notify(.battery, Data([50]))
+        try await wait { handle.reads[.headUse, default: 0] >= 2 && monitor.reading.battery == 50 }
+        nonisolated(unsafe) var hasChanged = false
+        withObservationTracking { _ = monitor.reading } onChange: { hasChanged = true }
+        let reads = handle.reads[.headUse, default: 0]
+        handle.notify(.battery, Data([50]))
+        try await wait { handle.reads[.headUse, default: 0] >= reads + 3 }
+        run.cancel()
+        #expect(!hasChanged)
         await run.value
     }
 

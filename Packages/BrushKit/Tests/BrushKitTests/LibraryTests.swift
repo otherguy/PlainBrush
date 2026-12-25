@@ -53,6 +53,26 @@ struct LibraryTests {
         #expect(library[id]?.history.sessions.allSatisfy { $0.startedAt != nil } == true)
     }
 
+    @Test func knowsWhenItsLastLoadEnded() async throws {
+        let library = Library(file: file), handle = SimulatedHandle(sessions: 3)
+        try library.add(id)
+        try await connect(handle, as: id, in: library) { library[id]?.history.loadedAt != nil }
+        let first = try #require(library[id]?.history.loadedAt)
+
+        handle.storeSession()
+        handle.onRequest = { _ in handle.disconnect() }
+        let requests = handle.requests
+        try await connect(handle, as: id, in: library) { handle.requests > requests }
+        #expect(library[id]?.history.loadedAt == first)
+
+        handle.onRequest = { _ in }
+        try await connect(handle, as: id, in: library) { library[id]?.history.sessions.count == 4 }
+        let second = try #require(library[id]?.history.loadedAt)
+        #expect(second > first)
+        // A load without new sessions counts too.
+        try await connect(handle, as: id, in: library) { library[id]?.history.loadedAt != second }
+    }
+
     @Test func keepsTheHistoryOfAHandleThatGetsAnotherIdentifier() async throws {
         let library = Library(file: file), handle = SimulatedHandle(sessions: 3), other = UUID()
         try library.add(id)

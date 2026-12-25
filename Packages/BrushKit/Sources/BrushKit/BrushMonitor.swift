@@ -15,7 +15,7 @@ public final class BrushMonitor {
         /// reset of its memory, the handle starts again at 1, so this is not always the highest number. A reset stays
         /// unnoticed when the handle has stored as many sessions again before the next load.
         let newestSaved: (String) throws -> Int?
-        /// Gets at least one session, the newest first. It must throw when the sessions are not safe, because the clock
+        /// Gets the new sessions of each load that reached its end, the newest first, or none. It must throw when the sessions are not safe, because the clock
         /// that gives them their dates changes after it.
         let save: ([StoredSession]) throws -> Void
         /// Gets the values at the start and at the end of each connection.
@@ -52,7 +52,7 @@ public final class BrushMonitor {
     private let link: any HandleConnection
     private var connection: Task<Void, Never>?
 
-    /// The time between two looks for a session that the handle is about to store.
+    /// The time between two looks for a session or a brush head that the handle does not report.
     private let searchInterval: Duration
 
     public init(link: any HandleConnection, searchInterval: Duration = .seconds(5)) {
@@ -108,7 +108,7 @@ public final class BrushMonitor {
         let listener = link.addListener { [self] id, value in
             let wasBrushing = reading.isBrushing
             let newestSession = reading.newestSession
-            reading.apply(value, from: id)
+            apply(value, from: id)
             switch id {
             case .handleState where reading.isBrushing != wasBrushing: continuation.yield(.motor(isRunning: reading.isBrushing))
             case .headChip: outdatedValues.yield(Self.head)
@@ -178,9 +178,16 @@ public final class BrushMonitor {
         }
     }
 
+    /// Publishes only a changed value, because the page draws itself again after each one.
+    private func apply(_ value: Data, from id: CharacteristicID) {
+        var new = reading
+        new.apply(value, from: id)
+        if new != reading { reading = new }
+    }
+
     private func refresh(_ ids: [CharacteristicID]) async throws {
         for id in ids where link.has(id) {
-            try await whileConnected { await reading.apply(try link.read(id), from: id) }
+            try await whileConnected { await apply(try link.read(id), from: id) }
         }
     }
 
@@ -203,12 +210,10 @@ public final class BrushMonitor {
         var newestSaved = try store.newestSaved(serialNumber) ?? 0
         // A lower number than the saved one means that the memory of the handle was reset.
         if newestSaved > newest { newestSaved = 0 }
-        if newestSaved < newest {
-            let sessions = try await sessions(from: newest, downTo: newestSaved, clock: clock)
-            if !sessions.isEmpty { try store.save(sessions) }
-            // Without its date now, the newest session needs this clock at the next load.
-            guard sessions.first?.number == newest else { return }
-        }
+        let sessions = newestSaved < newest ? try await sessions(from: newest, downTo: newestSaved, clock: clock) : []
+        try store.save(sessions)
+        // Without its date now, the newest session needs this clock at the next load.
+        guard newestSaved == newest || sessions.first?.number == newest else { return }
         guard abs(clock.offset) > 30, hadStoredAllSessions else { return }
         // The handle reports an idle routine shortly before it lists the session, so look again after a while. A brushing
         // that starts ends the wait, because its pressure stream starts only after this load.
@@ -216,7 +221,7 @@ public final class BrushMonitor {
         while ContinuousClock.now < end, link.isConnected, !reading.isBrushing, reading.newestSession == newest {
             try await Task.sleep(for: .milliseconds(50))
         }
-        try await reading.apply(link.read(.newestSession), from: .newestSession)
+        try await apply(link.read(.newestSession), from: .newestSession)
         guard reading.newestSession == newest else { return try await load(store) }
         if reading.hasStoredAllSessions { try await link.setClock(to: .now) }
     }

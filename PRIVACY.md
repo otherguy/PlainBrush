@@ -10,8 +10,8 @@ The app stores these data on your device only:
   the color that you choose for it
 - The last battery level, mode and intensity, and the time of the last connection
 - The brush heads: the number of the chip, the kind and the wear
-- Your brushing sessions: number, date, length, target time, mode, intensity and pressure, and how many of them the app
-  wrote to Apple Health
+- Your brushing sessions: number, date, the difference to UTC, length, target time, mode, intensity and pressure, and how
+  many of them the app wrote to Apple Health
 
 The app needs the serial number to know your toothbrush again when your device gives it another identifier. If your
 device makes backups, these data are a part of them. "Remove Brush" in the settings deletes the data of one toothbrush.

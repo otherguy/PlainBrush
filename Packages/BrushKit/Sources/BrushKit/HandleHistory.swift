@@ -5,6 +5,8 @@ public struct HandleHistory: Codable, Equatable, Sendable {
     public private(set) var reading = HandleReading()
     /// The time of the last known values.
     public private(set) var readAt: Date?
+    /// The time of the last load that reached its end.
+    public private(set) var loadedAt: Date?
     /// The newest session first.
     public private(set) var sessions: [StoredSession] = []
     /// The number of the newest session in the last save. After a reset of its memory, the handle starts again at 1.
@@ -16,10 +18,13 @@ public struct HandleHistory: Codable, Equatable, Sendable {
         let last = self.reading
         self.reading = reading
         self.reading.endConnection()
-        if reading.head == nil { self.reading.replaceHead(with: last) }
+        if reading.head == nil, !reading.hasOtherHead(than: last) { self.reading.replaceHead(with: last) }
         readAt = date
     }
 
     /// Adds the sessions of one load, the newest first.
-    mutating func add(_ loaded: [StoredSession]) { sessions.insert(contentsOf: loaded, at: 0) }
+    mutating func add(_ loaded: [StoredSession], loadedAt date: Date?) {
+        sessions.insert(contentsOf: loaded, at: 0)
+        loadedAt = date
+    }
 }
