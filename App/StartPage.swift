@@ -15,6 +15,7 @@ struct StartPage: View {
                     .containerRelativeFrame(.vertical) { height, _ in height * 0.56 }
                 Text(verbatim: "Plain Brush")
                     .font(.system(.largeTitle, design: .rounded, weight: .semibold))
+                    .foregroundStyle(.ink)
                     .accessibilityAddTraits(.isHeader)
                 Text("Your brushing and the wear of your brush head. No account, no ads, and all data stays on this device.")
                     .foregroundStyle(.secondaryInk)
@@ -22,7 +23,6 @@ struct StartPage: View {
                 if typeSize.isAccessibilitySize { buttons }
             }
             .padding(.horizontal, 24)
-            .foregroundStyle(.ink)
         }
         .scrollBounceBehavior(.basedOnSize)
         // Buttons with large text would cover the text of the page, so they scroll with it.

@@ -3,7 +3,7 @@ import Foundation
 /// A handle with a brush head and sessions that exist only in the app, for people without a brush and for previews.
 public struct DemoBrush: Sendable {
     public let reading: HandleReading
-    /// The newest session first, two on each day.
+    /// The newest session first, one in the evening and one in the morning of each day.
     public let sessions: [StoredSession]
 
     /// Without a ring ID, no head is attached. With a number of elapsed seconds, a brushing of two minutes is in progress.
@@ -13,13 +13,19 @@ public struct DemoBrush: Sendable {
     ) {
         let chip = Data([4, 1, 2, 3, 4, 5, 6])
         let durations = [120, 118, 180, 121, 64, 120, 176, 95, 120, 133, 180, 120, 31]
+        let midnight = Calendar.current.startOfDay(for: now)
+        // Minutes after midnight, for an evening and the morning before it.
+        let times = [1327, 421, 1352, 433, 1318, 409, 1361, 428, 1340, 416]
+        let starts = Array((0...).lazy.map { index in
+            midnight.addingTimeInterval(Double(times[index % times.count] * 60 - index / 2 * 86400))
+        }.filter { $0 < now.addingTimeInterval(-600) }.prefix(sessionCount))
         var use = 0
-        sessions = (0 ..< sessionCount).reversed().map { index in
+        sessions = starts.indices.reversed().map { index in
             let duration = durations[index % durations.count]
             use += duration
             return StoredSession(
-                number: sessionCount - index, startedAt: now.addingTimeInterval(-Double(index) * 43200 - 3600),
-                duration: duration, pressureSeconds: index % 5 == 2 ? 4 : 0,
+                number: sessionCount - index, startedAt: starts[index], duration: duration, modeNumber: index % 3 == 0 ? 1 : 0,
+                pressureSeconds: index % 5 == 2 ? Double(2 + index % 7) : 0,
                 head: .init(chipID: chip, kind: .white, ringID: ringID ?? 10, useSeconds: use)
             )
         }.reversed()
