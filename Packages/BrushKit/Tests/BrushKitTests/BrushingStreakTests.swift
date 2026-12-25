@@ -85,6 +85,8 @@ struct BrushingStreakTests {
         var abroad = calendar
         abroad.timeZone = try #require(TimeZone(identifier: identifier))
         #expect(BrushingStreak(sessions: sessions, now: december(24, 12), calendar: abroad).length == 3)
+        let hours = sessions.compactMap { $0.localStart(calendar: abroad) }.map { abroad.component(.hour, from: $0) }
+        #expect(Set(hours) == [7, 22])
     }
 
     /// The hour of a brushing on the 24th, and the half of the day that it belongs to.

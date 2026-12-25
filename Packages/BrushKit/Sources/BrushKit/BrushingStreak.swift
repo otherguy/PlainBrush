@@ -32,8 +32,7 @@ public struct BrushingStreak: Equatable, Sendable {
         }
         var mornings: [Date: Int] = [:], evenings: [Date: Int] = [:]
         for session in sessions {
-            guard var start = session.startedAt else { continue }
-            if let offset = session.utcOffset { start += TimeInterval(offset - calendar.timeZone.secondsFromGMT(for: start)) }
+            guard let start = session.localStart(calendar: calendar) else { continue }
             let date = Self.day(of: start, calendar: calendar)
             if (4 ..< 15).contains(calendar.component(.hour, from: start)) {
                 mornings[date, default: 0] += session.duration

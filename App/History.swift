@@ -21,7 +21,7 @@ struct History: View {
     @Environment(\.locale) private var locale
 
     private var dated: [(start: Date, session: StoredSession)] {
-        sessions.compactMap { session in session.startedAt.map { ($0, session) } }
+        sessions.compactMap { session in session.localStart().map { ($0, session) } }
     }
 
     var body: some View {
