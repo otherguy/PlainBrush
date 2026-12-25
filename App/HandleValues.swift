@@ -9,53 +9,34 @@ struct HandleValues: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if let battery = reading.battery {
-                row("Battery", symbol: symbol(battery: battery), isWarning: battery < 20) {
-                    Text(Double(battery) / 100, format: .percent)
-                }
+                // The symbols exist in steps of 25 %.
+                let step = Int((Double(battery) / 25).rounded()) * 25
+                row("Battery", Text(battery, format: .percent), symbol: "battery.\(step)percent", isWarning: battery < 20)
             }
             if let mode = reading.mode {
-                row("Mode", symbol: "dial.medium") {
-                    if let intensity = reading.intensity {
-                        Text("\(Text(mode.name)), \(Text(intensity.name))")
-                    } else {
-                        Text(mode.name)
-                    }
-                }
+                let name = Text(mode.name)
+                row("Mode", reading.intensity.map { Text("\(name), \(Text($0.name))") } ?? name, symbol: "dial.medium")
             }
-            if let lastSession, let start = lastSession.startedAt {
-                row("Last brushing", symbol: "clock") {
-                    Text(start, format: .relative(presentation: .named))
-                }
+            if let start = lastSession?.startedAt {
+                row("Last brushing", Text(start, format: .relative(presentation: .named)), symbol: "clock")
             }
         }
         .foregroundStyle(.ink)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func row(
-        _ title: LocalizedStringKey, symbol: String, isWarning: Bool = false, @ViewBuilder value: () -> some View
-    ) -> some View {
+    private func row(_ title: LocalizedStringKey, _ value: Text, symbol: String, isWarning: Bool = false) -> some View {
         Label {
             VStack(alignment: .leading, spacing: 0) {
                 Text(title)
                     .font(.caption)
                     .foregroundStyle(.secondaryInk)
-                value().font(.subheadline.weight(.semibold))
+                value.font(.subheadline.weight(.semibold))
             }
         } icon: {
             Image(systemName: symbol).foregroundStyle(isWarning ? .warning : .fresh)
         }
         .accessibilityElement(children: .combine)
-    }
-
-    private func symbol(battery: Int) -> String {
-        switch battery {
-        case ..<13: "battery.0percent"
-        case ..<38: "battery.25percent"
-        case ..<63: "battery.50percent"
-        case ..<88: "battery.75percent"
-        default: "battery.100percent"
-        }
     }
 }
 

@@ -7,7 +7,7 @@ struct History: View {
     let sessions: [StoredSession]
     let model: BrushModel?
 
-    private enum Range: Int, CaseIterable {
+    private enum Range: Int {
         case week = 7, month = 30
     }
 
@@ -27,6 +27,7 @@ struct History: View {
                 Text("Month").tag(Range.month)
             }
             .pickerStyle(.segmented)
+            summary
             chart
             LazyVStack(spacing: 0) {
                 ForEach(dated, id: \.start) { start, session in
@@ -46,11 +47,32 @@ struct History: View {
         .background(.white.opacity(0.65), in: .rect(cornerRadius: 28))
     }
 
-    private var chart: some View {
+    /// The days of the chart, up to the end of today.
+    private var days: ClosedRange<Date> {
         let today = Calendar.current.startOfDay(for: .now)
         let first = Calendar.current.date(byAdding: .day, value: 1 - range.rawValue, to: today) ?? today
-        let end = Calendar.current.date(byAdding: .day, value: 1, to: today) ?? today
-        return Chart(dated.filter { $0.start >= first }, id: \.start) { start, session in
+        return first ... (Calendar.current.date(byAdding: .day, value: 1, to: today) ?? today)
+    }
+
+    private var shown: [(start: Date, session: StoredSession)] { dated.filter { days.contains($0.start) } }
+
+    private var summary: some View {
+        let sessions = shown.map(\.session)
+        let average = sessions.reduce(0) { $0 + $1.duration } / max(sessions.count, 1)
+        return VStack(alignment: .leading, spacing: 2) {
+            Text("^[\(sessions.count) session](inflect: true) in \(range.rawValue) days")
+                .font(.headline)
+            if !sessions.isEmpty {
+                Text("\(Duration.seconds(average), format: .time(pattern: .minuteSecond)) on average")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondaryInk)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var chart: some View {
+        Chart(shown, id: \.start) { start, session in
             let pressure = Double(session.pressureSeconds ?? 0) / 60
             BarMark(x: .value("Day", start, unit: .day), y: .value("Minutes", Double(session.duration) / 60 - pressure))
                 .foregroundStyle(by: .value("Kind", "Brushing"))
@@ -58,18 +80,16 @@ struct History: View {
                 .foregroundStyle(by: .value("Kind", "Too much pressure"))
         }
         .chartForegroundStyleScale(["Brushing": Color.fresh, "Too much pressure": Color.pressure])
-        .chartXScale(domain: first ... end)
+        .chartXScale(domain: days)
         .chartXAxis {
             AxisMarks(values: .stride(by: .day, count: range == .week ? 1 : 7)) {
                 AxisValueLabel(format: range == .week ? .dateTime.weekday(.abbreviated) : .dateTime.day().month(.abbreviated), centered: range == .week)
             }
         }
         .chartYAxis {
-            AxisMarks { value in
-                AxisGridLine()
-                AxisValueLabel { if let minutes = value.as(Double.self) { Text("\(minutes, format: .number) min") } }
-            }
+            AxisMarks(values: .automatic(desiredCount: 4))
         }
+        .chartYAxisLabel("Minutes")
         .frame(height: 200)
     }
 }

@@ -8,13 +8,13 @@ struct FloatingBrush: View {
     let handle: String
     let color: HandleColor
     /// The charge in percent.
-    let battery: Int?
-    let head: HeadLook?
+    var battery: Int?
+    let head: BrushHead?
 
     @GestureState(resetTransaction: Transaction(animation: .spring(duration: 0.5, bounce: 0.3))) private var drag = CGSize.zero
 
     var body: some View {
-        BrushScene(handle: handle, color: color, battery: color.batteryLight(level: battery), head: head, drag: drag)
+        BrushScene(handle: handle, color: color, battery: color.batteryLight(level: battery), head: head.map(HeadLook.init), drag: drag)
             .contentShape(.rect)
             .gesture(DragGesture(minimumDistance: 0).updating($drag) { value, drag, transaction in
                 drag = value.translation
@@ -98,6 +98,6 @@ enum BrushPose {
 }
 
 #Preview {
-    FloatingBrush(handle: "diamondclean-9000", color: .purple, battery: 82, head: DemoBrush().reading.head.map(HeadLook.init))
+    FloatingBrush(handle: "diamondclean-9000", color: .purple, head: DemoBrush().reading.head)
         .background(.page)
 }

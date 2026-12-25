@@ -1,12 +1,12 @@
 import Foundation
 
-public enum HandleState: Int, Sendable {
+public enum HandleState: Int, Codable, Sendable {
     case off = 0, standby, running, charging, shutdown
     case validating = 6
     case background = 7
 }
 
-public enum RoutineState: Int, Sendable {
+public enum RoutineState: Int, Codable, Sendable {
     case idle = 0, running, paused, complete, endedEarly
 }
 
@@ -14,16 +14,13 @@ public enum Intensity: Int, Codable, Sendable {
     case low = 0, medium, high
 }
 
-public struct Pressure: Equatable, Sendable {
+public struct Pressure: Codable, Equatable, Sendable {
     /// The unit is not confirmed.
     public let value: Int
     public let isTooHigh: Bool
+}
 
-    public init(value: Int, isTooHigh: Bool) {
-        self.value = value
-        self.isTooHigh = isTooHigh
-    }
-
+extension Pressure {
     /// Reads a sensor frame of type 1. Other frame types return nil.
     init?(frame: Data) {
         guard frame.littleEndian(0 ..< 2) == 1, let value = frame.signed16(at: 4), let state = frame.littleEndian(6 ..< 7) else {
@@ -35,11 +32,6 @@ public struct Pressure: Equatable, Sendable {
 
 /// The current values of a handle. Each value stays nil until the handle has sent it.
 public struct HandleReading: Codable, Equatable, Sendable {
-    /// The same values as in `lasting`.
-    private enum CodingKeys: CodingKey {
-        case modelNumber, firmware, battery, intensity, target, modeNumber, routineID, headValues
-    }
-
     public var modelNumber: String?
     public var serialNumber: String?
     public var firmware: String?
@@ -106,7 +98,7 @@ public struct HandleReading: Codable, Equatable, Sendable {
         pressure = nil
     }
 
-    public mutating func apply(_ data: Data, from id: CharacteristicID) {
+    mutating func apply(_ data: Data, from id: CharacteristicID) {
         switch id {
         case .modelNumber: modelNumber = data.text
         case .serialNumber: serialNumber = data.text

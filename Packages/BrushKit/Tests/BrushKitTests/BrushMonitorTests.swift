@@ -11,7 +11,7 @@ struct BrushMonitorTests {
         var newestSaved: Int?
 
         var closures: BrushMonitor.SessionStore {
-            .init(newestSaved: { _ in self.newestSaved }, save: { sessions, _ in
+            .init(newestSaved: { self.newestSaved }, save: { sessions in
                 self.sessions += sessions
                 self.newestSaved = sessions.first?.number
             })

@@ -4,14 +4,14 @@ import SwiftUI
 /// The handle does not report its colour, so the user picks it once.
 struct ColorChoice: View {
     @Binding var color: HandleColor
-    let head: HeadLook?
+    let head: BrushHead?
 
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 24) {
-                FloatingBrush(handle: "diamondclean-9000", color: color, battery: nil, head: head)
+                FloatingBrush(handle: "diamondclean-9000", color: color, head: head)
                 HStack(spacing: 20) {
                     ForEach(HandleColor.allCases, id: \.self) { choice in
                         Button { color = choice } label: {
@@ -56,5 +56,5 @@ extension HandleColor {
 
 #Preview {
     @Previewable @State var color = HandleColor.purple
-    ColorChoice(color: $color, head: DemoBrush().reading.head.map(HeadLook.init))
+    ColorChoice(color: $color, head: DemoBrush().reading.head)
 }

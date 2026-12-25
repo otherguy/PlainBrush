@@ -46,9 +46,7 @@ struct BrushPage: View {
     }
 
     private var brush: some View {
-        FloatingBrush(
-            handle: "diamondclean-9000", color: color, battery: reading.battery, head: reading.head.map(HeadLook.init)
-        )
+        FloatingBrush(handle: "diamondclean-9000", color: color, battery: reading.battery, head: reading.head)
     }
 
     private var values: some View {
@@ -80,8 +78,7 @@ private struct ConnectionLabel: View {
                     .tint(.fresh)
                     .frame(maxWidth: 220)
             } else {
-                Label { title } icon: { Image(systemName: symbol) }
-                    .font(.subheadline.weight(.medium))
+                label.font(.subheadline.weight(.medium))
                 if case let .searching(date?) = connection {
                     Text("Last connected \(date, format: .relative(presentation: .named))")
                         .font(.footnote)
@@ -94,23 +91,14 @@ private struct ConnectionLabel: View {
         .padding(.horizontal)
     }
 
-    private var title: Text {
+    private var label: Label<Text, Image> {
         switch connection {
-        case .demo: Text("Demo brush")
-        case .connected: Text("Connected")
-        case .bluetoothOff: Text("Turn on Bluetooth to connect to your brush")
-        case .unsupported: Text("This device has no Bluetooth")
-        case .searching: Text("Press the power button on your brush")
-        case .notAllowed: Text("iOS no longer allows this brush. Add it again.")
-        }
-    }
-
-    private var symbol: String {
-        switch connection {
-        case .demo: "sparkles"
-        case .connected: "checkmark.circle.fill"
-        case .bluetoothOff, .unsupported, .notAllowed: "exclamationmark.triangle.fill"
-        case .searching: "power"
+        case .demo: Label("Demo brush", systemImage: "sparkles")
+        case .connected: Label("Connected", systemImage: "checkmark.circle.fill")
+        case .bluetoothOff: Label("Turn on Bluetooth to connect to your brush", systemImage: "exclamationmark.triangle.fill")
+        case .unsupported: Label("This device has no Bluetooth", systemImage: "exclamationmark.triangle.fill")
+        case .searching: Label("Press the power button on your brush", systemImage: "power")
+        case .notAllowed: Label("iOS no longer allows this brush. Add it again.", systemImage: "exclamationmark.triangle.fill")
         }
     }
 }

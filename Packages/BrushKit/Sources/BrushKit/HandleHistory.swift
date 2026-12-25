@@ -8,20 +8,16 @@ public struct HandleHistory: Codable, Equatable, Sendable {
     /// The newest session first.
     public private(set) var sessions: [StoredSession] = []
     /// The number of the newest session in the last save. After a reset of its memory, the handle starts again at 1.
-    public private(set) var newestSaved: Int?
+    public var newestSaved: Int? { sessions.first?.number }
 
     public init() {}
 
-    /// Keeps the values of a connected handle.
+    /// Keeps the values of a connected handle that stay true without a connection.
     public mutating func keep(_ reading: HandleReading, at date: Date) {
-        self.reading = reading
+        self.reading = reading.lasting
         readAt = date
     }
 
     /// Adds the sessions of one load, the newest first.
-    public mutating func add(_ loaded: [StoredSession]) {
-        guard let newest = loaded.first else { return }
-        sessions.insert(contentsOf: loaded, at: 0)
-        newestSaved = newest.number
-    }
+    public mutating func add(_ loaded: [StoredSession]) { sessions.insert(contentsOf: loaded, at: 0) }
 }

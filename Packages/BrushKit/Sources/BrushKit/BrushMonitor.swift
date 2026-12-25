@@ -14,11 +14,11 @@ public final class BrushMonitor {
         /// The number of the newest session in the last save for the handle. After a reset of its memory, the handle
         /// starts again at 1, so this is not always the highest number. A reset stays unnoticed when the handle has
         /// stored as many sessions again before the next load.
-        let newestSaved: (HandleReading) -> Int?
+        let newestSaved: () -> Int?
         /// Gets at least one session, the newest first.
-        let save: ([StoredSession], HandleReading) -> Void
+        let save: ([StoredSession]) -> Void
 
-        public init(newestSaved: @escaping (HandleReading) -> Int?, save: @escaping ([StoredSession], HandleReading) -> Void) {
+        public init(newestSaved: @escaping () -> Int?, save: @escaping ([StoredSession]) -> Void) {
             self.newestSaved = newestSaved
             self.save = save
         }
@@ -177,12 +177,12 @@ public final class BrushMonitor {
         guard let store, link.has(.sessionData), reading.serialNumber != nil, let newest = reading.newestSession else { return }
         let hadStoredAllSessions = reading.hasStoredAllSessions
         let clock = try await link.readClock()
-        var newestSaved = store.newestSaved(reading) ?? 0
+        var newestSaved = store.newestSaved() ?? 0
         // A lower number than the saved one means that the memory of the handle was reset.
         if newestSaved > newest { newestSaved = 0 }
         if newestSaved < newest {
             let sessions = try await sessions(from: newest, downTo: newestSaved, clock: clock)
-            if !sessions.isEmpty { store.save(sessions, reading) }
+            if !sessions.isEmpty { store.save(sessions) }
             // Without its date now, the newest session needs this clock at the next load.
             guard sessions.first?.number == newest else { return }
         }

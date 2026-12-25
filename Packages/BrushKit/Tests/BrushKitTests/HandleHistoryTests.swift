@@ -13,10 +13,8 @@ struct HandleHistoryTests {
         history.add(demo.sessions)
 
         let copy = try JSONDecoder().decode(HandleHistory.self, from: JSONEncoder().encode(history))
+        #expect(copy == history)
         #expect(copy.reading == demo.reading)
-        #expect(copy.readAt == history.readAt)
-        #expect(copy.sessions == demo.sessions)
-        #expect(copy.newestSaved == demo.sessions.first?.number)
     }
 
     @Test func keepsTheOldSessionsWhenTheHandleStartsAgainAtOne() {

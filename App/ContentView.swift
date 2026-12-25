@@ -31,7 +31,7 @@ struct ContentView: View {
                 page(library.handles[0])
             } else {
                 TabView(selection: Binding { shown } set: { selection = $0 }) {
-                    ForEach(library.handles) { page($0).tag($0.id as UUID?) }
+                    ForEach(library.handles) { page($0).tag($0.id) }
                 }
                 .tabViewStyle(.page)
                 .background(.page)
@@ -41,8 +41,8 @@ struct ContentView: View {
         .task(id: wanted) {
             guard let wanted else { return }
             await monitor.run(handle: wanted, sessions: .init(
-                newestSaved: { _ in library[wanted]?.history.newestSaved },
-                save: { sessions, _ in library.update(wanted) { $0.history.add(sessions) } }
+                newestSaved: { library[wanted]?.history.newestSaved },
+                save: { sessions in library.update(wanted) { $0.history.add(sessions) } }
             ))
         }
         .onChange(of: monitor.status == .connected ? monitor.reading.lasting : nil) { _, reading in
@@ -55,7 +55,7 @@ struct ContentView: View {
         .sheet(item: $accessories.added) { handle in
             ColorChoice(
                 color: Binding { library[handle]?.color ?? .purple } set: { color in library.update(handle) { $0.color = color } },
-                head: library[handle]?.history.reading.head.map(HeadLook.init)
+                head: library[handle]?.history.reading.head
             )
         }
         .alert("The Brush Was Not Added", isPresented: $accessories.hasFailed) {} message: {

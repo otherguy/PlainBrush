@@ -14,10 +14,9 @@ struct SavedHandle: Codable, Identifiable {
 @Observable
 final class Library {
     private(set) var handles: [SavedHandle] = []
-    private let file: URL
+    private let file = URL.applicationSupportDirectory.appending(path: "Handles.json")
 
-    init(file: URL = .applicationSupportDirectory.appending(path: "Handles.json")) {
-        self.file = file
+    init() {
         guard let data = try? Data(contentsOf: file) else { return }
         do {
             handles = try JSONDecoder().decode([SavedHandle].self, from: data)
