@@ -7,13 +7,13 @@ struct HandleValues: View {
     var lastSession: StoredSession?
     /// For a page without the bristle ring.
     var showsHead = false
-    var spacing: CGFloat = 10
+    /// For a screen with space for larger symbols and wider gaps.
+    var isLarge = false
 
-    /// The symbols have different widths, but the texts next to them start at one edge.
-    @ScaledMetric private var symbolWidth = 26
+    @ScaledMetric private var scale = 1.0
 
     var body: some View {
-        VStack(alignment: .leading, spacing: spacing) {
+        VStack(alignment: .leading, spacing: isLarge ? 16 : 10) {
             if let battery = reading.battery {
                 // The symbols exist in steps of 25 %.
                 let step = Int((Double(battery) / 25).rounded()) * 25
@@ -37,17 +37,19 @@ struct HandleValues: View {
     }
 
     private func row(_ title: LocalizedStringKey, _ value: Text, symbol: String, isWarning: Bool = false) -> some View {
-        Label {
+        HStack(spacing: 10) {
+            Image(systemName: symbol)
+                .font(isLarge ? .title : .body)
+                .foregroundStyle(isWarning ? .warning : .fresh)
+                // The symbols have different widths, but the texts next to them start at one edge.
+                .frame(width: (isLarge ? 42 : 26) * scale)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
                 Text(title)
                     .font(.caption)
                     .foregroundStyle(.secondaryInk)
                 value.font(.subheadline.weight(.semibold))
             }
-        } icon: {
-            Image(systemName: symbol)
-                .foregroundStyle(isWarning ? .warning : .fresh)
-                .frame(width: symbolWidth)
         }
         .accessibilityElement(children: .combine)
     }

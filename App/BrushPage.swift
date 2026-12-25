@@ -100,7 +100,7 @@ struct BrushPage: View {
                 EmptyRing(hasNoHead: reading.hasNoHead)
             }
             Spacer(minLength: 4)
-            HandleValues(reading: reading, lastSession: reading.isBrushing ? nil : sessions.first, spacing: 16)
+            HandleValues(reading: reading, lastSession: reading.isBrushing ? nil : sessions.first, isLarge: true)
         }
         .animation(.easeInOut(duration: 0.45), value: [reading.isBrushing, reading.hasNoHead, reading.head == nil])
         .padding(typeSize.isAccessibilitySize ? .horizontal : .trailing)
