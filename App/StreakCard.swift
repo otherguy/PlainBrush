@@ -61,8 +61,8 @@ struct StreakCard: View {
     }
 
     private func weekday(of day: BrushingStreak.Day, isToday: Bool) -> some View {
-        // One letter has space for the largest text.
-        Text(day.date, format: .dateTime.weekday(typeSize.isAccessibilitySize ? .narrow : .abbreviated))
+        // With large text, only one letter has enough space.
+        Text(day.date, format: .dateTime.weekday(typeSize >= .xxLarge ? .narrow : .abbreviated))
             .font(.caption.weight(.semibold))
             .lineLimit(1)
             .minimumScaleFactor(0.5)

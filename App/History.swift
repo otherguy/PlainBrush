@@ -123,6 +123,8 @@ struct History: View {
         }
         .chartYAxisLabel("Minutes")
         .frame(height: 200)
+        // Larger labels would cover each other and leave no height for the bars. The summary and the sessions have the same data.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .accessibilityChildren { spokenDays(of: shown, on: days) }
     }
 
@@ -150,22 +152,26 @@ private struct SessionRow: View {
     let start: Date
     let mode: BrushingMode?
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
-        VStack(spacing: 2) {
+        VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline) {
                 Text(start, format: .dateTime.weekday().day().month().hour().minute())
                 Spacer()
                 Text(Duration.seconds(session.duration), format: .time(pattern: .minuteSecond)).monospacedDigit()
             }
             .font(.subheadline.weight(.medium))
-            HStack(alignment: .firstTextBaseline) {
+            line {
                 if let mode { Text(mode.name).foregroundStyle(.secondaryInk) }
-                Spacer()
+                if !typeSize.isAccessibilitySize { Spacer() }
                 if let pressure = session.pressureSeconds, session.hadTooMuchPressure {
                     // Not a label: a list gives its symbol too much space, and starts the line below the row at its text.
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Image(systemName: "exclamationmark.triangle.fill").accessibilityHidden(true)
                         Text("**\(max(1, Int(pressure.rounded())))s** excessive pressure")
+                            // Without this, a list cuts off the end of a text with three lines.
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     .foregroundStyle(.warning)
                 }
@@ -173,6 +179,12 @@ private struct SessionRow: View {
             .font(.footnote)
         }
         .accessibilityElement(children: .combine)
+    }
+
+    /// The mode and the warning. With the largest text, the warning is below the mode.
+    private var line: AnyLayout {
+        typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
     }
 }
 
