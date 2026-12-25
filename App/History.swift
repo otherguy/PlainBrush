@@ -79,7 +79,11 @@ struct History: View {
         return first ... (Calendar.current.date(byAdding: .day, value: 1, to: today) ?? today)
     }
 
-    private var shown: [(start: Date, session: StoredSession)] { dated.filter { days.contains(BrushingStreak.day(of: $0.start)) } }
+    /// After a trip over the date line, a session can have the date of tomorrow. The chart has no space for it.
+    private var shown: [(start: Date, session: StoredSession)] {
+        let days = days
+        return dated.filter { (days.lowerBound ..< days.upperBound).contains(BrushingStreak.day(of: $0.start)) }
+    }
 
     private var summary: some View {
         let sessions = shown.map(\.session)

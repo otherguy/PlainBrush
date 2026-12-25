@@ -18,7 +18,7 @@ public struct UnknownHeadMail: Sendable {
 
         Ring ID: \(head.ringID.map(String.init) ?? "not known")
         Kind: \(kind)
-        Limit: \(head.limitSeconds) s
+        Limit: \(handle.headLimit.map { "\($0) s" } ?? "not known")
         Used: \(head.useSeconds) s
         Toothbrush: \(handle.modelNumber ?? "not known"), firmware \(handle.firmware ?? "not known")
         App: Plain Brush \(appVersion), \(system)

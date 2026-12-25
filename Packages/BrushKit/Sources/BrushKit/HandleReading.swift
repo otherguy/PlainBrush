@@ -63,15 +63,17 @@ public struct HandleReading: Codable, Equatable, Sendable {
         }
     }
 
-    /// Nil without a chip, and until the handle has sent the use and the limit of this chip.
+    /// Nil without a chip, and until the handle has sent the use of this chip, which is the last of its values.
     public var head: BrushHead? {
-        guard let chip = headValues[.headChip], let use = headValues[.headUse]?.number,
-              let limit = headValues[.headLimit]?.number else { return nil }
+        guard let chip = headValues[.headChip], let use = headValues[.headUse]?.number else { return nil }
         return BrushHead(
             chipID: chip, kind: headValues[.headKind]?.number.flatMap(HeadKind.init), ringID: headValues[.headRing]?.number,
-            useSeconds: use, limitSeconds: limit
+            useSeconds: use, limitSeconds: headLimit ?? BrushHead.usualLimitSeconds
         )
     }
+
+    /// Nil when only a stored session names the head.
+    var headLimit: Int? { headValues[.headLimit]?.number }
 
     /// True when the handle finds no chip. A head without a chip looks the same to the handle as no head.
     public var hasNoHead: Bool { headValues[.headChip]?.isAllZero == true }
@@ -92,12 +94,10 @@ public struct HandleReading: Codable, Equatable, Sendable {
 
     mutating func replaceHead(with other: HandleReading) { headValues = other.headValues }
 
-    /// Takes the head that a session was brushed with. A session does not store the limit, so the head gets
-    /// the usual one.
+    /// Takes the head that a session was brushed with. A session does not store the limit of its head.
     mutating func replaceHead(with use: StoredSession.HeadUse) {
         headValues = [
-            .headChip: use.chipID, .headRing: .littleEndian(use.ringID, bytes: 2), .headUse: .littleEndian(use.useSeconds, bytes: 2),
-            .headLimit: .littleEndian(BrushHead.usualLimitSeconds, bytes: 2)
+            .headChip: use.chipID, .headRing: .littleEndian(use.ringID, bytes: 2), .headUse: .littleEndian(use.useSeconds, bytes: 2)
         ]
         headValues[.headKind] = use.kind.map { .littleEndian($0.rawValue, bytes: 1) }
     }

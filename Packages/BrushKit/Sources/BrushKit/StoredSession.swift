@@ -68,7 +68,11 @@ public struct StoredSession: Codable, Equatable, Sendable {
     /// a brushing at 7:00 after a trip to another time zone.
     public func localStart(calendar: Calendar = .current) -> Date? {
         guard let startedAt, let utcOffset else { return startedAt }
-        return startedAt + TimeInterval(utcOffset - calendar.timeZone.secondsFromGMT(for: startedAt))
+        // The clocks of the other time zone can change between the start and the same time of day there, so the second look
+        // at its offset is the right one.
+        let clock = startedAt + TimeInterval(utcOffset)
+        let near = clock - TimeInterval(calendar.timeZone.secondsFromGMT(for: startedAt))
+        return clock - TimeInterval(calendar.timeZone.secondsFromGMT(for: near))
     }
 
     /// A session that no handle stored.

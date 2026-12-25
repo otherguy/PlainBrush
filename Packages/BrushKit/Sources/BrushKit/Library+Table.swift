@@ -9,11 +9,12 @@ public extension Library {
             "head_seconds_used"
         ]
         let rows = handles.flatMap { handle in
-            handle.history.sessions.map { session in
+            let model = handle.history.reading.model
+            return handle.history.sessions.map { session in
                 [
                     handle.title, session.startedAt?.formatted(Date.ISO8601FormatStyle(timeZone: .current)),
                     String(session.duration), String(session.target),
-                    handle.history.reading.model.flatMap(session.mode)?.rawValue, session.intensity.map { "\($0)" },
+                    model.flatMap(session.mode)?.rawValue, session.intensity.map { "\($0)" },
                     session.pressureSeconds.map { String(Int($0.rounded())) },
                     session.head.flatMap { HeadProduct.byRingID[$0.ringID]?.name }, session.head.map { String($0.useSeconds) }
                 ].map { $0 ?? "" }

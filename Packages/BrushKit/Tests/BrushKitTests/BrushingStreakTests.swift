@@ -89,6 +89,17 @@ struct BrushingStreakTests {
         #expect(Set(hours) == [7, 22])
     }
 
+    /// The clocks in New York change between the brushing in Vienna and the same time of day in New York.
+    @Test func keepsTheTimeOfDayWhenTheClocksChangeAbroad() throws {
+        let start = try #require(calendar.date(from: DateComponents(year: 2026, month: 11, day: 1, hour: 4, minute: 30)))
+        var session = session(at: start)
+        session.utcOffset = calendar.timeZone.secondsFromGMT(for: start)
+        var abroad = calendar
+        abroad.timeZone = try #require(TimeZone(identifier: "America/New_York"))
+        let local = try abroad.dateComponents([.day, .hour, .minute], from: #require(session.localStart(calendar: abroad)))
+        #expect(local == DateComponents(day: 1, hour: 4, minute: 30))
+    }
+
     /// The hour of a brushing on the 24th, and the half of the day that it belongs to.
     @Test(arguments: [
         (4, 24, true), (12, 24, true), (14, 24, true), (15, 24, false), (23, 24, false), (0, 23, false), (3, 23, false)

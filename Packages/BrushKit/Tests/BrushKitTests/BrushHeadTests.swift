@@ -93,9 +93,11 @@ struct BrushHeadTests {
         ))
         let handle = HandleReading.diamondClean9000([.firmware: "312e372e33", .serialNumber: "5345435245544944"])
         let mail = UnknownHeadMail(head: head, on: handle, appVersion: "1.0.0 (12)", system: "iOS 26.4")
-        for part in ["Hi Alex", "Ring ID: 99", "Kind: 2 (gums)", "Used: 1527 s", "HX991X, firmware 1.7.3", "1.0.0 (12), iOS 26.4"] {
+        for part in ["Hi Alex", "Ring ID: 99", "Kind: 2 (gums)", "Limit: not known", "Used: 1527 s", "HX991X, firmware 1.7.3", "1.0.0 (12), iOS 26.4"] {
             #expect(mail.text.contains(part))
         }
+        let limited = HandleReading.diamondClean9000([.headLimit: "30750000"])
+        #expect(UnknownHeadMail(head: head, on: limited, appVersion: "", system: "").text.contains("Limit: 30000 s"))
         #expect(!mail.text.contains("SECRETID"))
         #expect(!mail.text.localizedCaseInsensitiveContains("aabbcc"))
         #expect(mail.url.absoluteString.hasPrefix("mailto:alex@otherguy.dev?subject=New%20brush%20head"))
