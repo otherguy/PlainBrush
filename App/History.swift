@@ -45,10 +45,10 @@ struct History: View {
             if dated.count > Self.rowCount {
                 Button { showsAll = true } label: {
                     Text("Show All Sessions")
+                        .foregroundStyle(.fresh)
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .contentShape(.rect)
                 }
-                .tint(.fresh)
                 .sheet(isPresented: $showsAll) { allSessions }
             }
         }
