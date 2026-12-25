@@ -35,9 +35,9 @@ struct ContentView: View {
         Group {
             if library.handles.isEmpty {
                 if showsDemo {
-                    BrushPage(DemoBrush(), addBrush: accessories.showPicker)
+                    withSettingsButton(BrushPage(DemoBrush(), addBrush: accessories.showPicker))
                 } else {
-                    StartPage(addBrush: accessories.showPicker) { showsDemo = true }
+                    withSettingsButton(StartPage(addBrush: accessories.showPicker) { showsDemo = true })
                 }
             } else if library.handles.count == 1 {
                 page(library.handles[0])
@@ -47,18 +47,9 @@ struct ContentView: View {
                 }
                 .tabViewStyle(.page)
                 .indexViewStyle(.page(backgroundDisplayMode: .always))
-                .ignoresSafeArea(edges: .bottom)
+                .ignoresSafeArea()
                 .background(.page)
             }
-        }
-        .overlay(alignment: .topTrailing) {
-            Button("Settings", systemImage: "gearshape") { showsSettings = true }
-                .labelStyle(.iconOnly)
-                .buttonStyle(.glass)
-                .buttonBorderShape(.circle)
-                .controlSize(.large)
-                .tint(.fresh)
-                .padding(.trailing)
         }
         .preferredColorScheme(.light)
         .task(id: wanted) {
@@ -95,12 +86,26 @@ struct ContentView: View {
 
     private func page(_ handle: SavedHandle) -> some View {
         let isConnected = handle.id == monitor.handle && monitor.status == .connected
-        return BrushPage(
+        return withSettingsButton(BrushPage(
             title: library.handles.count > 1 ? handle.title : nil, color: handle.color,
             reading: isConnected ? monitor.reading : handle.history.reading,
             sessions: handle.history.sessions, connection: connection(of: handle),
-            loadingProgress: isConnected ? monitor.loadingProgress : nil, addBrush: accessories.showPicker
-        )
+            loadedAt: handle.history.loadedAt, loadingProgress: isConnected ? monitor.loadingProgress : nil,
+            addBrush: accessories.showPicker
+        ))
+    }
+
+    /// The page starts below the button, so no text touches it, and scrolls behind it.
+    private func withSettingsButton(_ page: some View) -> some View {
+        page.safeAreaInset(edge: .top, alignment: .trailing, spacing: 0) {
+            Button("Settings", systemImage: "gearshape") { showsSettings = true }
+                .labelStyle(.iconOnly)
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
+                .controlSize(.large)
+                .tint(.fresh)
+                .padding(.trailing)
+        }
     }
 
     private func connection(of handle: SavedHandle) -> BrushPage.Connection {

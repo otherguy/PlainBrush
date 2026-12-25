@@ -2,16 +2,22 @@ import BrushKit
 import Charts
 import SwiftUI
 
-/// The brushing time of each day, and below it all sessions with a date.
+/// The brushing time of each day, and below it the newest sessions with a date.
 struct History: View {
     let sessions: [StoredSession]
     let model: BrushModel?
+    /// The chart ends with this day.
+    let now: Date
 
     private enum Range: Int {
         case week = 7, month = 30
     }
 
+    /// The page creates all rows at once. A lazy stack stops the scrolling for a moment when it adds a row.
+    private static let rowCount = 10
+
     @State private var range = Range.week
+    @State private var showsAll = false
     @Environment(\.locale) private var locale
 
     private var dated: [(start: Date, session: StoredSession)] {
@@ -30,21 +36,45 @@ struct History: View {
             .pickerStyle(.segmented)
             summary
             chart
-            LazyVStack(spacing: 0) {
-                ForEach(dated, id: \.start) { start, session in
-                    SessionRow(session: session, start: start, mode: model.flatMap(session.mode))
+            VStack(spacing: 0) {
+                ForEach(dated.prefix(Self.rowCount), id: \.start) { start, session in
+                    SessionRow(session: session, start: start, mode: model.flatMap(session.mode)).padding(.vertical, 10)
                     Divider()
                 }
             }
+            if dated.count > Self.rowCount {
+                Button { showsAll = true } label: {
+                    Text("Show All Sessions")
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(.rect)
+                }
+                .tint(.fresh)
+                .sheet(isPresented: $showsAll) { allSessions }
+            }
         }
-        .foregroundStyle(.ink)
-        .padding(20)
-        .background(.white.opacity(0.65), in: .rect(cornerRadius: 28))
+        .card()
+    }
+
+    private var allSessions: some View {
+        NavigationStack {
+            List(dated, id: \.start) { start, session in
+                SessionRow(session: session, start: start, mode: model.flatMap(session.mode))
+            }
+            .foregroundStyle(.ink)
+            .scrollContentBackground(.hidden)
+            .background(.page)
+            .navigationTitle("All Sessions")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Done", role: .confirm) { showsAll = false } }
+            }
+        }
+        .tint(.fresh)
     }
 
     /// The days of the chart, up to the end of today.
     private var days: ClosedRange<Date> {
-        let today = Calendar.current.startOfDay(for: .now)
+        let today = Calendar.current.startOfDay(for: now)
         let first = Calendar.current.date(byAdding: .day, value: 1 - range.rawValue, to: today) ?? today
         return first ... (Calendar.current.date(byAdding: .day, value: 1, to: today) ?? today)
     }
@@ -122,12 +152,11 @@ private struct SessionRow: View {
                 }
             }
         }
-        .padding(.vertical, 10)
         .accessibilityElement(children: .combine)
     }
 }
 
 #Preview {
-    ScrollView { History(sessions: DemoBrush().sessions, model: DemoBrush().reading.model).padding() }
+    ScrollView { History(sessions: DemoBrush().sessions, model: DemoBrush().reading.model, now: .now).padding() }
         .background(.page)
 }

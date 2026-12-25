@@ -17,6 +17,8 @@ struct BrushPage: View {
     let reading: HandleReading
     let sessions: [StoredSession]
     let connection: Connection
+    /// The time when the app read the sessions, or nil when they are up to date.
+    var loadedAt: Date?
     /// How much of the memory of the handle is loaded, or nil when no load is in progress.
     var loadingProgress: Double?
     let addBrush: () -> Void
@@ -36,8 +38,7 @@ struct BrushPage: View {
                     ConnectionLabel(connection: connection, loadingProgress: loadingProgress)
                 }
                 .foregroundStyle(.ink)
-                // The button for the settings is next to these texts.
-                .padding(.horizontal, 64)
+                .padding(.horizontal)
                 if typeSize.isAccessibilitySize {
                     brush.frame(height: 360)
                     values
@@ -51,9 +52,15 @@ struct BrushPage: View {
                 if connection == .demo || connection == .notAllowed {
                     AddBrushButton(action: addBrush).padding(.horizontal)
                 }
-                if sessions.contains(where: { $0.startedAt != nil }) { History(sessions: sessions, model: reading.model).padding(.horizontal) }
+                if sessions.contains(where: { $0.startedAt != nil }) {
+                    VStack(spacing: 16) {
+                        StreakCard(sessions: sessions, loadedAt: loadedAt, now: hour)
+                        History(sessions: sessions, model: reading.model, now: hour)
+                    }
+                    .padding(.horizontal)
+                }
             }
-            .padding(.vertical)
+            .padding(.bottom)
             // The label at the top has one to three lines.
             .animation(.easeInOut(duration: 0.45), value: [connection, loadingProgress == nil] as [AnyHashable])
         }
@@ -61,6 +68,9 @@ struct BrushPage: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(title.map { Text(verbatim: $0) } ?? Text(color.name))
     }
+
+    /// The start of the current hour. With the exact time, the cards would change each time that the brush reports a value.
+    private var hour: Date { Calendar.current.dateInterval(of: .hour, for: .now)?.start ?? .now }
 
     private var brush: some View {
         FloatingBrush(color: color, reading: reading)
@@ -85,6 +95,15 @@ struct BrushPage: View {
     }
 }
 
+extension View {
+    /// A bright area for the content below the brush.
+    func card() -> some View {
+        foregroundStyle(.ink)
+            .padding(20)
+            .background(.white.opacity(0.65), in: .rect(cornerRadius: 28))
+    }
+}
+
 /// The state of the connection, and what the user can do about it.
 private struct ConnectionLabel: View {
     let connection: BrushPage.Connection
@@ -106,8 +125,6 @@ private struct ConnectionLabel: View {
             }
         }
         .multilineTextAlignment(.center)
-        // Larger text does not fit next to the button for the settings.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
     }
 
     private var label: Label<Text, Image> {

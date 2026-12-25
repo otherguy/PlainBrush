@@ -16,7 +16,7 @@ private struct ChosenLanguage: ViewModifier {
     }
 }
 
-/// Offers the language of the system and each language of the app, by its own name.
+/// Offers the language of the system and each language of the app, by its own name and with a flag.
 struct LanguagePicker: View {
     static let key = "language"
 
@@ -28,9 +28,16 @@ struct LanguagePicker: View {
             Text("System").tag("")
             ForEach(Bundle.main.localizations.sorted(), id: \.self) { language in
                 let locale = Locale(identifier: language)
-                Text(verbatim: locale.localizedString(forLanguageCode: language)?.capitalized(with: locale) ?? language).tag(language)
+                let name = locale.localizedString(forLanguageCode: language)?.capitalized(with: locale) ?? language
+                Text(verbatim: "\(Self.flag(of: language)) \(name)").tag(language)
             }
         }
+    }
+
+    /// The flag of the region that the system assumes for a language, made of the two letters of the region code.
+    private static func flag(of language: String) -> String {
+        let region = Locale.Language(identifier: Locale.Language(identifier: language).maximalIdentifier).region?.identifier ?? ""
+        return String(String.UnicodeScalarView(region.unicodeScalars.compactMap { Unicode.Scalar($0.value + 0x1F1A5) }))
     }
 }
 

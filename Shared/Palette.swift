@@ -1,10 +1,10 @@
 import SwiftUI
 
 extension ShapeStyle where Self == LinearGradient {
-    /// Pastel sky blue that turns into turquoise. The watch has a black page, as its system apps do.
+    /// Pastel sky blue that turns into mint. The watch has a black page, as its system apps do.
     static var page: LinearGradient {
         LinearGradient(
-            colors: [.on(light: 0xC6EAF7, black: 0), .on(light: 0xD6F5EE, black: 0)], startPoint: .top, endPoint: .bottom
+            colors: [.on(light: 0xB0DFFA, black: 0), .on(light: 0xCDF7DE, black: 0)], startPoint: .top, endPoint: .bottom
         )
     }
 }
@@ -13,10 +13,12 @@ extension ShapeStyle where Self == LinearGradient {
 extension ShapeStyle where Self == Color {
     static var ink: Color { .on(light: 0x16262C, black: 0xF2F8F9) }
     static var secondaryInk: Color { .on(light: 0x44575F, black: 0xA9BDC4) }
-    static var fresh: Color { .on(light: 0x007269, black: 0x4FD8CB) }
-    static var warning: Color { .on(light: 0xA3410F, black: 0xFFB27A) }
-    static var pressure: Color { .on(light: 0xC96A00, black: 0xFF8A1F) }
-    static var used: Color { .on(light: 0x6F8A93, black: 0x8FA6AE) }
+    static var fresh: Color { .on(light: 0x00675F, black: 0x4FD8CB) }
+    static var warning: Color { .on(light: 0x9A3C0C, black: 0xFFB27A) }
+    static var pressure: Color { .on(light: 0xBC6100, black: 0xFF8A1F) }
+    static var used: Color { .on(light: 0x627D86, black: 0x8FA6AE) }
+    /// A day with all brushings. A white symbol on it has a contrast of 4.4.
+    static var complete: Color { .on(light: 0x178A42, black: 0x4FD87A) }
 }
 
 private extension Color {

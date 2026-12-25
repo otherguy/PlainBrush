@@ -8,6 +8,7 @@ struct SettingsPage: View {
 
     @AppStorage("savesToHealth") private var savesToHealth = false
     @State private var isHealthDenied = false
+    @ScaledMetric private var iconSize = 22
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -21,8 +22,9 @@ struct SettingsPage: View {
                         accessories.showPicker()
                     }
                 }
-                if !library.handles.isEmpty { data }
+                if !library.handles.isEmpty { health }
                 Section { LanguagePicker() }
+                if !library.handles.isEmpty { export }
                 about
             }
             .scrollContentBackground(.hidden)
@@ -36,9 +38,9 @@ struct SettingsPage: View {
         .tint(.fresh)
     }
 
-    private var data: some View {
+    private var health: some View {
         Section {
-            Toggle("Save to Apple Health", isOn: Binding { savesToHealth } set: { isOn in
+            Toggle("Save Sessions", isOn: Binding { savesToHealth } set: { isOn in
                 guard isOn else { return savesToHealth = false }
                 // The switch turns on after the answer of the user, because the app then writes the sessions at once.
                 Task {
@@ -51,21 +53,36 @@ struct SettingsPage: View {
             .alert("Apple Health Is Not Allowed", isPresented: $isHealthDenied) {} message: {
                 Text("Allow Plain Brush to write data in the Health section of the Settings app.")
             }
-            ShareLink("Export Sessions", item: SessionTable(text: library.table()), preview: SharePreview(Text(verbatim: "Plain Brush.csv")))
         } header: {
-            Text("Your Data").foregroundStyle(.secondaryInk)
+            Text("Apple Health").foregroundStyle(.secondaryInk)
         } footer: {
-            Text("The app writes the time of each brushing to Apple Health and reads nothing from it. The export is a CSV file with all sessions.")
+            Text("The app writes the time of each brushing to Apple Health and reads nothing from it.")
                 .foregroundStyle(.secondaryInk)
+        }
+    }
+
+    private var export: some View {
+        Section {
+            ShareLink("Export Sessions", item: SessionTable(text: library.table()), preview: SharePreview(Text(verbatim: "Plain Brush.csv")))
+        } footer: {
+            Text("The export is a CSV file with all sessions.").foregroundStyle(.secondaryInk)
         }
     }
 
     private var about: some View {
         Section {
             LabeledContent("Version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")
-            NavigationLink("Supported Toothbrushes") { ModelList() }
             Link("Privacy Policy", destination: Self.project.appending(path: "blob/main/PRIVACY.md"))
-            Link("Source Code", destination: Self.project)
+            Link(destination: Self.project) {
+                Label {
+                    Text("Star on GitHub")
+                } icon: {
+                    Image(.gitHub)
+                        .resizable()
+                        .frame(width: iconSize, height: iconSize)
+                        .foregroundStyle(.black)
+                }
+            }
             Link("Licenses", destination: Self.project.appending(path: "blob/main/NOTICES.md"))
         } header: {
             Text("About").foregroundStyle(.secondaryInk)
@@ -79,31 +96,6 @@ struct SettingsPage: View {
     }
 
     private static let project = URL(string: "https://github.com/otherguy/PlainBrush")!
-}
-
-/// The models that the app knows, and which of them are tested.
-private struct ModelList: View {
-    var body: some View {
-        Form {
-            Section {
-                ForEach(BrushModel.Family.allCases, id: \.self) { family in
-                    if let name = family.name {
-                        LabeledContent(name) { Text(family.isConfirmed ? "Tested" : "Not tested yet") }
-                    }
-                }
-            } footer: {
-                Text("""
-                The app knows the other models from reports of other projects. Other Sonicare toothbrushes with Bluetooth can \
-                work too, but some values can be missing.
-                """)
-                .foregroundStyle(.secondaryInk)
-            }
-        }
-        .scrollContentBackground(.hidden)
-        .background(.page)
-        .navigationTitle("Supported Toothbrushes")
-        .navigationBarTitleDisplayMode(.inline)
-    }
 }
 
 /// The name and the color of one handle, and the button that removes it.
