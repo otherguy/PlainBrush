@@ -119,7 +119,10 @@ All numbers are little-endian. Philips characteristics use the base `477ea600-a2
   repeats the chip ID at the end of a routine. philips_sonicare_ble says that a head that was attached while the brush
   slept is not reported, so the app reads the head again during the first minute.
 - **Mode after a change of the head:** in the one test, the brush changed the mode within 2 ms of the chip report: from
-  Clean to White+ when the head came off, and back to Clean when it was on again. The rule is not known.
+  Clean to White+ when the head came off, and back to Clean when it was on again. The same head had Deep Clean+ a few
+  hours before, so the mode is not a fixed value of the head. The handle probably keeps the last mode for each kind of
+  head, and one for no head. [Animated-Teeth][pairing] describes this for some models. Where the value is stored is not
+  proven.
 
 ### Sensor stream
 
@@ -272,3 +275,4 @@ the brush.
 [store]: https://apps.apple.com/us/app/philips-sonicare/id1047099766
 [manual]: https://www.documents.philips.com/assets/20250114/ae19712c24954c2090e1b265002e7294.pdf
 [intensity]: https://www.usa.philips.com/c-f/XC000019727/how-do-i-change-the-intensity-settings-on-my-sonicare-toothbrush
+[pairing]: https://animated-teeth.com/electric_toothbrushes/sonicare-brushsync-explained.htm
