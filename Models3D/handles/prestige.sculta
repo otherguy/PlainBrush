@@ -1,0 +1,13 @@
+# Handle of the Prestige 9900: 172 mm, with one button and no names of modes. Three dots show the intensity.
+_outline = [(0, 10), (13.6, 10), (14.3, 10.4), (14.7, 11.2), (14.7, 40), (14.4, 70), (13.9, 95), (13.3, 118), (12.7, 138), (12.1, 156), (11.6, 170), (11.35, 178), (11.1, 180.6), (10.6, 182), (0, 182)]
+def front(z) = 0 - 14.7 + 0.00016 * pow(max(0, z - 38), 2)
+_solid = revolve(_outline, segs=128)
+_lit = raised(_outline, 0.05)
+
+body = _solid | cut(button(8.3, 136))
+buttons = button(8.05, 136) | intersect(_solid)
+sign = power(136) | intersect(_lit)
+intensity1 = button(0.5, 110) | intersect(_lit)
+intensity2 = button(0.5, 114) | intersect(_lit)
+intensity3 = button(0.5, 118) | intersect(_lit)
+battery = cell(34) | intersect(_lit)

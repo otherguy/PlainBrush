@@ -11,6 +11,8 @@ struct BrushPage: View {
         case notAllowed
     }
 
+    /// Tells the pages of several handles apart.
+    var title: String?
     let color: HandleColor
     let reading: HandleReading
     let sessions: [StoredSession]
@@ -24,7 +26,18 @@ struct BrushPage: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 24) {
-                ConnectionLabel(connection: connection, loadingProgress: loadingProgress)
+                VStack(spacing: 4) {
+                    if let title {
+                        Text(verbatim: title)
+                            .font(.headline)
+                            .lineLimit(1)
+                            .accessibilityAddTraits(.isHeader)
+                    }
+                    ConnectionLabel(connection: connection, loadingProgress: loadingProgress)
+                }
+                .foregroundStyle(.ink)
+                // The button for the settings is next to these texts.
+                .padding(.horizontal, 64)
                 if typeSize.isAccessibilitySize {
                     brush.frame(height: 360)
                     values
@@ -38,26 +51,26 @@ struct BrushPage: View {
                 if connection == .demo || connection == .notAllowed {
                     AddBrushButton(action: addBrush).padding(.horizontal)
                 }
-                if !sessions.isEmpty { History(sessions: sessions, model: reading.model).padding(.horizontal) }
+                if sessions.contains(where: { $0.startedAt != nil }) { History(sessions: sessions, model: reading.model).padding(.horizontal) }
             }
             .padding(.vertical)
             // The label at the top has one to three lines.
             .animation(.easeInOut(duration: 0.45), value: [connection, loadingProgress == nil] as [AnyHashable])
         }
         .background(.page)
-        // With several brushes, this tells their pages apart.
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text(color.name))
+        .accessibilityLabel(title.map { Text(verbatim: $0) } ?? Text(color.name))
     }
 
     private var brush: some View {
-        FloatingBrush(handle: "diamondclean-9000", color: color, reading: reading)
+        FloatingBrush(color: color, reading: reading)
     }
 
     private var values: some View {
         VStack(spacing: 20) {
             if reading.isBrushing {
                 RoutineRing(reading: reading)
+                    .sensoryFeedback(.warning, trigger: reading.pressure?.isTooHigh == true) { _, isTooHigh in isTooHigh }
             } else if let head = reading.head {
                 BristleRing(head: head, sessions: sessions)
                 HeadLabel(head: head, handle: reading)
@@ -92,10 +105,7 @@ private struct ConnectionLabel: View {
                 }
             }
         }
-        .foregroundStyle(.ink)
         .multilineTextAlignment(.center)
-        // The button for the settings is next to this label.
-        .padding(.horizontal, 64)
     }
 
     private var label: Label<Text, Image> {

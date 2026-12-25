@@ -11,15 +11,15 @@ struct Bristle: Equatable {
 /// One bristle for each session of a brush head. A bristle that is still fresh is straight and stands for two minutes.
 /// A used bristle is bent, as long as its session, and has another colour when the pressure sensor triggered.
 struct BristleRing: View {
-    /// From this number of sessions on, the ring shows that the head wears out soon.
-    static let lastSessions = 30
     /// The longest routine of a handle in seconds. It fills the ring up to its edge.
     private nonisolated static let longestSession = 180
 
     /// The sessions that wore this head, the oldest first.
     private let used: [Bristle]
     private let sessionsLeft: Int
-    private let timeText: String?
+    private let isWornOutSoon: Bool
+    private let timeLeft: DateComponents?
+    @Environment(\.locale) private var locale
 
     init(head: BrushHead, sessions: [StoredSession]) {
         let own = sessions.filter { $0.head?.chipID == head.chipID }.reversed()
@@ -31,10 +31,9 @@ struct BristleRing: View {
             count: max(0, unexplained / BrushHead.sessionSeconds)
         ) + own.map { Bristle(duration: $0.duration, hadTooMuchPressure: $0.hadTooMuchPressure) }
         sessionsLeft = head.sessionsLeft
-        timeText = head.timeLeft(after: sessions).flatMap { DateComponentsFormatter.localizedString(from: $0, unitsStyle: .full) }
+        isWornOutSoon = head.isWornOutSoon
+        timeLeft = head.timeLeft(after: sessions)
     }
-
-    private var isWornOutSoon: Bool { sessionsLeft <= Self.lastSessions }
 
     var body: some View {
         Canvas { context, size in
@@ -70,7 +69,8 @@ struct BristleRing: View {
                     .font(.system(.largeTitle, design: .rounded, weight: .semibold))
                     .monospacedDigit()
                     .contentTransition(.numericText(value: Double(sessionsLeft)))
-                Text("sessions left")
+                // The number is the text above.
+                Text(LocalizedStringResource("sessions left (caption)", defaultValue: "\(sessionsLeft) sessions left"))
                     .font(.footnote)
                     .foregroundStyle(.secondaryInk)
                 if let timeText {
@@ -90,9 +90,16 @@ struct BristleRing: View {
         .accessibilityValue(spokenValue)
     }
 
+    private var timeText: String? {
+        let formatter = DateComponentsFormatter()
+        formatter.unitsStyle = .full
+        formatter.calendar?.locale = locale
+        return timeLeft.flatMap(formatter.string)
+    }
+
     private var spokenValue: Text {
         let counts = Text(
-            "\(sessionsLeft) sessions left, \(used.count) used, \(used.count(where: \.hadTooMuchPressure)) with too much pressure"
+            "\(sessionsLeft) sessions left, \(used.count) used, \(used.count(where: \.hadTooMuchPressure)) with excessive pressure"
         )
         return timeText.map { Text("\(counts), enough for about \($0)") } ?? counts
     }

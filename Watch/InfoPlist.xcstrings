@@ -1,0 +1,53 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSBluetoothAlwaysUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plain Brush connects to your toothbrush to show the timer and the pressure while you brush."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plain Brush verbindet sich mit deiner Zahnbürste, um beim Putzen den Timer und den Druck zu zeigen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plain Brush se connecte à votre brosse à dents pour afficher le minuteur et la pression pendant le brossage."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plain Brush se conecta a tu cepillo para mostrar el temporizador y la presión mientras te cepillas."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plain Brush sa pripája k vašej kefke, aby počas čistenia ukázal časovač a tlak."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plain Brush se připojuje k vašemu kartáčku, aby během čištění ukázal časovač a tlak."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plain Brush si connette allo spazzolino per mostrare il timer e la pressione mentre ti lavi i denti."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

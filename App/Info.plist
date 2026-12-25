@@ -38,6 +38,10 @@
 	</array>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Plain Brush connects to your toothbrush to show your brushing and the wear of the brush head.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Plain Brush reads nothing from Apple Health. It only writes the time of each brushing.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Plain Brush writes the time of each brushing to Apple Health.</string>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>

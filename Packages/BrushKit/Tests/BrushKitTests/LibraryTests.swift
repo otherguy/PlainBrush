@@ -94,6 +94,86 @@ struct LibraryTests {
         #expect(library[other]?.history.sessions.count == 8)
     }
 
+    @Test func removesOneHandle() throws {
+        let library = Library(file: file), other = UUID()
+        try library.add(id)
+        try library.add(other)
+        try library.remove(id)
+        #expect(Library(file: file).handles.map(\.id) == [other])
+    }
+
+    @Test(arguments: [("Anna", "Anna"), ("  Anna \n", "Anna"), ("  ", "DiamondClean 9000"), ("", "DiamondClean 9000")])
+    func callsAHandleByItsNameOrItsModel(name: String, title: String) async throws {
+        let library = Library(file: file), handle = SimulatedHandle(sessions: 1)
+        try library.add(id)
+        #expect(library[id]?.title == nil)
+        try await connect(handle, as: id, in: library) { handle.clockWrites > 0 }
+
+        try library.setName(name, of: id)
+        #expect(Library(file: file)[id]?.title == title)
+    }
+
+    @Test func offersTheColorsOfTheModel() async throws {
+        let library = Library(file: file), handle = SimulatedHandle(sessions: 1)
+        handle.notify(.modelNumber, Data("HX999X".utf8))
+        try library.add(id)
+        #expect(library[id]?.colors == HandleColor.allCases)
+        try await connect(handle, as: id, in: library) { handle.clockWrites > 0 }
+        #expect(library[id]?.colors == [.champagne, .blue, .pink])
+        #expect(library[id]?.color == .champagne)
+    }
+
+    @Test func listsEachSessionThatHealthDoesNotHave() async throws {
+        let library = Library(file: file), handle = SimulatedHandle(sessions: 3), other = UUID()
+        try library.add(id)
+        try await connect(handle, as: id, in: library) { handle.clockWrites > 0 }
+        #expect(library[id]?.sessionsForHealth.map(\.number) == [3, 2, 1])
+
+        try library.markSavedToHealth(#require(library[id]))
+        #expect(Library(file: file)[id]?.sessionsForHealth.isEmpty == true)
+
+        // The same handle with another identifier brings its sessions along.
+        try library.add(other)
+        let reads = handle.reads[.newestSession, default: 0]
+        try await connect(handle, as: other, in: library) { handle.reads[.newestSession, default: 0] > reads + 1 }
+        #expect(library[other]?.history.sessions.count == 3)
+        #expect(library[other]?.sessionsForHealth.isEmpty == true)
+    }
+
+    @Test func writesNoSessionTwiceToHealthWhenAHandleSendsNoSerialNumber() async throws {
+        let library = Library(file: file), handle = SimulatedHandle(sessions: 3)
+        try library.add(id)
+        try await connect(handle, as: id, in: library) { handle.clockWrites > 0 }
+        try library.markSavedToHealth(#require(library[id]))
+
+        handle.notify(.serialNumber, Data())
+        try await connect(handle, as: id, in: library) { library[id]?.serialNumber?.isEmpty == true }
+        #expect(library[id]?.sessionsForHealth.isEmpty == true)
+    }
+
+    @Test func keepsASessionForHealthThatArrivesDuringTheSave() async throws {
+        let library = Library(file: file), handle = SimulatedHandle(sessions: 3)
+        try library.add(id)
+        let before = try #require(library[id])
+        try await connect(handle, as: id, in: library) { handle.clockWrites > 0 }
+        try library.markSavedToHealth(before)
+        #expect(library[id]?.sessionsForHealth.count == 3)
+    }
+
+    @Test func writesATableOfAllSessions() async throws {
+        let library = Library(file: file), handle = SimulatedHandle(sessions: 2)
+        try library.add(id)
+        try await connect(handle, as: id, in: library) { handle.clockWrites > 0 }
+        try library.setName("Anna, \"upstairs\"", of: id)
+
+        let start = try #require(library[id]?.history.sessions.first?.startedAt)
+            .formatted(Date.ISO8601FormatStyle(timeZone: .current))
+        let rows = library.table().split(separator: "\r\n")
+        #expect(rows.count == 3)
+        #expect(rows[0] == "brush,start,seconds,target_seconds,mode,intensity,seconds_with_too_much_pressure,head,head_seconds_used")
+        #expect(rows[1] == "\"Anna, \"\"upstairs\"\"\",\(start),120,120,clean,high,0,,")
+    }
+
     @Test func movesADamagedFileAside() throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try Data("damaged".utf8).write(to: file)

@@ -97,6 +97,7 @@ public struct BrushHead: Equatable, Sendable {
     public var wear: Double { limitSeconds > 0 ? min(1, Double(useSeconds) / Double(limitSeconds)) : 0 }
 
     public var sessionsLeft: Int { max(0, limitSeconds - useSeconds) / Self.sessionSeconds }
+    public var isWornOutSoon: Bool { sessionsLeft <= 30 }
     public var sessionLimit: Int { limitSeconds / Self.sessionSeconds }
 
     /// The time until the limit in days, weeks or months, or nil when too little is known to tell.

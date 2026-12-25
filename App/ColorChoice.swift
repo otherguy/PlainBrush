@@ -11,8 +11,8 @@ struct ColorChoice: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 24) {
-                FloatingBrush(handle: "diamondclean-9000", color: handle.color, reading: handle.history.reading)
-                HandleColorPicker(color: handle.color, pick: pick)
+                FloatingBrush(color: handle.color, reading: handle.history.reading)
+                HandleColorPicker(handle: handle, pick: pick)
             }
             .padding(.vertical, 24)
             .frame(maxWidth: .infinity)
@@ -29,25 +29,28 @@ struct ColorChoice: View {
 
 /// One round button for each colour.
 struct HandleColorPicker: View {
-    let color: HandleColor
+    let handle: SavedHandle
     let pick: (HandleColor) -> Void
 
     var body: some View {
-        HStack(spacing: 14) {
-            ForEach(HandleColor.allCases, id: \.self) { choice in
+        HStack(spacing: 0) {
+            ForEach(handle.colors, id: \.self) { choice in
+                let gradient = HandleLook(handle.history.reading, color: choice).gradient, isChosen = choice == handle.color
                 Button { pick(choice) } label: {
                     Circle()
                         .fill(LinearGradient(
-                            colors: choice.gradient.map { Color(cgColor: $0.color) }, startPoint: .bottom, endPoint: .top
+                            colors: gradient.map { Color(cgColor: $0.color) }, startPoint: .bottom, endPoint: .top
                         ))
                         .stroke(.secondaryInk.opacity(0.4))
+                        .frame(width: 32, height: 32)
+                        .padding(4)
+                        .overlay { if isChosen { Circle().stroke(.fresh, lineWidth: 2.5) } }
                         .frame(width: 44, height: 44)
-                        .padding(5)
-                        .overlay { if choice == color { Circle().stroke(.fresh, lineWidth: 3) } }
+                        .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(choice.name))
-                .accessibilityAddTraits(choice == color ? .isSelected : [])
+                .accessibilityAddTraits(isChosen ? .isSelected : [])
             }
         }
     }
@@ -60,13 +63,8 @@ extension HandleColor {
         case .blue: "Blue"
         case .pink: "Pink"
         case .white: "White"
+        case .black: "Black"
+        case .champagne: "Champagne"
         }
     }
-}
-
-#Preview {
-    @Previewable @State var color = HandleColor.purple
-    HandleColorPicker(color: color) { color = $0 }
-        .padding()
-        .background(.page)
 }

@@ -4,7 +4,9 @@ import SwiftUI
 /// The battery, the settings and the last session of a handle.
 struct HandleValues: View {
     let reading: HandleReading
-    let lastSession: StoredSession?
+    var lastSession: StoredSession?
+    /// A head to name with its remaining sessions, for a page without the bristle ring.
+    var head: BrushHead?
 
     /// The symbols have different widths, but the texts next to them start at one edge.
     @ScaledMetric private var symbolWidth = 26
@@ -19,6 +21,9 @@ struct HandleValues: View {
             if let mode = reading.mode {
                 let name = Text(mode.name)
                 row("Mode", reading.intensity.map { Text("\(name), \(Text($0.name))") } ?? name, symbol: "dial.medium")
+            }
+            if let head {
+                row("Brush head", Text("\(head.sessionsLeft) sessions left"), symbol: "circle.dotted", isWarning: head.isWornOutSoon)
             }
             if let start = lastSession?.startedAt {
                 row("Last brushing", Text(.currentDate, format: .reference(to: start)), symbol: "clock")
@@ -71,7 +76,7 @@ extension Intensity {
 #Preview {
     VStack(spacing: 40) {
         HandleValues(reading: DemoBrush().reading, lastSession: DemoBrush().sessions.first)
-        HandleValues(reading: DemoBrush(battery: 9).reading, lastSession: nil)
+        HandleValues(reading: DemoBrush(battery: 9).reading, head: DemoBrush().reading.head)
     }
     .padding()
     .background(.page)

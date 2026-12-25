@@ -1,0 +1,13 @@
+# Handle of the DiamondClean 9000.
+
+body = _solid | cut(union([button(8.05, 118.3), button(7.45, 87)]))
+buttons = union([button(7.75, 118.3), button(7.15, 87)]) | intersect(_solid)
+sign = power(118) | intersect(_lit)
+intensity1 = bar(0.8, 1.6, 0 - 3.4, 99.4) | intersect(_lit)
+intensity2 = bar(0.8, 2.5, 0, 99.4) | intersect(_lit)
+intensity3 = bar(0.8, 3.4, 3.4, 99.4) | intersect(_lit)
+mode1 = label("clean", 68) | intersect(_lit)
+mode2 = white(59) | intersect(_lit)
+mode3 = label("gum health", 50) | intersect(_lit)
+mode4 = deep_clean(41) | intersect(_lit)
+battery = cell(15) | intersect(_lit)

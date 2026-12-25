@@ -1,0 +1,18 @@
+# Handle of the DiamondClean Smart: 188 mm with the clear light ring at its foot.
+_outline = [(0, 0 - 1.4), (14.8, 0 - 1.4), (15.1, 0 - 1), (15.1, 28), (14.95, 52), (14.7, 76), (14.45, 100), (14.1, 125), (13.75, 140), (13.3, 153), (12.7, 164), (12, 173), (11.5, 177.6), (11, 180.4), (10.2, 182), (0, 182)]
+def front(z) = 0 - 15.1 + 0.000024 * pow(max(0, z - 20), 2)
+_solid = revolve(_outline, segs=128)
+_lit = raised(_outline, 0.05)
+
+body = _solid | cut(union([button(7.9, 116), button(7.4, 84.6)]))
+buttons = union([button(7.5, 116), button(7, 84.6)]) | intersect(_solid)
+ring = revolve([(0, 0 - 6), (13.4, 0 - 6), (14.4, 0 - 5.4), (14.7, 0 - 4.4), (14.7, 0 - 1.4), (0, 0 - 1.4)], segs=128)
+sign = power(115.7) | intersect(_lit)
+intensity1 = bar(0.8, 1.6, 0 - 3.6, 97) | intersect(_lit)
+intensity2 = bar(0.8, 2.5, 0, 97) | intersect(_lit)
+intensity3 = bar(0.8, 3.4, 3.6, 97) | intersect(_lit)
+mode1 = label("clean", 66) | intersect(_lit)
+mode2 = white(57) | intersect(_lit)
+mode3 = label("gum health", 48) | intersect(_lit)
+mode4 = deep_clean(39) | intersect(_lit)
+battery = cell(12) | intersect(_lit)

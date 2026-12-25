@@ -15,7 +15,9 @@ build() {
   mv "$work/$1.usdz" ../App/Models/
 }
 
-build diamondclean-9000 < diamondclean-9000.sculta
+for handle in diamondclean-9000 diamondclean-smart expertclean plain prestige; do
+  cat handles/signs.sculta "handles/$handle.sculta" | build "handle-$handle"
+done
 for head in all-in-one diamond gum inter optimal premium round sensitive tongue; do
   cat heads/neck.sculta "heads/$head.sculta" | build "head-$head"
 done

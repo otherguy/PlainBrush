@@ -1,0 +1,24 @@
+# Parts of all handles in millimetres. Z is up and the buttons face -Y. Each handle ends at 182 mm, where the head begins,
+# so a short handle starts above 0. The app sets the colours by part name, so that one model serves every handle colour.
+units("mm")
+def button(r, z) = cyl(r, 16, segs=64, axis=y, at=(0, front(z), z))
+def bar(w, l, x, z) = box(w, 16, l, at=(x, front(z), z + l / 2))
+def label(name, foot) = text3d(name, height=1.7, depth=16) | rot(90, 0, 0) | align(x, center, 0) | align(y, center, 0 - 15) | align(z, min, foot)
+# The font of Sculta has no plus sign.
+def plus(x, z) = union([bar(0.9, 0.3, x, z - 0.15), bar(0.3, 0.9, x, z - 0.45)])
+def white(foot) = union([label("white", foot), plus(4.5, foot + 1.6)])
+def deep_clean(foot) = union([label("deep clean", foot), plus(8.1, foot + 1.6)])
+def power(z) = union([bar(0.45, 2.6, 0, z + 0.4), cyl(2.3, 16, segs=48, axis=y, at=(0, front(z), z)) | cut(cyl(1.85, 20, segs=48, axis=y, at=(0, front(z), z))) | cut(box(1.5, 20, 3, at=(0, front(z), z + 2.5)))])
+def cell(z) = union([box(4.2, 16, 2.1, at=(0 - 0.3, front(z), z)), box(0.7, 16, 1.1, at=(2.1, front(z), z))])
+# Lights and signs stand a little above the surface, so that the surface does not cover them.
+def raised(outline, d) = revolve([(max(0, r + d), z) for (r, z) in outline] + [(0, 182)], segs=128)
+collar = cyl(10.45, 2.4, segs=128, z0=181.8)
+shaft = cyl(2.3, 16, segs=48, z0=184)
+
+# The shape of most Sonicare handles. The outline has the radius and the height, from the foot to the shoulder.
+# A handle with another shape replaces these four.
+_outline = [(0, 0), (12.2, 0), (13.6, 0.7), (14.6, 1.9), (15, 3.6), (15, 28), (14.85, 52), (14.6, 76), (14.4, 100), (14.15, 125), (13.95, 138), (13.65, 150), (13.3, 161), (12.8, 171), (12.2, 176), (11.4, 179.6), (10.5, 182), (0, 182)]
+def front(z) = 0 - 15 + 0.0000225 * pow(max(0, z - 20), 2)
+_solid = revolve(_outline, segs=128)
+_lit = raised(_outline, 0.05)
+

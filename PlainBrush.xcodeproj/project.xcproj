@@ -8,6 +8,12 @@
     "development": "en",
     "supported": [
       "Base",
+      "cs",
+      "de",
+      "es",
+      "fr",
+      "it",
+      "sk",
     ],
   },
   "packages": [
@@ -25,7 +31,11 @@
           "kind": "group",
           "path": "Models",
           "children": [
-            { "path": "diamondclean-9000.usdz", "target-membership": [ "PlainBrush/resources" ] },
+            { "path": "handle-diamondclean-9000.usdz", "target-membership": [ "PlainBrush/resources" ] },
+            { "path": "handle-diamondclean-smart.usdz", "target-membership": [ "PlainBrush/resources" ] },
+            { "path": "handle-expertclean.usdz", "target-membership": [ "PlainBrush/resources" ] },
+            { "path": "handle-plain.usdz", "target-membership": [ "PlainBrush/resources" ] },
+            { "path": "handle-prestige.usdz", "target-membership": [ "PlainBrush/resources" ] },
             { "path": "head-all-in-one.usdz", "target-membership": [ "PlainBrush/resources" ] },
             { "path": "head-diamond-compact.usdz", "target-membership": [ "PlainBrush/resources" ] },
             { "path": "head-diamond.usdz", "target-membership": [ "PlainBrush/resources" ] },
@@ -40,7 +50,14 @@
           ],
         },
         { "path": "Accessories.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
-        { "path": "AppIcon.icon", "target-membership": [ "PlainBrush/resources" ] },
+        {
+          "path": "AppIcon.icon",
+          "target-membership": [
+            "PlainBrush/resources",
+            "PlainBrushWatch/resources",
+          ],
+        },
+        { "path": "AppLanguage.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
         { "path": "Assets.xcassets", "target-membership": [ "PlainBrush/resources" ] },
         { "path": "BristleRing.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
         { "path": "BrushEntity.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
@@ -48,16 +65,15 @@
         { "path": "ColorChoice.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
         { "path": "ContentView.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
         { "path": "FloatingBrush.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
-        { "path": "HandleColor.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
-        { "path": "HandleValues.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
+        { "path": "HandleLook.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
         { "path": "HeadLabel.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
         { "path": "HeadLook.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
+        { "path": "HealthLog.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
         { "path": "History.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
         { "path": "Info.plist" },
-        { "path": "Palette.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
+        { "path": "InfoPlist.xcstrings", "target-membership": [ "PlainBrush/resources" ] },
+        { "path": "PlainBrush.entitlements" },
         { "path": "PlainBrushApp.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
-        { "path": "PrivacyInfo.xcprivacy", "target-membership": [ "PlainBrush/resources" ] },
-        { "path": "RoutineRing.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
         { "path": "SettingsPage.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
         { "path": "StartPage.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
       ],
@@ -73,6 +89,51 @@
       "children": [
         { "path": "<PROJECT>/Packages/BrushKit" },
       ],
+    }, {
+      "kind": "group",
+      "path": "Shared",
+      "children": [
+        {
+          "path": "HandleValues.swift",
+          "target-membership": [
+            "PlainBrush/compile-sources",
+            "PlainBrushWatch/compile-sources",
+          ],
+        }, {
+          "path": "Localizable.xcstrings",
+          "target-membership": [
+            "PlainBrush/resources",
+            "PlainBrushWatch/resources",
+          ],
+        }, {
+          "path": "Palette.swift",
+          "target-membership": [
+            "PlainBrush/compile-sources",
+            "PlainBrushWatch/compile-sources",
+          ],
+        }, {
+          "path": "PrivacyInfo.xcprivacy",
+          "target-membership": [
+            "PlainBrush/resources",
+            "PlainBrushWatch/resources",
+          ],
+        }, {
+          "path": "RoutineRing.swift",
+          "target-membership": [
+            "PlainBrush/compile-sources",
+            "PlainBrushWatch/compile-sources",
+          ],
+        },
+      ],
+    }, {
+      "kind": "group",
+      "path": "Watch",
+      "children": [
+        { "path": "Info.plist" },
+        { "path": "InfoPlist.xcstrings", "target-membership": [ "PlainBrushWatch/resources" ] },
+        { "path": "PlainBrushWatchApp.swift", "target-membership": [ "PlainBrushWatch/compile-sources" ] },
+        { "path": "WatchPage.swift", "target-membership": [ "PlainBrushWatch/compile-sources" ] },
+      ],
     },
     { "path": "NOTICES.md", "target-membership": [ "PlainBrush/resources" ] },
     {
@@ -80,6 +141,7 @@
       "name": "Products",
       "children": [
         { "path": "<PRODUCTS>/PlainBrush.app", "id": "BD1675ED27971866871751DF", "index": false },
+        { "path": "<PRODUCTS>/PlainBrushWatch.app", "id": "C4EE89651164054AAF717F22", "type": "wrapper.application", "index": false, "target-membership": [ { "build-phase": "PlainBrush/copy/Embed Watch Content", "header-preservation": "remove-on-copy" } ] },
       ],
     },
   ],
@@ -88,6 +150,45 @@
       "name": "PlainBrush",
       "id": "07AD9436E10ED2CB06FE0B4F",
       "product": "Products/PlainBrush.app",
+      "product-type": "application",
+      "legacy-provisioning-style": "automatic",
+      "dependencies": [
+        "PlainBrushWatch",
+      ],
+      "build-phases": [
+        "compile-sources",
+        "resources",
+        "frameworks",
+        {
+          "kind": "copy",
+          "name": "Embed Watch Content",
+          "bundle-base-path": "build-products-directory",
+          "relative-path": "$(CONTENTS_FOLDER_PATH)/Watch",
+        },
+      ],
+      "package-product-members": [
+        {
+          "product-name": "BrushKit",
+          "build-phase": { "build-phase": "frameworks" },
+        },
+      ],
+      "build-settings": {
+        "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
+        "CODE_SIGN_ENTITLEMENTS": "App/PlainBrush.entitlements",
+        "CODE_SIGN_IDENTITY": "iPhone Developer",
+        "INFOPLIST_FILE": "App/Info.plist",
+        "LD_RUNPATH_SEARCH_PATHS": [
+          "$(inherited)",
+          "@executable_path/Frameworks",
+        ],
+        "PRODUCT_BUNDLE_IDENTIFIER": "app.plainbrush",
+        "SDKROOT": "iphoneos",
+        "TARGETED_DEVICE_FAMILY": "1",
+      },
+    }, {
+      "name": "PlainBrushWatch",
+      "id": "D50BF14845C054C6142253D4",
+      "product": "Products/PlainBrushWatch.app",
       "product-type": "application",
       "legacy-provisioning-style": "automatic",
       "build-phases": [
@@ -103,15 +204,11 @@
       ],
       "build-settings": {
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
-        "CODE_SIGN_IDENTITY": "iPhone Developer",
-        "INFOPLIST_FILE": "App/Info.plist",
-        "LD_RUNPATH_SEARCH_PATHS": [
-          "$(inherited)",
-          "@executable_path/Frameworks",
-        ],
-        "PRODUCT_BUNDLE_IDENTIFIER": "app.plainbrush",
-        "SDKROOT": "iphoneos",
-        "TARGETED_DEVICE_FAMILY": "1",
+        "INFOPLIST_FILE": "Watch/Info.plist",
+        "PRODUCT_BUNDLE_IDENTIFIER": "app.plainbrush.watchkitapp",
+        "SDKROOT": "watchos",
+        "SKIP_INSTALL": "YES",
+        "TARGETED_DEVICE_FAMILY": "4",
       },
     },
   ],
@@ -177,7 +274,6 @@
     "MTL_FAST_MATH": "YES",
     "ONLY_ACTIVE_ARCH[config=Debug]": "YES",
     "PRODUCT_NAME": "$(TARGET_NAME)",
-    "SDKROOT": "iphoneos",
     "SWIFT_ACTIVE_COMPILATION_CONDITIONS[config=Debug]": "DEBUG",
     "SWIFT_COMPILATION_MODE[config=Release]": "wholemodule",
     "SWIFT_EMIT_LOC_STRINGS": "YES",

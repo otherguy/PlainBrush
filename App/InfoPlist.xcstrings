@@ -1,0 +1,147 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSBluetoothAlwaysUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plain Brush connects to your toothbrush to show your brushing and the wear of the brush head."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plain Brush verbindet sich mit deiner Zahnbürste, um dein Zähneputzen und die Abnutzung des Bürstenkopfs zu zeigen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plain Brush se connecte à votre brosse à dents pour afficher vos brossages et l’usure de la tête de brosse."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plain Brush se conecta a tu cepillo para mostrar tus cepillados y el desgaste del cabezal."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plain Brush sa pripája k vašej kefke, aby ukázal čistenie zubov a opotrebovanie hlavice."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plain Brush se připojuje k vašemu kartáčku, aby ukázal čištění zubů a opotřebení hlavice."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plain Brush si connette allo spazzolino per mostrare i tuoi spazzolamenti e l’usura della testina."
+          }
+        }
+      }
+    },
+    "NSHealthShareUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plain Brush reads nothing from Apple Health. It only writes the time of each brushing."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plain Brush liest nichts aus Apple Health. Die App schreibt nur die Zeit jedes Putzvorgangs."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plain Brush ne lit rien dans Santé. L’app y écrit seulement l’heure de chaque brossage."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plain Brush no lee nada de Salud. Solo escribe la hora de cada cepillado."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plain Brush z apky Zdravie nič nečíta. Iba do nej zapisuje čas každého čistenia."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plain Brush z aplikace Zdraví nic nečte. Jen do ní zapisuje čas každého čištění."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plain Brush non legge nulla da Salute. Scrive solo l’ora di ogni spazzolamento."
+          }
+        }
+      }
+    },
+    "NSHealthUpdateUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plain Brush writes the time of each brushing to Apple Health."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plain Brush schreibt die Zeit jedes Putzvorgangs in Apple Health."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plain Brush écrit l’heure de chaque brossage dans Santé."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plain Brush escribe la hora de cada cepillado en Salud."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plain Brush zapisuje čas každého čistenia do apky Zdravie."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plain Brush zapisuje čas každého čištění do aplikace Zdraví."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plain Brush scrive l’ora di ogni spazzolamento in Salute."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

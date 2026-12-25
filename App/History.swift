@@ -2,7 +2,7 @@ import BrushKit
 import Charts
 import SwiftUI
 
-/// The brushing time of each day, and below it all sessions.
+/// The brushing time of each day, and below it all sessions with a date.
 struct History: View {
     let sessions: [StoredSession]
     let model: BrushModel?
@@ -12,6 +12,7 @@ struct History: View {
     }
 
     @State private var range = Range.week
+    @Environment(\.locale) private var locale
 
     private var dated: [(start: Date, session: StoredSession)] {
         sessions.compactMap { session in session.startedAt.map { ($0, session) } }
@@ -35,12 +36,6 @@ struct History: View {
                     Divider()
                 }
             }
-            let undated = sessions.count - dated.count
-            if undated > 0 {
-                Text("^[\(undated) session](inflect: true) without a date, from before the clock of the brush was set.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondaryInk)
-            }
         }
         .foregroundStyle(.ink)
         .padding(20)
@@ -60,7 +55,7 @@ struct History: View {
         let sessions = shown.map(\.session)
         let average = sessions.reduce(0) { $0 + $1.duration } / max(sessions.count, 1)
         return VStack(alignment: .leading, spacing: 2) {
-            Text("^[\(sessions.count) session](inflect: true) in \(range.rawValue) days")
+            Text("\(sessions.count) sessions in \(range.rawValue) days")
                 .font(.headline)
             if !sessions.isEmpty {
                 Text("\(Duration.seconds(average), format: .time(pattern: .minuteSecond)) on average")
@@ -71,16 +66,24 @@ struct History: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// The labels of the chart do not take the language of the view on their own.
+    private var dayFormat: Date.FormatStyle {
+        let format = Date.FormatStyle(locale: locale)
+        return range == .week ? format.weekday(.abbreviated) : format.day().month(.abbreviated)
+    }
+
     private var chart: some View {
-        Chart(shown, id: \.start) { start, session in
-            BarMark(x: .value("Day", start, unit: .day), y: .value("Minutes", Double(session.duration) / 60))
-                .foregroundStyle(by: .value("Pressure", session.hadTooMuchPressure ? "Too much pressure" : "Good pressure"))
+        let good = LocalizedStringResource("Good pressure").string(in: locale)
+        let high = LocalizedStringResource("Excessive pressure").string(in: locale)
+        return Chart(shown, id: \.start) { start, session in
+            BarMark(x: .value(Text(verbatim: "Day"), start, unit: .day), y: .value(Text("Minutes"), Double(session.duration) / 60))
+                .foregroundStyle(by: .value(Text(verbatim: "Pressure"), session.hadTooMuchPressure ? high : good))
         }
-        .chartForegroundStyleScale(["Good pressure": Color.fresh, "Too much pressure": Color.pressure])
+        .chartForegroundStyleScale(domain: [good, high], range: [Color.fresh, Color.pressure])
         .chartXScale(domain: days)
         .chartXAxis {
             AxisMarks(values: .stride(by: .day, count: range == .week ? 1 : 7)) {
-                AxisValueLabel(format: range == .week ? .dateTime.weekday(.abbreviated) : .dateTime.day().month(.abbreviated), centered: range == .week)
+                AxisValueLabel(format: dayFormat, centered: range == .week)
             }
         }
         .chartYAxis {
@@ -109,7 +112,7 @@ private struct SessionRow: View {
                     .font(.subheadline.weight(.medium))
                     .monospacedDigit()
                 if let pressure = session.pressureSeconds, session.hadTooMuchPressure {
-                    Label("\(max(1, Int(pressure.rounded()))) s too much pressure", systemImage: "exclamationmark.triangle.fill")
+                    Label("**\(max(1, Int(pressure.rounded())))s** excessive pressure", systemImage: "exclamationmark.triangle.fill")
                         .font(.footnote)
                         .foregroundStyle(.warning)
                 }

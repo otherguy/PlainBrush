@@ -26,29 +26,29 @@ enum BrushEntity {
     private static let environment = Task { try await EnvironmentResource(equirectangular: studio()) }
 
     /// Returns a brush without a head. The centre of the brush is the origin, so that it turns and floats around its middle.
-    static func make(handle: String, color: HandleColor) async throws -> Entity {
-        // The light and the model load at the same time.
+    static func make(_ look: HandleLook) async throws -> Entity {
+        // The first use of the light starts its task, so the light and the model load at the same time.
         let environment = environment
-        async let handleModel = Entity(named: handle)
-        let surface = try await surface(color)
+        let handle = try await Entity(named: look.model)
+        let surface = try await surface(look, height: handle.visualBounds(relativeTo: nil).extents.y)
 
         let brush = Entity()
         try await brush.components.set(ImageBasedLightComponent(source: .single(environment.value), intensityExponent: 1.35))
-        try await add(handleModel, named: "handle", to: brush) { handlePart($0, surface: surface) }
+        add(handle, named: "handle", to: brush) { handlePart($0, of: look, surface: surface) }
         return brush
     }
 
     /// Shows what the handle shows: the light of its mode, its intensity and its battery.
-    static func setLights(_ lights: HandleLights, color: HandleColor, on brush: Entity) {
+    static func setLights(_ lights: HandleLights, of look: HandleLook, on brush: Entity) {
         func sign(isLit: Bool) -> PhysicallyBasedMaterial {
-            isLit ? glowing(color.light) : material(color.unlitSign, metallic: 0, roughness: 0.5)
+            isLit ? glowing(look.light) : material(look.unlitSign, metallic: 0, roughness: 0.5)
         }
         for (index, mode) in [BrushingMode.clean, .whitePlus, .gumHealth, .deepCleanPlus].enumerated() {
             brush.setMaterial(sign(isLit: lights.mode == mode), ofPart: "mode\(index + 1)")
         }
         let steps = lights.intensity.map { $0.rawValue + 1 } ?? 0
         for step in 1 ... 3 { brush.setMaterial(sign(isLit: step <= steps), ofPart: "intensity\(step)") }
-        brush.setMaterial(glowing(color.batteryLight(level: lights.battery)), ofPart: "battery")
+        brush.setMaterial(glowing(look.batteryLight(level: lights.battery)), ofPart: "battery")
     }
 
     /// Attaches a head in the place of the one before, or removes it. With an animation, a head comes off upwards.
@@ -97,24 +97,29 @@ enum BrushEntity {
 
     // MARK: Handle
 
-    private static func handlePart(_ name: String, surface: PhysicallyBasedMaterial) -> PhysicallyBasedMaterial {
+    private static func handlePart(
+        _ name: String, of look: HandleLook, surface: PhysicallyBasedMaterial
+    ) -> PhysicallyBasedMaterial {
         switch name {
         case "body", "buttons": surface
+        case "panel": material(look.panel, metallic: 0.55, roughness: 0.4)
+        // The clear foot of a DiamondClean Smart.
+        case "ring": material(.hex(0xE8E3EE), metallic: 0, roughness: 0.12, clearcoat: 1)
         case "sign": material(.hex(0xBFAE9B), metallic: 0.6, roughness: 0.4)
         default: material(.hex(0xE3CFC4), metallic: 1, roughness: 0.15)
         }
     }
 
     /// The satin surface of the handle. The texture covers the front view of the model.
-    private static func surface(_ color: HandleColor) async throws -> PhysicallyBasedMaterial {
+    private static func surface(_ look: HandleLook, height: Float) async throws -> PhysicallyBasedMaterial {
         let context = bitmap(width: 4, height: 512)
         let gradient = CGGradient(
-            colorsSpace: context.colorSpace, colors: color.gradient.map(\.color) as CFArray,
-            locations: color.gradient.map(\.height)
+            colorsSpace: context.colorSpace, colors: look.gradient.map(\.color) as CFArray,
+            locations: look.gradient.map(\.height)
         )!
-        // The gradient ends at the shoulder, which is lower than the top of the shaft at 0.2 m.
+        // The gradient ends at the shoulder, which is 18 mm below the top of the shaft.
         context.drawLinearGradient(
-            gradient, start: .zero, end: CGPoint(x: 0, y: 512 * 0.182 / 0.2), options: .drawsAfterEndLocation
+            gradient, start: .zero, end: CGPoint(x: 0, y: 512 * CGFloat(1 - 0.018 / height)), options: .drawsAfterEndLocation
         )
         var surface = material(.hex(0xFFFFFF), metallic: 0.15, roughness: 0.4, clearcoat: 0.3)
         surface.baseColor.texture = try await texture(context)

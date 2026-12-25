@@ -9,9 +9,9 @@ struct StartPage: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
-                FloatingBrush(handle: "diamondclean-9000", color: .purple, reading: DemoBrush().reading)
+                FloatingBrush(color: .purple, reading: DemoBrush().reading)
                     .containerRelativeFrame(.vertical) { height, _ in height * 0.56 }
-                Text("Plain Brush")
+                Text(verbatim: "Plain Brush")
                     .font(.system(.largeTitle, design: .rounded, weight: .semibold))
                     .accessibilityAddTraits(.isHeader)
                 Text("Your brushing and the wear of your brush head. No account, no ads, and all data stays on this device.")

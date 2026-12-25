@@ -3,7 +3,20 @@ import Observation
 
 /// The colours of the handles. The brush does not report its colour, so the user picks it.
 public enum HandleColor: String, CaseIterable, Codable, Sendable {
-    case purple, blue, pink, white
+    case purple, blue, pink, white, black, champagne
+}
+
+public extension BrushModel.Family {
+    /// The colours that Philips shows for these handles.
+    var colors: [HandleColor] {
+        switch self {
+        case .diamondClean9000: [.purple, .blue, .pink, .white, .black]
+        case .diamondCleanSmart: [.white, .black, .pink, .blue]
+        case .prestige: [.champagne, .blue, .pink]
+        case .expertClean: [.white, .black, .pink]
+        case .other: HandleColor.allCases
+        }
+    }
 }
 
 /// A handle that the user added.
@@ -11,11 +24,22 @@ public struct SavedHandle: Codable, Identifiable, Sendable {
     /// The identifier that iOS gives to the handle.
     public let id: UUID
     /// Stays the same when iOS gives another identifier. Nil until the first load.
-    var serialNumber: String?
+    public internal(set) var serialNumber: String?
+    /// Nil until the user gives a name.
+    public internal(set) var name: String?
     /// Nil until the user picks a colour.
     var chosenColor: HandleColor?
-    public var color: HandleColor { chosenColor ?? .purple }
+    public var color: HandleColor { chosenColor ?? colors[0] }
+    /// The colours to choose from. Before the first connection, the model is not known.
+    public var colors: [HandleColor] { history.reading.model?.family.colors ?? HandleColor.allCases }
     public internal(set) var history = HandleHistory()
+    /// How many of the oldest sessions Apple Health has.
+    var savedToHealth: Int?
+
+    /// The name from the user, or else the name of the model, or nil when neither is known.
+    public var title: String? { name ?? history.reading.model?.family.name }
+    /// The sessions that Apple Health does not have, the newest first.
+    public var sessionsForHealth: ArraySlice<StoredSession> { history.sessions.dropLast(savedToHealth ?? 0) }
 }
 
 /// The handles of the user with their sessions, in one file on this device.
@@ -49,6 +73,22 @@ public final class Library {
         try update(id) { $0.chosenColor = color }
     }
 
+    /// An empty name brings the name of the model back.
+    public func setName(_ name: String, of id: UUID) throws {
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        try update(id) { $0.name = name.isEmpty ? nil : name }
+    }
+
+    /// Deletes a handle with all its sessions.
+    public func remove(_ id: UUID) throws {
+        try save { $0.removeAll { $0.id == id } }
+    }
+
+    /// Takes the handle as it was before the save, because more sessions can arrive during it.
+    public func markSavedToHealth(_ handle: SavedHandle) throws {
+        try update(handle.id) { $0.savedToHealth = handle.history.sessions.count }
+    }
+
     /// Where the values and the sessions of one handle go.
     public func store(for id: UUID) -> BrushMonitor.Store {
         .init(
@@ -65,7 +105,7 @@ public final class Library {
     }
 
     /// iOS can give another identifier to a handle, for example when the user removed it and adds it again. Its serial
-    /// number then leads to the colour and the sessions that are already here.
+    /// number then leads to everything that is already here.
     private func recognize(_ id: UUID, _ serialNumber: String) throws {
         guard let handle = self[id], handle.serialNumber != serialNumber else { return }
         // Two handles that send no serial number are not the same.
@@ -74,8 +114,11 @@ public final class Library {
             handles.removeAll { $0.id == earlier?.id }
             guard let index = handles.firstIndex(where: { $0.id == id }) else { return }
             handles[index].serialNumber = serialNumber
-            handles[index].chosenColor = handle.chosenColor ?? earlier?.chosenColor
-            handles[index].history.add(earlier?.history.sessions ?? [])
+            guard let earlier else { return }
+            handles[index].chosenColor = handle.chosenColor ?? earlier.chosenColor
+            handles[index].name = handle.name ?? earlier.name
+            handles[index].savedToHealth = earlier.savedToHealth
+            handles[index].history.add(earlier.history.sessions)
         }
     }
 

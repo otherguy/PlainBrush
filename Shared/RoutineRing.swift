@@ -4,6 +4,9 @@ import SwiftUI
 /// The timer of a brushing, with one arc for each part of the mouth.
 struct RoutineRing: View {
     let reading: HandleReading
+    var lineWidth: CGFloat = 14
+
+    @Environment(\.isLuminanceReduced) private var isLuminanceReduced
 
     private var isTooHigh: Bool { reading.pressure?.isTooHigh == true }
 
@@ -30,10 +33,10 @@ struct RoutineRing: View {
                 }
                 .lineLimit(1)
                 .minimumScaleFactor(0.4)
-                .padding(40)
+                .padding(lineWidth * 2.8)
             }
             .aspectRatio(1, contentMode: .fit)
-            .animation(.linear(duration: 1), value: elapsed)
+            .animation(isLuminanceReduced ? nil : .linear(duration: 1), value: elapsed)
             // Some models have no pressure sensor.
             if reading.pressure != nil {
                 Label(
@@ -47,15 +50,14 @@ struct RoutineRing: View {
         .foregroundStyle(.ink)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.updatesFrequently)
-        .sensoryFeedback(.warning, trigger: isTooHigh) { _, isTooHigh in isTooHigh }
     }
 
     private func arc(from start: Double, length: Double) -> some View {
         Circle()
             .trim(from: start, to: start + length)
-            .stroke(style: StrokeStyle(lineWidth: 14, lineCap: .round))
+            .stroke(style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
             .rotationEffect(.degrees(-90))
-            .padding(7)
+            .padding(lineWidth / 2)
             .opacity(length > 0 ? 1 : 0)
     }
 }

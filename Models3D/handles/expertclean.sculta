@@ -1,0 +1,21 @@
+# Handle of the ExpertClean: 187 mm, with a panel around the raised buttons and the names of the modes.
+_outline = [(0, 0 - 5), (14.2, 0 - 5), (15.1, 0 - 4.4), (15.5, 0 - 3), (15.5, 25), (15.3, 50), (15, 76), (14.7, 100), (14.3, 125), (13.9, 142), (13.4, 157), (13, 168), (12.7, 176), (12.2, 180), (11.3, 182), (0, 182)]
+def front(z) = 0 - 15.5 + 0.00002 * pow(max(0, z - 15), 2)
+_solid = revolve(_outline, segs=128)
+_lit = raised(_outline, 0.12)
+_high = raised(_outline, 0.5)
+_higher = raised(_outline, 0.55)
+_shape = union([button(12, 115.3), button(12, 46.2), box(24, 16, 69.1, at=(0, front(80), 80.75))])
+
+body = _solid
+panel = _shape | intersect(raised(_outline, 0.06))
+buttons = union([button(7.8, 115.4), button(7, 86)]) | intersect(_high)
+sign = power(115.1) | intersect(_higher)
+intensity1 = bar(0.8, 1.2, 0 - 3, 95.6) | intersect(_lit)
+intensity2 = bar(0.8, 2, 0, 95.6) | intersect(_lit)
+intensity3 = bar(0.8, 3, 3, 95.6) | intersect(_lit)
+mode1 = label("clean", 68.2) | intersect(_lit)
+mode2 = white(59.6) | intersect(_lit)
+mode3 = label("gum health", 51.2) | intersect(_lit)
+mode4 = deep_clean(42.6) | intersect(_lit)
+battery = union([cell(14.5), button(0.45, 18), button(0.45, 18) | move(0 - 2.6, 0, 0), button(0.45, 18) | move(2.6, 0, 0)]) | intersect(_lit)

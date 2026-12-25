@@ -37,6 +37,12 @@ final class Accessories {
         allowed = Set(session.accessories.compactMap(\.bluetoothIdentifier))
     }
 
+    /// Takes the permission for a handle back. Returns false when iOS or the user keeps it.
+    func remove(_ handle: UUID) async -> Bool {
+        guard let accessory = session.accessories.first(where: { $0.bluetoothIdentifier == handle }) else { return true }
+        return await (try? session.removeAccessory(accessory)) != nil
+    }
+
     /// Shows the sheet with all handles that are awake.
     func showPicker() {
         // Each value must also be in Info.plist, or the app crashes.

@@ -5,7 +5,6 @@ import SwiftUI
 /// The brush in 3D, with the lights and the head of the handle. It moves up and down slowly, and stands still with
 /// Reduce Motion. A drag turns it a little, so that it shows its depth but never its back.
 struct FloatingBrush: View {
-    let handle: String
     let color: HandleColor
     let reading: HandleReading
 
@@ -13,7 +12,8 @@ struct FloatingBrush: View {
 
     var body: some View {
         BrushScene(
-            handle: handle, color: color, lights: HandleLights(reading), head: reading.head.map(HeadLook.init), drag: drag
+            look: HandleLook(reading, color: color), lights: HandleLights(reading), head: reading.head.map(HeadLook.init),
+            drag: drag
         )
         .contentShape(.rect)
         .gesture(DragWhileScrolling(translation: $drag))
@@ -51,8 +51,7 @@ private struct DragWhileScrolling: UIGestureRecognizerRepresentable {
 }
 
 private struct BrushScene: View, Animatable {
-    let handle: String
-    let color: HandleColor
+    let look: HandleLook
     let lights: HandleLights
     let head: HeadLook?
     var drag: CGSize
@@ -78,12 +77,12 @@ private struct BrushScene: View, Animatable {
         }
         .opacity(isLoaded ? 1 : 0)
         .animation(.easeOut(duration: 0.4), value: isLoaded)
-        .task(id: [handle, color, reduceMotion] as [AnyHashable]) {
-            guard let new = try? await BrushEntity.make(handle: handle, color: color), !Task.isCancelled else { return }
+        .task(id: [look, reduceMotion] as [AnyHashable]) {
+            guard let new = try? await BrushEntity.make(look), !Task.isCancelled else { return }
             brush = new
         }
         .onChange(of: [brush?.id, lights] as [AnyHashable]) {
-            if let brush { BrushEntity.setLights(lights, color: color, on: brush) }
+            if let brush { BrushEntity.setLights(lights, of: look, on: brush) }
         }
         .task(id: [brush?.id, head] as [AnyHashable]) {
             guard let brush else { return }
@@ -135,6 +134,6 @@ enum BrushPose {
 }
 
 #Preview {
-    FloatingBrush(handle: "diamondclean-9000", color: .purple, reading: DemoBrush().reading)
+    FloatingBrush(color: .purple, reading: DemoBrush().reading)
         .background(.page)
 }

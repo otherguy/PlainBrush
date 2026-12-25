@@ -41,11 +41,13 @@ targets:
           - AppIcon.icon
       - path: App/AppIcon.icon
         buildPhase: resources
+      - path: Shared
       # The MIT licences ask for their text in each copy.
       - path: NOTICES.md
         buildPhase: resources
     dependencies:
       - package: BrushKit
+      - target: PlainBrushWatch
     info:
       path: App/Info.plist
       properties:
@@ -60,17 +62,56 @@ targets:
         NSAccessorySetupBluetoothServices: [477EA600-A260-11E4-AE37-0002A5D50001]
         NSBluetoothAlwaysUsageDescription: >-
           Plain Brush connects to your toothbrush to show your brushing and the wear of the brush head.
+        # App Store Connect can ask for this text from each app with HealthKit, also from one that reads nothing.
+        NSHealthShareUsageDescription: >-
+          Plain Brush reads nothing from Apple Health. It only writes the time of each brushing.
+        NSHealthUpdateUsageDescription: >-
+          Plain Brush writes the time of each brushing to Apple Health.
         UILaunchScreen:
           UIColorName: Launch
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIUserInterfaceStyle: Light
+    entitlements:
+      path: App/PlainBrush.entitlements
+      properties:
+        com.apple.developer.healthkit: true
     settings:
       base:
-        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         PRODUCT_BUNDLE_IDENTIFIER: app.plainbrush
         TARGETED_DEVICE_FAMILY: "1"
 
+  PlainBrushWatch:
+    type: application
+    platform: watchOS
+    sources:
+      - path: Watch
+      - path: Shared
+      - path: App/AppIcon.icon
+        buildPhase: resources
+    dependencies:
+      - package: BrushKit
+    info:
+      path: Watch/Info.plist
+      properties:
+        CFBundleDisplayName: Plain Brush
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        NSBluetoothAlwaysUsageDescription: >-
+          Plain Brush connects to your toothbrush to show the timer and the pressure while you brush.
+        WKApplication: true
+        # "Self care" keeps the app running during a brushing. Apple names toothbrushing as an example for it.
+        WKBackgroundModes: [self-care]
+        WKCompanionAppBundleIdentifier: app.plainbrush
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.plainbrush.watchkitapp
+
 schemes:
+  PlainBrushWatch:
+    build:
+      targets:
+        PlainBrushWatch: all
   PlainBrush:
     build:
       targets:

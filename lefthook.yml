@@ -24,8 +24,8 @@ pre-commit:
 
     # Xcode Cloud builds the committed project, so it must match project.yml.
     - name: xcodegen
-      glob: ["project.yml", "App/**", "Watch/**"]
-      run: mise exec -- xcodegen generate --quiet && git diff --exit-code -- PlainBrush.xcodeproj App/Info.plist
+      glob: ["project.yml", "App/**", "Shared/**", "Watch/**"]
+      run: mise exec -- xcodegen generate --quiet && git diff --exit-code -- PlainBrush.xcodeproj App/Info.plist App/PlainBrush.entitlements Watch/Info.plist
 
     - name: brushkit-tests
       glob: "Packages/BrushKit/**"

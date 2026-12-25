@@ -10,6 +10,7 @@ struct ContentView: View {
     @State private var showsDemo = false
     @State private var showsSettings = false
     @State private var cannotSave = false
+    @AppStorage("savesToHealth") private var savesToHealth = false
     @Environment(\.scenePhase) private var scenePhase
 
     /// The page on the screen. At the start this is the first handle that the app can connect to.
@@ -20,6 +21,11 @@ struct ContentView: View {
 
     /// The handle to connect to. The app is not connected in the background.
     private var wanted: UUID? { scenePhase == .background ? nil : shown.flatMap { isAllowed($0) ? $0 : nil } }
+
+    /// Changes when there are sessions to write to Apple Health. An app in the foreground can always write there.
+    private var healthWork: [Int] {
+        savesToHealth && scenePhase == .active ? library.handles.map(\.sessionsForHealth.count) : []
+    }
 
     /// The screen stays on during these, because the background ends the connection.
     private var isBusy: Bool { monitor.reading.isBrushing || monitor.loadingProgress != nil }
@@ -58,6 +64,10 @@ struct ContentView: View {
         .task(id: wanted) {
             if let wanted { await monitor.run(handle: wanted, store: library.store(for: wanted)) }
         }
+        .task(id: healthWork) {
+            guard !healthWork.isEmpty else { return }
+            for handle in library.handles { await HealthLog.save(handle, in: library) }
+        }
         .onChange(of: isBusy) { UIApplication.shared.isIdleTimerDisabled = isBusy }
         // The pairing sheet does not offer a handle that iOS already allows, so each allowed handle gets its page.
         .onChange(of: accessories.allowed) { _, allowed in
@@ -72,7 +82,7 @@ struct ContentView: View {
         .sheet(item: $accessories.added) { id in
             if let handle = library[id] { ColorChoice(handle: handle) { try? library.setColor($0, of: id) } }
         }
-        .sheet(isPresented: $showsSettings) { SettingsPage(library: library, addBrush: accessories.showPicker) }
+        .sheet(isPresented: $showsSettings) { SettingsPage(library: library, accessories: accessories) }
         .alert("The Brush Was Not Added", isPresented: $accessories.hasFailed) {} message: {
             Text("Press the power button on your brush, hold it near this device and try again.")
         }
@@ -86,7 +96,8 @@ struct ContentView: View {
     private func page(_ handle: SavedHandle) -> some View {
         let isConnected = handle.id == monitor.handle && monitor.status == .connected
         return BrushPage(
-            color: handle.color, reading: isConnected ? monitor.reading : handle.history.reading,
+            title: library.handles.count > 1 ? handle.title : nil, color: handle.color,
+            reading: isConnected ? monitor.reading : handle.history.reading,
             sessions: handle.history.sessions, connection: connection(of: handle),
             loadingProgress: isConnected ? monitor.loadingProgress : nil, addBrush: accessories.showPicker
         )

@@ -1,0 +1,6 @@
+# Handle for a model that the app does not know: the shape of most Sonicare handles, with one button and a battery light.
+
+body = _solid | cut(button(8.05, 118.3))
+buttons = button(7.75, 118.3) | intersect(_solid)
+sign = power(118) | intersect(_lit)
+battery = cell(15) | intersect(_lit)
