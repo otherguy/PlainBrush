@@ -36,8 +36,11 @@ struct StartPage: View {
     private var buttons: some View {
         VStack(spacing: 8) {
             AddBrushButton(action: addBrush)
-            Button("Try a Demo Brush", action: showDemo)
-                .frame(minHeight: 44)
+            Button(action: showDemo) {
+                Text("Try a Demo Brush")
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(.rect)
+            }
         }
     }
 }

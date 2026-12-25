@@ -31,7 +31,8 @@ struct HeadLabel: View {
                     .padding(6)
                     .foregroundStyle(look.isBlack ? .white : .black)
                     .background(look.isBlack ? .black : .white, in: .rect(cornerRadius: 10))
-                    .accessibilityHidden(head.isUnknown)
+                    // The name of the head is next to it.
+                    .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 2) {
                 name.font(.subheadline.weight(.semibold))
@@ -41,12 +42,14 @@ struct HeadLabel: View {
             }
             .accessibilityElement(children: .combine)
             if head.isUnknown {
-                Button("Send data about this brush head", systemImage: "info.circle") { asksForMail = true }
-                    .labelStyle(.iconOnly)
-                    .font(.title3)
-                    .frame(width: 44, height: 44)
-                    .contentShape(.rect)
-                    .foregroundStyle(.fresh)
+                Button { asksForMail = true } label: {
+                    Label("Send data about this brush head", systemImage: "info.circle")
+                        .labelStyle(.iconOnly)
+                        .font(.title3)
+                        .frame(width: 44, height: 44)
+                        .contentShape(.rect)
+                }
+                .foregroundStyle(.fresh)
             }
         }
         .foregroundStyle(.ink)

@@ -75,9 +75,13 @@ struct History: View {
     private var chart: some View {
         let good = LocalizedStringResource("Good pressure").string(in: locale)
         let high = LocalizedStringResource("Excessive pressure").string(in: locale)
+        let spokenFormat = Date.FormatStyle(locale: locale).weekday(.wide).day().month(.wide).hour().minute()
         return Chart(shown, id: \.start) { start, session in
+            let time = Duration.seconds(session.duration)
             BarMark(x: .value(Text(verbatim: "Day"), start, unit: .day), y: .value(Text("Minutes"), Double(session.duration) / 60))
                 .foregroundStyle(by: .value(Text(verbatim: "Pressure"), session.hadTooMuchPressure ? high : good))
+                .accessibilityLabel(start.formatted(spokenFormat))
+                .accessibilityValue(Text(verbatim: "\(time.formatted(.time(pattern: .minuteSecond))), \(session.hadTooMuchPressure ? high : good)"))
         }
         .chartForegroundStyleScale(domain: [good, high], range: [Color.fresh, Color.pressure])
         .chartXScale(domain: days)
