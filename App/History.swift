@@ -72,14 +72,14 @@ struct History: View {
         .tint(.fresh)
     }
 
-    /// The days of the chart, up to the end of today.
+    /// The days of the chart, up to the end of today. They start at the same time as the days of the streak.
     private var days: ClosedRange<Date> {
-        let today = Calendar.current.startOfDay(for: now)
+        let today = BrushingStreak.day(of: now)
         let first = Calendar.current.date(byAdding: .day, value: 1 - range.rawValue, to: today) ?? today
         return first ... (Calendar.current.date(byAdding: .day, value: 1, to: today) ?? today)
     }
 
-    private var shown: [(start: Date, session: StoredSession)] { dated.filter { days.contains($0.start) } }
+    private var shown: [(start: Date, session: StoredSession)] { dated.filter { days.contains(BrushingStreak.day(of: $0.start)) } }
 
     private var summary: some View {
         let sessions = shown.map(\.session)
@@ -108,7 +108,7 @@ struct History: View {
         let spokenFormat = Date.FormatStyle(locale: locale).weekday(.wide).day().month(.wide).hour().minute()
         return Chart(shown, id: \.start) { start, session in
             let time = Duration.seconds(session.duration)
-            BarMark(x: .value(Text(verbatim: "Day"), start, unit: .day), y: .value(Text("Minutes"), Double(session.duration) / 60))
+            BarMark(x: .value(Text(verbatim: "Day"), BrushingStreak.day(of: start), unit: .day), y: .value(Text("Minutes"), Double(session.duration) / 60))
                 .foregroundStyle(by: .value(Text(verbatim: "Pressure"), session.hadTooMuchPressure ? high : good))
                 .accessibilityLabel(start.formatted(spokenFormat))
                 .accessibilityValue(Text(verbatim: "\(time.formatted(.time(pattern: .minuteSecond))), \(session.hadTooMuchPressure ? high : good)"))

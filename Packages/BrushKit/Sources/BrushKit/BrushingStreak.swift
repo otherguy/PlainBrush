@@ -30,19 +30,18 @@ public struct BrushingStreak: Equatable, Sendable {
         func day(_ days: Int, after date: Date) -> Date {
             calendar.startOfDay(for: calendar.date(byAdding: .day, value: days, to: date) ?? date)
         }
-        func brushingDay(of date: Date) -> Date { day(calendar.component(.hour, from: date) < 4 ? -1 : 0, after: date) }
         var mornings: [Date: Int] = [:], evenings: [Date: Int] = [:]
         for session in sessions {
             guard var start = session.startedAt else { continue }
             if let offset = session.utcOffset { start += TimeInterval(offset - calendar.timeZone.secondsFromGMT(for: start)) }
-            let date = brushingDay(of: start)
+            let date = Self.day(of: start, calendar: calendar)
             if (4 ..< 15).contains(calendar.component(.hour, from: start)) {
                 mornings[date, default: 0] += session.duration
             } else {
                 evenings[date, default: 0] += session.duration
             }
         }
-        let today = brushingDay(of: now), lastLoadedDay = brushingDay(of: loadedAt ?? now)
+        let today = Self.day(of: now, calendar: calendar), lastLoadedDay = Self.day(of: loadedAt ?? now, calendar: calendar)
         func status(of date: Date) -> Day {
             Day(
                 date: date, hasMorning: mornings[date, default: 0] >= 60, hasEvening: evenings[date, default: 0] >= 60,
@@ -55,5 +54,11 @@ public struct BrushingStreak: Equatable, Sendable {
         length = sequence(first: status(of: today)) { status(of: day(-1, after: $0.date)) }
             .drop { $0.date >= lastLoadedDay && !$0.isComplete }
             .prefix(while: \.isComplete).count
+    }
+
+    /// The day of a brushing: until 4:00 it is still the day before.
+    public static func day(of date: Date, calendar: Calendar = .current) -> Date {
+        let isNight = calendar.component(.hour, from: date) < 4
+        return calendar.startOfDay(for: calendar.date(byAdding: .day, value: isNight ? -1 : 0, to: date) ?? date)
     }
 }
