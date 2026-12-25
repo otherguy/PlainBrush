@@ -77,11 +77,12 @@ final class SimulatedHandle: HandleConnection {
     func report(_ id: CharacteristicID, _ value: Data) { notify(id, value) }
 
     /// Attaches a head with this ring ID and use, or removes the head.
-    func setHead(ringID: Int, use: Int) {
+    func setHead(ringID: Int, use: Int, isReported: Bool = true) {
         values[.headRing] = .littleEndian(ringID, bytes: 2)
         values[.headUse] = .littleEndian(use, bytes: 2)
         values[.headLimit] = .littleEndian(ringID == 0 ? 0 : 21600, bytes: 2)
-        notify(.headChip, ringID == 0 ? Data(count: 7) : Data([4, 1, 2, 3, 4, 5, UInt8(ringID)]))
+        values[.headChip] = ringID == 0 ? Data(count: 7) : Data([4, 1, 2, 3, 4, 5, UInt8(ringID)])
+        if isReported { notify(.headChip, values[.headChip]!) }
     }
 
     // MARK: Connection
