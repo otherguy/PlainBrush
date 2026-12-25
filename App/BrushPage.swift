@@ -3,10 +3,16 @@ import SwiftUI
 
 struct BrushPage: View {
     var body: some View {
-        BristleRing(sessionsLeft: 167, sessionLimit: 180)
-            .frame(maxWidth: 220)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(.page)
+        HStack(spacing: 0) {
+            FloatingBrush(handle: "diamondclean-9000", color: .purple, head: "head-optimal-white")
+                .containerRelativeFrame(.horizontal) { width, _ in width * 0.4 }
+            BristleRing(used: .sample(26), sessionsLeft: 154)
+                .padding(.trailing)
+                .frame(maxWidth: .infinity)
+        }
+        .frame(maxHeight: 560)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .background(.page)
     }
 }
 

@@ -21,9 +21,20 @@
       "kind": "group",
       "path": "App",
       "children": [
+        {
+          "kind": "group",
+          "path": "Models",
+          "children": [
+            { "path": "diamondclean-9000.usdz", "target-membership": [ "PlainBrush/resources" ] },
+            { "path": "head-optimal-white.usdz", "target-membership": [ "PlainBrush/resources" ] },
+          ],
+        },
         { "path": "AppIcon.icon", "target-membership": [ "PlainBrush/resources" ] },
         { "path": "BristleRing.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
+        { "path": "BrushEntity.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
         { "path": "BrushPage.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
+        { "path": "FloatingBrush.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
+        { "path": "HandleColor.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
         { "path": "Info.plist" },
         { "path": "Palette.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
         { "path": "PlainBrushApp.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
