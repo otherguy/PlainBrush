@@ -27,6 +27,9 @@ struct SettingsPage: View {
                 if !library.handles.isEmpty { export }
                 about
             }
+            // Without a width, a form gives the icons a much wider column than they need.
+            .labelReservedIconWidth(iconSize)
+            .labelIconToTitleSpacing(10)
             .scrollContentBackground(.hidden)
             .background(.page)
             .navigationTitle("Settings")
