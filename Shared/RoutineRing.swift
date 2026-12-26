@@ -22,6 +22,8 @@ struct RoutineRing: View {
                         .foregroundStyle(.used.opacity(0.3))
                     PartArc(index: index, count: reading.segmentCount, lineWidth: lineWidth, progress: progress)
                         .foregroundStyle(isTooHigh ? .pressure : .fresh)
+                        // Only the arc moves for a whole second. The digits would fade for the same time.
+                        .animation(isLuminanceReduced ? nil : .linear(duration: 1), value: elapsed)
                 }
                 VStack(spacing: 0) {
                     Text(Duration.seconds(elapsed), format: .time(pattern: .minuteSecond))
@@ -41,7 +43,6 @@ struct RoutineRing: View {
                 .padding(lineWidth * (typeSize.isAccessibilitySize ? 1.8 : 2.8))
             }
             .aspectRatio(1, contentMode: .fit)
-            .animation(isLuminanceReduced ? nil : .linear(duration: 1), value: elapsed)
             // Some models have no pressure sensor.
             if reading.pressure != nil {
                 Label(
