@@ -1222,13 +1222,13 @@
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "V Nastaveniach povoľte apke Plain Brush používať Bluetooth"
+            "value" : "V Nastaveniach povoľ apke Plain Brush používať Bluetooth"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "V Nastavení povolte aplikaci Plain Brush používat Bluetooth"
+            "value" : "V Nastavení povol aplikaci Plain Brush používat Bluetooth"
           }
         },
         "it" : {
@@ -1263,13 +1263,13 @@
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "V Nastaveniach v časti Zdravie povoľte apke Plain Brush zapisovať dáta."
+            "value" : "V Nastaveniach v časti Zdravie povoľ apke Plain Brush zapisovať dáta."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "V Nastavení v části Zdraví povolte aplikaci Plain Brush zapisovat data."
+            "value" : "V Nastavení v části Zdraví povol aplikaci Plain Brush zapisovat data."
           }
         },
         "it" : {
@@ -1800,13 +1800,13 @@
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skopírujte text a pošlite ho na %@."
+            "value" : "Skopíruj text a pošli ho na %@."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zkopírujte text a pošlete ho na %@."
+            "value" : "Zkopíruj text a pošli ho na %@."
           }
         },
         "it" : {
@@ -2091,13 +2091,13 @@
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uvoľnite miesto na tomto zariadení a znova otvorte apku."
+            "value" : "Uvoľni miesto na tomto zariadení a znova otvor apku."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uvolněte místo na tomto zařízení a znovu otevřete aplikaci."
+            "value" : "Uvolni místo na tomto zařízení a znovu otevři aplikaci."
           }
         },
         "it" : {
@@ -2423,13 +2423,13 @@
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Načítavajú sa vaše čistenia"
+            "value" : "Načítavajú sa tvoje čistenia"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Načítají se vaše čištění"
+            "value" : "Načítají se tvoje čištění"
           }
         },
         "it" : {
@@ -2956,13 +2956,13 @@
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vezmite kefku do ruky alebo ju zapnite, podržte ju pri tomto zariadení a skúste to znova."
+            "value" : "Vezmi kefku do ruky alebo ju zapni, podrž ju pri tomto zariadení a skús to znova."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vezměte kartáček do ruky nebo ho zapněte, podržte ho u tohoto zařízení a zkuste to znovu."
+            "value" : "Vezmi kartáček do ruky nebo ho zapni, podrž ho u tohoto zařízení a zkus to znovu."
           }
         },
         "it" : {
@@ -2997,13 +2997,13 @@
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vezmite kefku do ruky, aby sa pripojila"
+            "value" : "Vezmi kefku do ruky, aby sa pripojila"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vezměte kartáček do ruky, aby se připojil"
+            "value" : "Vezmi kartáček do ruky, aby se připojil"
           }
         },
         "it" : {
@@ -3120,13 +3120,13 @@
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tlačte menej"
+            "value" : "Tlač menej"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tlačte méně"
+            "value" : "Tlač méně"
           }
         },
         "it" : {
@@ -3489,13 +3489,13 @@
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pošlite údaje o tejto hlavici vývojárovi, aby ju ďalšia verzia poznala. E-mail si môžete pred odoslaním prečítať a upraviť. Neobsahuje sériové číslo."
+            "value" : "Pošli údaje o tejto hlavici vývojárovi, aby ju ďalšia verzia poznala. E-mail si môžeš pred odoslaním prečítať a upraviť. Neobsahuje sériové číslo."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pošlete údaje o této hlavici vývojáři, aby ji další verze znala. E-mail si můžete před odesláním přečíst a upravit. Neobsahuje sériové číslo."
+            "value" : "Pošli údaje o této hlavici vývojáři, aby ji další verze znala. E-mail si můžeš před odesláním přečíst a upravit. Neobsahuje sériové číslo."
           }
         },
         "it" : {
@@ -4153,13 +4153,13 @@
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skúste to o chvíľu znova."
+            "value" : "Skús to o chvíľu znova."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zkuste to za chvíli znovu."
+            "value" : "Zkus to za chvíli znovu."
           }
         },
         "it" : {
@@ -4194,13 +4194,13 @@
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapnite Bluetooth, aby sa kefka pripojila"
+            "value" : "Zapni Bluetooth, aby sa kefka pripojila"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapněte Bluetooth, aby se kartáček připojil"
+            "value" : "Zapni Bluetooth, aby se kartáček připojil"
           }
         },
         "it" : {
@@ -4358,13 +4358,13 @@
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Akú farbu má vaša kefka?"
+            "value" : "Akú farbu má tvoja kefka?"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jakou barvu má váš kartáček?"
+            "value" : "Jakou barvu má tvůj kartáček?"
           }
         },
         "it" : {
@@ -4485,13 +4485,13 @@
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vaša kefka"
+            "value" : "Tvoja kefka"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Váš kartáček"
+            "value" : "Tvůj kartáček"
           }
         },
         "it" : {
@@ -4526,13 +4526,13 @@
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vaše čistenie zubov a opotrebovanie hlavice. Bez účtu, bez reklám a všetky dáta ostávajú na tomto zariadení."
+            "value" : "Tvoje čistenie zubov a opotrebovanie hlavice. Bez účtu, bez reklám a všetky dáta ostávajú na tomto zariadení."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vaše čištění zubů a opotřebení hlavice. Bez účtu, bez reklam a všechna data zůstávají na tomto zařízení."
+            "value" : "Tvoje čištění zubů a opotřebení hlavice. Bez účtu, bez reklam a všechna data zůstávají na tomto zařízení."
           }
         },
         "it" : {
@@ -4608,13 +4608,13 @@
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iOS už túto kefku nepovoľuje. Pridajte ju znova."
+            "value" : "iOS už túto kefku nepovoľuje. Pridaj ju znova."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iOS už tento kartáček nepovoluje. Přidejte ho znovu."
+            "value" : "iOS už tento kartáček nepovoluje. Přidej ho znovu."
           }
         },
         "it" : {
