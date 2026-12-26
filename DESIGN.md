@@ -349,7 +349,8 @@ States and values:
   brush or turn it on, hold it near this device and try again."
 - **Not connected:** show the last known values, and when they were read: "Last connected 3 hours ago".
 - **Time:** the length of a session is minutes and seconds, "2:05". An estimate has "≈" and one unit, "≈ 2 months".
-- **Demo:** the demo page always has the label "Demo brush". The website says that its pictures show invented sessions.
+- **Demo:** the demo page always has a label and a way out. On the iPhone these are "Demo brush" and the button "Add Your
+  Brush", on the watch "Demo" and the back button. The website says that its pictures show invented sessions.
 
 The app and the watch app have seven languages: English, German, French, Spanish, Slovak, Czech and Italian. German,
 Czech and Slovak use the informal form. The names of the brushing modes stay in English, because the brush has them

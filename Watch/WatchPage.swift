@@ -15,10 +15,12 @@ struct WatchPage: View {
         Group {
             if isConnected {
                 LiveValues(reading: monitor.reading)
-            } else if let demoStart {
-                NavigationStack { DemoValues(start: demoStart).navigationTitle("Demo brush") }
             } else {
-                Hint(status: monitor.status) { demoStart = .now }
+                NavigationStack {
+                    Hint(status: monitor.status) { demoStart = .now }
+                        // A page of its own, so that the user can go back. A longer title does not fit next to the button.
+                        .navigationDestination(item: $demoStart) { DemoValues(start: $0).navigationTitle("Demo") }
+                }
             }
         }
         .task(id: scenePhase == .background) {
