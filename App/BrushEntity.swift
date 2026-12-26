@@ -217,6 +217,8 @@ enum BrushEntity {
         material.roughness = .init(floatLiteral: roughness)
         material.clearcoat = .init(floatLiteral: clearcoat)
         material.clearcoatRoughness = 0.12
+        // Without a colour of its own, a new material keeps the glow of the one that it replaces.
+        material.emissiveColor.color = .black
         return material
     }
 
