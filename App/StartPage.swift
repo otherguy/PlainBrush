@@ -34,22 +34,21 @@ struct StartPage: View {
     private var firstColumn: some View {
         ScrollView {
             VStack(spacing: 16) {
-                brush.containerRelativeFrame(.vertical) { height, _ in hasTwoColumns ? height - 48 : height * 0.56 }
+                FloatingBrush(color: .purple, reading: DemoBrush().reading)
+                    .padding(.vertical, hasTwoColumns ? 24 : 0)
+                    .containerRelativeFrame(.vertical) { height, _ in hasTwoColumns ? height : height * 0.56 }
                 if !hasTwoColumns {
                     text
-                    if typeSize.isAccessibilitySize { buttons }
+                    if typeSize.isAccessibilitySize { buttons.padding(.bottom, 24) }
                 }
             }
             .padding(.horizontal, 24)
-            .padding(.vertical, hasTwoColumns ? 24 : 0)
         }
         // Buttons with large text would cover the text of the page, so they scroll with it.
         .safeAreaInset(edge: .bottom) {
             if !hasTwoColumns, !typeSize.isAccessibilitySize { buttons.padding(.horizontal, 24) }
         }
     }
-
-    private var brush: some View { FloatingBrush(color: .purple, reading: DemoBrush().reading) }
 
     private var text: some View {
         VStack(spacing: 16) {

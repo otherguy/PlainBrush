@@ -65,6 +65,9 @@ private struct BrushScene: View, Animatable {
     @State private var attachedHead: HeadLook?
     @State private var isLoaded = false
 
+    /// A change of one of these makes a new brush.
+    private var wanted: [AnyHashable] { [look, reduceMotion] }
+
     nonisolated var animatableData: CGSize.AnimatableData {
         get { drag.animatableData }
         set { drag.animatableData = newValue }
@@ -80,9 +83,10 @@ private struct BrushScene: View, Animatable {
         }
         .opacity(isLoaded ? 1 : 0)
         .animation(.easeOut(duration: 0.4), value: isLoaded)
-        .task(id: [look, reduceMotion] as [AnyHashable]) {
-            guard made != [look, reduceMotion], let new = try? await BrushEntity.make(look), !Task.isCancelled else { return }
-            made = [look, reduceMotion]
+        .task(id: wanted) {
+            guard made != wanted, let new = try? await BrushEntity.make(look), !Task.isCancelled else { return }
+            made = wanted
+            attachedHead = nil
             brush = new
         }
         .onChange(of: [brush?.id, lights] as [AnyHashable]) {

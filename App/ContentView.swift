@@ -73,22 +73,20 @@ struct ContentView: View {
     }
 
     @ViewBuilder private var pages: some View {
-        if library.handles.isEmpty {
-            if showsDemo {
-                BrushPage(DemoBrush(), addBrush: accessories.showPicker)
-            } else {
-                StartPage(addBrush: accessories.showPicker) { showsDemo = true }
-            }
-        } else if library.handles.count == 1 {
-            page(library.handles[0])
-        } else {
+        if library.handles.count > 1 {
             Pager(handles: library.handles, shown: Binding { shown } set: { selection = $0 }, page: page).background(.page)
+        } else if let handle = library.handles.first {
+            page(handle)
+        } else if showsDemo {
+            BrushPage(DemoBrush(), addBrush: accessories.showPicker)
+        } else {
+            StartPage(addBrush: accessories.showPicker) { showsDemo = true }
         }
     }
 
     private func isAllowed(_ handle: UUID) -> Bool { accessories.allowed?.contains(handle) == true }
 
-    private func page(_ handle: SavedHandle) -> some View {
+    private func page(_ handle: SavedHandle) -> BrushPage {
         let isConnected = handle.id == monitor.handle && monitor.status == .connected
         return BrushPage(
             title: library.handles.count > 1 ? handle.shownTitle : nil, color: handle.color,
@@ -114,15 +112,17 @@ struct ContentView: View {
 
 /// The pages of several handles side by side. This is not a tab view, because that does not let its pages scroll behind a
 /// toolbar.
-private struct Pager<Page: View>: View {
+private struct Pager: View {
     let handles: [SavedHandle]
     /// The app connects to the handle of this page, so this changes only when the pages stand still.
     @Binding var shown: UUID?
-    let page: (SavedHandle) -> Page
+    let page: (SavedHandle) -> BrushPage
 
     /// The page that is nearest while the pages move, or to which a tap on the dots moves them.
     @State private var passing: UUID?
     @State private var isMoving = false
+    /// The first 3D brush shows sooner when the others start after it.
+    @State private var showsAll = false
     @Environment(\.horizontalSizeClass) private var widthClass
 
     var body: some View {
@@ -134,9 +134,15 @@ private struct Pager<Page: View>: View {
                     // page does not draw.
                     HStack(spacing: insets.leading + insets.trailing) {
                         ForEach(handles) { handle in
-                            page(handle)
-                                .containerRelativeFrame(.horizontal)
-                                .accessibilityHidden(handle.id != shown)
+                            Group {
+                                if showsAll || handle.id == shown {
+                                    page(handle)
+                                } else {
+                                    Color.clear
+                                }
+                            }
+                            .containerRelativeFrame(.horizontal)
+                            .accessibilityHidden(handle.id != shown)
                         }
                     }
                     .scrollTargetLayout()
@@ -148,13 +154,13 @@ private struct Pager<Page: View>: View {
                 })
                 .onScrollPhaseChange { _, phase in
                     isMoving = phase.isScrolling
-                    guard !isMoving, let passing else { return }
-                    shown = passing
-                    self.passing = nil
+                    if !isMoving { settle(proxy) }
                 }
                 .scrollIndicators(.hidden, axes: .horizontal)
-                // The stack does not stay on its page when the width changes, for example because the phone folds.
-                .onChange(of: size) { if let shown { proxy.scrollTo(shown, anchor: .center) } }
+                // The stack does not stay on its page when the width changes, for example because the phone folds, or when the user
+                // removes a handle.
+                .onChange(of: size) { settle(proxy) }
+                .onChange(of: handles.map(\.id)) { settle(proxy) }
             }
             .safeAreaInset(edge: .bottom, alignment: .leading, spacing: 0) {
                 // Between the streak and the home indicator. With two columns side by side, the dots are below the first one,
@@ -163,9 +169,21 @@ private struct Pager<Page: View>: View {
                     .fixedSize()
                     // Close to the home indicator, so that they do not cover the streak on a small screen.
                     .offset(y: min(20, insets.bottom))
-                    .frame(width: widthClass == .regular && size.width > size.height ? size.width / 2 : size.width)
+                    .frame(width: widthClass.hasTwoColumns && size.width > size.height ? size.width / 2 : size.width)
             }
         }
+        .task {
+            try? await Task.sleep(for: .seconds(1))
+            showsAll = true
+        }
+    }
+
+    /// Ends a movement between two pages. The page on the screen is then the one of the handle to connect to.
+    private func settle(_ proxy: ScrollViewProxy) {
+        let page = passing ?? shown
+        if passing != nil { shown = passing }
+        passing = nil
+        if let page { proxy.scrollTo(page, anchor: .center) }
     }
 }
 

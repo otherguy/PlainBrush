@@ -91,7 +91,9 @@ struct BrushPage: View {
     }
 
     private var streak: some View {
-        StreakCard(sessions: sessions, loadedAt: loadedAt, now: hour).padding(.horizontal)
+        // Before the first load, the app knows nothing about the days of this week, so they get a question mark.
+        StreakCard(sessions: sessions, loadedAt: loadedAt ?? (hasDates ? nil : hour.addingTimeInterval(-8 * 86400)), now: hour)
+            .padding(.horizontal)
     }
 
     private var history: some View {
