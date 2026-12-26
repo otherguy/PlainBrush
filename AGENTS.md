@@ -2,7 +2,13 @@
 
 ## Release
 
-- A push to `main` is a release: Xcode Cloud archives the app and gives it to the internal TestFlight group.
+- A push to `main` is a test release: the Xcode Cloud workflow "Main → TestFlight" archives the app and gives it to the
+  internal TestFlight group. Apple does not accept these builds for the App Store.
+- A git tag is an App Store release: the workflow "Tag → App Store" archives the tagged commit. The tag is the version
+  without a prefix, for example `1.0.0`, and does not set the version. Set `MARKETING_VERSION` in `project.yml`, push
+  `main`, then tag that commit and push the tag.
+- Xcode Cloud only uploads the build. Attach it with `asc versions attach-build`, check it with `asc validate --deep`, and
+  submit it with `asc review submit`.
 - `project.yml` is the source of `PlainBrush.xcodeproj`. After a change, run `mise exec -- xcodegen generate` and commit
   the project, because Xcode Cloud does not run XcodeGen.
 - Xcode Cloud signs the app, but it cannot register a bundle ID or turn on a capability. Do both with `asc bundle-ids`
