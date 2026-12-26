@@ -93,7 +93,8 @@ The colors have opacity in a few places: 0.3 for the track of the timer, 0.25 fo
 
 **Modes.** The iPhone app and the website are always light. There is no dark mode. The watch app has a black page, as
 the system apps of the watch do, and brighter values of the same colors. `Palette.swift` selects the value for the
-platform, so a view names only the role.
+platform, so a view names only the role. It also has watch values for `complete` (`#4FD87A`) and `destructive`
+(`#FF6B6B`), which no view of the watch uses.
 
 **Product colors.** The colors of the brush are the colors of the real products and not part of the palette. They are in
 `@App/HandleLook.swift` and `@App/HeadLook.swift`. Never use them for the interface.
@@ -558,7 +559,8 @@ button has a label for VoiceOver.
 - **State:** the lights of the mode, the intensity and the battery are the ones of the real brush. They are white, light
   blue on a blue DiamondClean 9000, and dark on a pink, white or champagne handle. The battery light is yellow below 20%
   and amber below 10%.
-- **Default:** the purple DiamondClean 9000 stands for the app on the start page, on the website and in the store.
+- **Default:** the purple DiamondClean 9000 stands for the app on the start page, on the website and in the store. The
+  pairing sheet of iOS shows it too, as a flat picture without a background.
 
 The real proportions, colors and letters of a product are wanted. Logos and brand names are not.
 
