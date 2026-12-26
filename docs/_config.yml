@@ -1,0 +1,6 @@
+---
+# GitHub Pages renders the Markdown files in this folder with _layouts/default.html: privacy.md becomes /privacy.
+# The layout needs nothing from the default theme of GitHub Pages.
+theme: null
+# The protocol notes are for readers of the repository, and their links point to files outside this folder.
+exclude: [PROTOCOL.md]

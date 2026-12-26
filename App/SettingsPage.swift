@@ -72,7 +72,7 @@ struct SettingsPage: View {
     private var about: some View {
         Section {
             LabeledContent("Version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")
-            Link("Privacy Policy", destination: Self.project.appending(path: "blob/main/PRIVACY.md"))
+            Link("Privacy Policy", destination: Self.privacyPolicy)
             Link(destination: Self.project) {
                 Label {
                     Text("Star on GitHub")
@@ -96,6 +96,7 @@ struct SettingsPage: View {
     }
 
     private static let project = URL(string: "https://github.com/otherguy/PlainBrush")!
+    private static let privacyPolicy = URL(string: "https://otherguy.github.io/PlainBrush/privacy")!
 }
 
 /// The name and the color of one handle, and the button that removes it.

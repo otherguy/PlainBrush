@@ -63,6 +63,7 @@ In development, and not in the App Store yet. The Bluetooth code is confirmed on
 | `probe/` | Mac command-line tool that tests BrushKit with a real brush |
 | `docs/PROTOCOL.md` | What we know about the Bluetooth protocol |
 | `docs/index.html`, `docs/site/` | The website, which GitHub Pages serves |
+| `docs/privacy.md` | The privacy policy, which is also a page of the website |
 
 ## Build
 
@@ -77,7 +78,7 @@ add or remove files.
 
 ## Privacy
 
-The app collects no data. [PRIVACY.md](PRIVACY.md) tells what it stores on the device.
+The app collects no data. The [privacy policy](docs/privacy.md) tells what it stores on the device.
 
 ## Licence
 

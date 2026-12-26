@@ -9,7 +9,9 @@
   before the push that needs them, or the export fails.
 - The App Store texts are in `metadata/`. Check them with `asc metadata validate --dir metadata`.
 - The website is `docs/index.html`, with its pictures in `docs/site/`. GitHub Pages serves `docs/` from `main`, so a push
-  publishes it. The page has no scripts and loads nothing from other hosts, and its last paragraph says so.
+  publishes it. The pages have no scripts and load nothing from other hosts, and their last paragraph says so.
+- `docs/privacy.md` is the only copy of the privacy policy. GitHub Pages renders it with `docs/_layouts/default.html` at
+  `/PlainBrush/privacy`, the address in the app and in `metadata/`.
 
 ## Checks
 

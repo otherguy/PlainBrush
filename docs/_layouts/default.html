@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The browser blocks scripts and everything from other hosts, so the last sentence of this page stays true. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>{{ page.title }}: Plain Brush</title>
+<meta name="theme-color" content="#B0DFFA">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://otherguy.github.io/PlainBrush{{ page.url | remove: '.html' }}">
+<link rel="icon" href="site/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="site/apple-touch-icon.png">
+<style>
+  /* The colors and the type are the ones of index.html. */
+  :root {
+    --sky: #B0DFFA;
+    --mint: #CDF7DE;
+    --ink: #16262C;
+    --rounded: ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+    --side: clamp(20px, 5vw, 56px);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--mint) linear-gradient(var(--sky), var(--mint)) 0 0 / 100% 480px no-repeat;
+    color: var(--ink);
+    font: 400 1.125rem/1.6 system-ui, sans-serif;
+  }
+  img { display: block; }
+  h1, h2 { margin: 0; font-family: var(--rounded); font-weight: 700; text-wrap: balance; }
+  h1 { font-size: clamp(2.7rem, 6vw, 4rem); line-height: 1.02; letter-spacing: -0.03em; }
+  h2 { margin-top: 56px; font-size: 1.6rem; line-height: 1.2; letter-spacing: -0.01em; }
+  p, ul { margin: 16px 0 0; max-width: 62ch; text-wrap: pretty; }
+  ul { padding-left: 1.2em; }
+  li + li { margin-top: 8px; }
+  h1 + p { margin-top: 24px; font-size: 1.25rem; line-height: 1.5; }
+  a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+  a:hover { text-decoration-thickness: 2px; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+  .wrap { max-width: calc(1120px + 2 * var(--side)); margin-inline: auto; padding-inline: var(--side); }
+  .top { display: flex; align-items: center; justify-content: space-between; padding-block: 24px; }
+  .name { display: flex; align-items: center; gap: 12px; font: 600 1.2rem/1 var(--rounded); text-decoration: none; }
+  main { padding-block: 48px 96px; }
+  footer { padding-block: 48px; background: var(--ink); color: var(--mint); font-size: 1rem; }
+  footer p { margin: 0; }
+</style>
+</head>
+<body>
+
+<header class="wrap top">
+  <a class="name" href="./"><img src="site/icon.webp" width="44" height="44" alt="">Plain Brush</a>
+  <a href="https://github.com/otherguy/PlainBrush">Source code</a>
+</header>
+
+<main class="wrap">
+{{ content }}
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>GitHub hosts this page and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages">logs the IP addresses</a> of its visitors. The page itself has no scripts, no cookies and no trackers, and it loads nothing from other sites.</p>
+  </div>
+</footer>
+
+</body>
+</html>
