@@ -22,10 +22,8 @@ struct RoutineRing: View {
                         .foregroundStyle(.used.opacity(0.3))
                     PartArc(index: index, count: reading.segmentCount, lineWidth: lineWidth, progress: progress)
                         .foregroundStyle(isTooHigh ? .pressure : .fresh)
-                        // Only the arc moves for a whole second. The digits and the color would fade for the same time, but
-                        // the color must change together with the text below the ring.
+                        // The color must not fade like the digits, because it changes together with the text below the ring.
                         .animation(nil, value: isTooHigh)
-                        .animation(isLuminanceReduced ? nil : .linear(duration: 1), value: elapsed)
                 }
                 VStack(spacing: 0) {
                     Text(Duration.seconds(elapsed), format: .time(pattern: .minuteSecond))
@@ -45,6 +43,8 @@ struct RoutineRing: View {
                 .padding(lineWidth * (typeSize.isAccessibilitySize ? 1.8 : 2.8))
             }
             .aspectRatio(1, contentMode: .fit)
+            // The arc moves and the digits fade for the whole second.
+            .animation(isLuminanceReduced ? nil : .linear(duration: 1), value: elapsed)
             // Some models have no pressure sensor.
             if reading.pressure != nil {
                 Label(

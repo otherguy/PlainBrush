@@ -311,15 +311,14 @@ The page is still, and only the brush floats.
   ms, bounce 0.3). Its back never shows. The page still scrolls when the drag starts on the brush.
 - **New state.** The ring, the timer and the label of the connection change with `state-change`. A brush head comes off
   upwards, and the next one comes down onto the handle, in the same time.
-- **Timer.** Only the arc moves for a whole second. The digits change at once, because they would be blurred if they
-  faded.
+- **Timer.** The arc moves for the whole second, and the digits fade into the next ones for the same time.
 - **Numbers** of the streak and of the sessions left roll to their new value.
 
 **Touch.** The iPhone gives a warning vibration when the pressure becomes too high, and the watch taps the wrist. The
 app has no other haptic feedback.
 
 **Reduce Motion.** The brush stands still, does not follow a drag, and changes its head without an animation. The brush
-on the website stands still too. When the wrist is down, the arc on the watch does not animate.
+on the website stands still too. When the wrist is down, the timer on the watch does not animate.
 
 ## Voice & Content Strategy
 
