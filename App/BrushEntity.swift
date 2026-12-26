@@ -24,13 +24,15 @@ enum BrushEntity {
     static let height: Float = 0.284
     /// The studio light. All brushes share it, because it takes the most time to make.
     private static let environment = Task { try await EnvironmentResource(equirectangular: studio()) }
+    /// The loaded models. When a page changes its layout, its brush is a new view, and that view must not load them again.
+    private static var handles: [HandleLook: (model: Entity, surface: PhysicallyBasedMaterial)] = [:]
+    private static var heads: [HeadLook: (model: Entity, neck: PhysicallyBasedMaterial, bristles: MaterialParameters.Texture)] = [:]
 
     /// Returns a brush without a head. The centre of the brush is the origin, so that it turns and floats around its middle.
     static func make(_ look: HandleLook) async throws -> Entity {
         // The first use of the light starts its task, so the light and the model load at the same time.
         let environment = environment
-        let handle = try await Entity(named: look.model)
-        let surface = try await surface(look, height: handle.visualBounds(relativeTo: nil).extents.y)
+        let (handle, surface) = try await handle(look)
 
         let brush = Entity()
         try await brush.components.set(ImageBasedLightComponent(source: .single(environment.value), intensityExponent: 1.35))
@@ -55,9 +57,9 @@ enum BrushEntity {
     static func setHead(_ head: HeadLook?, on brush: Entity, isAnimated: Bool) async throws {
         var model: Entity?
         if let head {
-            let neck = try await neck(head), bristles = try await texture(bristles())
-            model = try await Entity(named: head.model)
+            let (loaded, neck, bristles) = try await self.head(head)
             try Task.checkCancellation()
+            model = loaded
             add(model!, named: "head", to: brush) { headPart($0, of: head, neck: neck, bristles: bristles) }
         }
         let old = brush.children.filter { $0.name == "head" && $0 !== model }
@@ -80,6 +82,21 @@ enum BrushEntity {
         } completion: {
             old.forEach { $0.removeFromParent() }
         }
+    }
+
+    private static func handle(_ look: HandleLook) async throws -> (Entity, PhysicallyBasedMaterial) {
+        if handles[look] == nil {
+            let model = try await Entity(named: look.model)
+            handles[look] = try await (model, surface(look, height: model.visualBounds(relativeTo: nil).extents.y))
+        }
+        let (model, surface) = handles[look]!
+        return (model.clone(recursive: true), surface)
+    }
+
+    private static func head(_ look: HeadLook) async throws -> (Entity, PhysicallyBasedMaterial, MaterialParameters.Texture) {
+        if heads[look] == nil { heads[look] = try await (Entity(named: look.model), neck(look), texture(bristles())) }
+        let (model, neck, bristles) = heads[look]!
+        return (model.clone(recursive: true), neck, bristles)
     }
 
     private static func add(

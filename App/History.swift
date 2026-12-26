@@ -9,25 +9,20 @@ struct History: View {
     /// The chart ends with this day.
     let now: Date
 
-    private enum Range: Int {
+    @Binding var range: Range
+    let showAll: () -> Void
+
+    enum Range: Int {
         case week = 7, month = 30
     }
 
     /// The page creates all rows at once. A lazy stack stops the scrolling for a moment when it adds a row.
     private static let rowCount = 10
 
-    @State private var range = Range.week
-    @State private var showsAll = false
     @Environment(\.locale) private var locale
 
-    private typealias DatedSession = (start: Date, session: StoredSession)
-
-    private var dated: [DatedSession] {
-        sessions.compactMap { session in session.localStart().map { ($0, session) } }
-    }
-
     var body: some View {
-        let dated = dated, days = days
+        let dated = sessions.dated, days = days
         // After a trip over the date line, a session can have the date of tomorrow. The chart has no space for it.
         let shown = dated.filter { days.contains(BrushingStreak.day(of: $0.start)) }
         VStack(alignment: .leading, spacing: 16) {
@@ -48,33 +43,15 @@ struct History: View {
                 }
             }
             if dated.count > Self.rowCount {
-                Button { showsAll = true } label: {
+                Button(action: showAll) {
                     Text("Show All Sessions")
                         .foregroundStyle(.fresh)
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .contentShape(.rect)
                 }
-                .sheet(isPresented: $showsAll) { allSessions }
             }
         }
         .card()
-    }
-
-    private var allSessions: some View {
-        NavigationStack {
-            List(dated, id: \.start) { start, session in
-                SessionRow(session: session, start: start, mode: model.flatMap(session.mode))
-            }
-            .foregroundStyle(.ink)
-            .scrollContentBackground(.hidden)
-            .background(.page)
-            .navigationTitle("All Sessions")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done", role: .confirm) { showsAll = false } }
-            }
-        }
-        .tint(.fresh)
     }
 
     /// The days of the chart. The last one is today. They start at the same time as the days of the streak.
@@ -147,6 +124,37 @@ struct History: View {
     }
 }
 
+/// The list of all sessions with a date, for a sheet.
+struct AllSessions: View {
+    let sessions: [StoredSession]
+    let model: BrushModel?
+
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List(sessions.dated, id: \.start) { start, session in
+                SessionRow(session: session, start: start, mode: model.flatMap(session.mode))
+            }
+            .foregroundStyle(.ink)
+            .scrollContentBackground(.hidden)
+            .background(.page)
+            .navigationTitle("All Sessions")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Done", role: .confirm) { dismiss() } }
+            }
+        }
+        .tint(.fresh)
+    }
+}
+
+private typealias DatedSession = (start: Date, session: StoredSession)
+
+private extension [StoredSession] {
+    var dated: [DatedSession] { compactMap { session in session.localStart().map { ($0, session) } } }
+}
+
 private struct SessionRow: View {
     let session: StoredSession
     let start: Date
@@ -189,6 +197,7 @@ private struct SessionRow: View {
 }
 
 #Preview {
-    ScrollView { History(sessions: DemoBrush().sessions, model: DemoBrush().reading.model, now: .now).padding() }
+    @Previewable @State var range = History.Range.week
+    ScrollView { History(sessions: DemoBrush().sessions, model: DemoBrush().reading.model, now: .now, range: $range) {}.padding() }
         .background(.page)
 }

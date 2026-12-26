@@ -60,6 +60,9 @@ private struct BrushScene: View, Animatable {
     /// Turns with the drag. The brush inside it floats.
     @State private var stand = Entity()
     @State private var brush: Entity?
+    // What the brush has now, because the tasks start again each time that the view appears.
+    @State private var made: [AnyHashable] = []
+    @State private var attachedHead: HeadLook?
     @State private var isLoaded = false
 
     nonisolated var animatableData: CGSize.AnimatableData {
@@ -78,16 +81,19 @@ private struct BrushScene: View, Animatable {
         .opacity(isLoaded ? 1 : 0)
         .animation(.easeOut(duration: 0.4), value: isLoaded)
         .task(id: [look, reduceMotion] as [AnyHashable]) {
-            guard let new = try? await BrushEntity.make(look), !Task.isCancelled else { return }
+            guard made != [look, reduceMotion], let new = try? await BrushEntity.make(look), !Task.isCancelled else { return }
+            made = [look, reduceMotion]
             brush = new
         }
         .onChange(of: [brush?.id, lights] as [AnyHashable]) {
             if let brush { BrushEntity.setLights(lights, of: look, on: brush) }
         }
         .task(id: [brush?.id, head] as [AnyHashable]) {
-            guard let brush else { return }
+            guard let brush, !Task.isCancelled else { return }
             let isShown = brush.parent != nil
-            try? await BrushEntity.setHead(head, on: brush, isAnimated: isShown && !reduceMotion)
+            guard !isShown || head != attachedHead else { return }
+            // No error means that the brush has the head, also when a newer task has cancelled this one.
+            if await (try? BrushEntity.setHead(head, on: brush, isAnimated: isShown && !reduceMotion)) != nil { attachedHead = head }
             guard !isShown, !Task.isCancelled else { return }
             brush.transform = BrushPose.floating(isRaised: false)
             stand.children.replaceAll([brush])

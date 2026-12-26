@@ -7,30 +7,60 @@ struct StartPage: View {
     let showDemo: () -> Void
 
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.horizontalSizeClass) private var widthClass
+
+    private var hasTwoColumns: Bool { widthClass.hasTwoColumns }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 16) {
-                FloatingBrush(color: .purple, reading: DemoBrush().reading)
-                    .containerRelativeFrame(.vertical) { height, _ in height * 0.56 }
-                Text(verbatim: "Plain Brush")
-                    .font(.system(.largeTitle, design: .rounded, weight: .semibold))
-                    .foregroundStyle(.ink)
-                    .accessibilityAddTraits(.isHeader)
-                Text("Your brushing and the wear of your brush head. No account, no ads, and all data stays on this device.")
-                    .foregroundStyle(.secondaryInk)
-                    .multilineTextAlignment(.center)
-                if typeSize.isAccessibilitySize { buttons }
+        Columns(hasTwo: hasTwoColumns) {
+            firstColumn
+        } second: {
+            ScrollView {
+                VStack(spacing: 32) {
+                    text
+                    buttons
+                }
+                .frame(maxWidth: 400)
+                .padding(24)
+                .frame(maxWidth: .infinity)
             }
-            .padding(.horizontal, 24)
+            .defaultScrollAnchor(.center, for: .alignment)
         }
         .scrollBounceBehavior(.basedOnSize)
-        // Buttons with large text would cover the text of the page, so they scroll with it.
-        .safeAreaInset(edge: .bottom) {
-            if !typeSize.isAccessibilitySize { buttons.padding(.horizontal, 24) }
-        }
         .tint(.fresh)
         .background(.page)
+    }
+
+    private var firstColumn: some View {
+        ScrollView {
+            VStack(spacing: 16) {
+                brush.containerRelativeFrame(.vertical) { height, _ in hasTwoColumns ? height - 48 : height * 0.56 }
+                if !hasTwoColumns {
+                    text
+                    if typeSize.isAccessibilitySize { buttons }
+                }
+            }
+            .padding(.horizontal, 24)
+            .padding(.vertical, hasTwoColumns ? 24 : 0)
+        }
+        // Buttons with large text would cover the text of the page, so they scroll with it.
+        .safeAreaInset(edge: .bottom) {
+            if !hasTwoColumns, !typeSize.isAccessibilitySize { buttons.padding(.horizontal, 24) }
+        }
+    }
+
+    private var brush: some View { FloatingBrush(color: .purple, reading: DemoBrush().reading) }
+
+    private var text: some View {
+        VStack(spacing: 16) {
+            Text(verbatim: "Plain Brush")
+                .font(.system(.largeTitle, design: .rounded, weight: .semibold))
+                .foregroundStyle(.ink)
+                .accessibilityAddTraits(.isHeader)
+            Text("Your brushing and the wear of your brush head. No account, no ads, and all data stays on this device.")
+                .foregroundStyle(.secondaryInk)
+                .multilineTextAlignment(.center)
+        }
     }
 
     private var buttons: some View {

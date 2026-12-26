@@ -32,24 +32,14 @@ struct ContentView: View {
 
     var body: some View {
         @Bindable var accessories = accessories
-        Group {
-            if library.handles.isEmpty {
-                if showsDemo {
-                    withSettingsButton(BrushPage(DemoBrush(), addBrush: accessories.showPicker))
-                } else {
-                    withSettingsButton(StartPage(addBrush: accessories.showPicker) { showsDemo = true })
+        NavigationStack {
+            pages
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Settings", systemImage: "gearshape") { showsSettings = true }.tint(.fresh)
+                    }
                 }
-            } else if library.handles.count == 1 {
-                page(library.handles[0])
-            } else {
-                TabView(selection: Binding { shown } set: { selection = $0 }) {
-                    ForEach(library.handles) { page($0).tag($0.id) }
-                }
-                .tabViewStyle(.page)
-                .indexViewStyle(.page(backgroundDisplayMode: .always))
-                .ignoresSafeArea()
-                .background(.page)
-            }
         }
         .preferredColorScheme(.light)
         .task(id: wanted) {
@@ -82,30 +72,31 @@ struct ContentView: View {
         }
     }
 
+    @ViewBuilder private var pages: some View {
+        if library.handles.isEmpty {
+            if showsDemo {
+                BrushPage(DemoBrush(), addBrush: accessories.showPicker)
+            } else {
+                StartPage(addBrush: accessories.showPicker) { showsDemo = true }
+            }
+        } else if library.handles.count == 1 {
+            page(library.handles[0])
+        } else {
+            Pager(handles: library.handles, shown: Binding { shown } set: { selection = $0 }, page: page).background(.page)
+        }
+    }
+
     private func isAllowed(_ handle: UUID) -> Bool { accessories.allowed?.contains(handle) == true }
 
     private func page(_ handle: SavedHandle) -> some View {
         let isConnected = handle.id == monitor.handle && monitor.status == .connected
-        return withSettingsButton(BrushPage(
+        return BrushPage(
             title: library.handles.count > 1 ? handle.shownTitle : nil, color: handle.color,
             reading: isConnected ? monitor.reading : handle.history.reading,
             sessions: handle.history.sessions, connection: connection(of: handle),
             loadedAt: handle.history.loadedAt, loadingProgress: isConnected ? monitor.loadingProgress : nil,
             addBrush: accessories.showPicker
-        ))
-    }
-
-    /// The page starts below the button, so no text touches it, and scrolls behind it.
-    private func withSettingsButton(_ page: some View) -> some View {
-        page.safeAreaInset(edge: .top, alignment: .trailing, spacing: 0) {
-            Button("Settings", systemImage: "gearshape") { showsSettings = true }
-                .labelStyle(.iconOnly)
-                .buttonStyle(.glass)
-                .buttonBorderShape(.circle)
-                .controlSize(.large)
-                .tint(.fresh)
-                .padding(.trailing)
-        }
+        )
     }
 
     private func connection(of handle: SavedHandle) -> BrushPage.Connection {
@@ -118,6 +109,86 @@ struct ContentView: View {
         case .notAllowed: .notAllowed
         case .idle, .searching: .searching(handle.history.readAt)
         }
+    }
+}
+
+/// The pages of several handles side by side. This is not a tab view, because that does not let its pages scroll behind a
+/// toolbar.
+private struct Pager<Page: View>: View {
+    let handles: [SavedHandle]
+    /// The app connects to the handle of this page, so this changes only when the pages stand still.
+    @Binding var shown: UUID?
+    let page: (SavedHandle) -> Page
+
+    /// The page that is nearest while the pages move, or to which a tap on the dots moves them.
+    @State private var passing: UUID?
+    @State private var isMoving = false
+    @Environment(\.horizontalSizeClass) private var widthClass
+
+    var body: some View {
+        GeometryReader { geometry in
+            let insets = geometry.safeAreaInsets, size = geometry.size
+            ScrollViewReader { proxy in
+                ScrollView(.horizontal) {
+                    // Some screens have the toolbar at a side. The next page starts behind it. In a lazy stack, the 3D brush of the first
+                    // page does not draw.
+                    HStack(spacing: insets.leading + insets.trailing) {
+                        ForEach(handles) { handle in
+                            page(handle)
+                                .containerRelativeFrame(.horizontal)
+                                .accessibilityHidden(handle.id != shown)
+                        }
+                    }
+                    .scrollTargetLayout()
+                }
+                .scrollTargetBehavior(.viewAligned(limitBehavior: .alwaysByOne))
+                .scrollPosition(id: Binding { passing ?? shown } set: { id in
+                    // Without a movement, the layout changed, for example because the phone folds. That is no choice of the user.
+                    if isMoving, let id { passing = id }
+                })
+                .onScrollPhaseChange { _, phase in
+                    isMoving = phase.isScrolling
+                    guard !isMoving, let passing else { return }
+                    shown = passing
+                    self.passing = nil
+                }
+                .scrollIndicators(.hidden, axes: .horizontal)
+                // The stack does not stay on its page when the width changes, for example because the phone folds.
+                .onChange(of: size) { if let shown { proxy.scrollTo(shown, anchor: .center) } }
+            }
+            .safeAreaInset(edge: .bottom, alignment: .leading, spacing: 0) {
+                // Between the streak and the home indicator. With two columns side by side, the dots are below the first one,
+                // because the middle of the screen can be the fold.
+                PageDots(ids: handles.map(\.id), current: passing ?? shown) { id in withAnimation { passing = id } }
+                    .fixedSize()
+                    // Close to the home indicator, so that they do not cover the streak on a small screen.
+                    .offset(y: min(20, insets.bottom))
+                    .frame(width: widthClass == .regular && size.width > size.height ? size.width / 2 : size.width)
+            }
+        }
+    }
+}
+
+/// One dot for each page.
+private struct PageDots: UIViewRepresentable {
+    let ids: [UUID]
+    let current: UUID?
+    let show: (UUID) -> Void
+
+    func makeUIView(context _: Context) -> UIPageControl {
+        let dots = UIPageControl()
+        dots.backgroundStyle = .prominent
+        dots.currentPageIndicatorTintColor = UIColor(.fresh)
+        dots.pageIndicatorTintColor = UIColor(.used)
+        return dots
+    }
+
+    func updateUIView(_ dots: UIPageControl, context _: Context) {
+        dots.numberOfPages = ids.count
+        dots.currentPage = current.flatMap(ids.firstIndex) ?? 0
+        // An action with the same identifier replaces the last one, so it always has the current pages.
+        let action = UIAction(identifier: UIAction.Identifier("show")) { [unowned dots] _ in show(ids[dots.currentPage]) }
+        dots.addAction(action, for: .valueChanged)
     }
 }
 
