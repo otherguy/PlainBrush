@@ -38,23 +38,26 @@ struct HandleHistoryTests {
         #expect(history.newestSaved == 2)
     }
 
-    /// Without a connection nobody knows whether the head is still off.
-    @Test func keepsTheLastHeadWhenTheConnectionEndsWithoutOne() {
+    /// The sessions have a head too, but the user removed it after them.
+    @Test func keepsWhetherAHeadWasOnWhenTheConnectionEnded() {
+        let demo = DemoBrush(ringID: 10)
         var history = HandleHistory()
-        history.keep(DemoBrush(ringID: 10).reading, at: .now)
-        history.keep(DemoBrush(ringID: nil, battery: 9).reading, at: .now)
-        #expect(history.reading.head == DemoBrush(ringID: 10).reading.head)
-        #expect(!history.reading.hasNoHead)
-        #expect(history.reading.battery == 9)
+        history.add(demo.sessions, loadedAt: .now)
+        history.keep(demo.reading, at: .now)
+        #expect(history.reading.head == demo.reading.head)
+
+        history.keep(DemoBrush(ringID: nil).reading, at: .now)
+        #expect(history.reading.head == nil)
+        #expect(history.reading.hasNoHead)
 
         history.keep(DemoBrush(ringID: 1).reading, at: .now)
         #expect(history.reading.head?.ringID == 1)
     }
 
-    @Test func takesTheHeadOfTheNewestSessionWhenTheHandleNeverReportedOne() {
+    @Test func takesTheHeadOfTheNewestSessionWhenTheHandleSentNoChip() {
         let demo = DemoBrush(ringID: 10)
         var history = HandleHistory()
-        history.keep(DemoBrush(ringID: nil).reading, at: .now)
+        history.keep(HandleReading(), at: .now)
         #expect(history.reading.head == nil)
         history.add(demo.sessions, loadedAt: .now)
         #expect(history.reading.head == demo.reading.head)
@@ -72,13 +75,6 @@ struct HandleHistoryTests {
         reading.apply(Data([1, 2, 3, 4]), from: .headChip)
         history.keep(reading, at: .now)
         #expect(history.reading.head == nil)
-    }
-
-    /// A handle with a head without a chip never reports one.
-    @Test func remembersThatNoHeadIsOnWhenNoneIsKnown() {
-        var history = HandleHistory()
-        for _ in 1 ... 2 { history.keep(DemoBrush(ringID: nil).reading, at: .now) }
-        #expect(history.reading.hasNoHead)
     }
 
     /// The handle sends the chip of a new head before its use. The values of the earlier head would be wrong for it.

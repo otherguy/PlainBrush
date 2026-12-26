@@ -16,7 +16,7 @@ public struct HandleHistory: Codable, Equatable, Sendable {
         case lastReading = "reading", readAt, loadedAt, sessions
     }
 
-    /// The last known values. When the handle did not report a head, or only the chip of one, the sessions tell which head
+    /// The last known values. When the handle did not send its head, or only the chip of it, the sessions tell which head
     /// was on last and how long it was used.
     public var reading: HandleReading {
         var reading = lastReading
@@ -27,8 +27,8 @@ public struct HandleHistory: Codable, Equatable, Sendable {
         return reading
     }
 
-    /// Keeps the values of a connected handle that stay true without a connection. When no head is on, the last known head
-    /// stays, because nobody reports a head that is attached after the end of the connection.
+    /// Keeps the values of a connected handle that stay true without a connection, also that no head is on. The values of the
+    /// last known head stay when the handle has not sent them again.
     mutating func keep(_ reading: HandleReading, at date: Date) {
         let last = lastReading
         lastReading = reading
