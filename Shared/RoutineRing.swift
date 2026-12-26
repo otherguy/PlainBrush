@@ -22,7 +22,9 @@ struct RoutineRing: View {
                         .foregroundStyle(.used.opacity(0.3))
                     PartArc(index: index, count: reading.segmentCount, lineWidth: lineWidth, progress: progress)
                         .foregroundStyle(isTooHigh ? .pressure : .fresh)
-                        // Only the arc moves for a whole second. The digits would fade for the same time.
+                        // Only the arc moves for a whole second. The digits and the color would fade for the same time, but
+                        // the color must change together with the text below the ring.
+                        .animation(nil, value: isTooHigh)
                         .animation(isLuminanceReduced ? nil : .linear(duration: 1), value: elapsed)
                 }
                 VStack(spacing: 0) {
