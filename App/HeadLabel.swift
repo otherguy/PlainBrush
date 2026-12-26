@@ -33,6 +33,7 @@ struct HeadLabel: View {
                     .background(look.isBlack ? .black : .white, in: .rect(cornerRadius: 10))
                     // The name of the head is next to it.
                     .accessibilityHidden(true)
+                    .accessibilityIgnoresInvertColors()
             }
             VStack(alignment: .leading, spacing: 2) {
                 name.font(.subheadline.weight(.semibold))

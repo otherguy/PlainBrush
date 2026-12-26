@@ -26,22 +26,42 @@ struct StreakCard: View {
             }
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
-            HStack(spacing: 6) {
-                ForEach(streak.week, id: \.date) { day in
-                    VStack(spacing: 6) {
-                        weekday(of: day, isToday: day.date == streak.today)
-                        DayBadge(day: day)
+            if typeSize.isAccessibilitySize {
+                list(of: streak.week.filter { $0.date <= streak.today })
+            } else {
+                HStack(spacing: 6) {
+                    ForEach(streak.week, id: \.date) { day in
+                        VStack(spacing: 6) {
+                            weekday(of: day, isToday: day.date == streak.today)
+                            DayBadge(day: day).opacity(day.date > streak.today ? 0.6 : 1)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(Text(day.date, format: .dateTime.weekday(.wide).day().month(.wide)))
+                        .accessibilityValue(day.brushings)
+                        .accessibilityHidden(day.date > streak.today)
                     }
-                    .frame(maxWidth: .infinity)
-                    .opacity(day.date > streak.today ? 0.6 : 1)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(Text(day.date, format: .dateTime.weekday(.wide).day().month(.wide)))
-                    .accessibilityValue(DayBadge.spokenValue(of: day))
-                    .accessibilityHidden(day.date > streak.today)
                 }
             }
         }
         .card()
+    }
+
+    /// Seven days next to each other have no space for the largest text, so each one gets a row that says what its badge shows.
+    private func list(of days: [BrushingStreak.Day]) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(days, id: \.date) { day in
+                HStack(spacing: 16) {
+                    DayBadge(day: day).accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(day.date, format: .dateTime.weekday(.wide)).font(.headline)
+                        day.brushings.font(.subheadline).foregroundStyle(.secondaryInk)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var title: some View {
@@ -73,10 +93,28 @@ struct StreakCard: View {
     }
 }
 
+private extension BrushingStreak.Day {
+    /// The brushings of the day in words.
+    var brushings: Text {
+        switch (hasMorning, hasEvening) {
+        case (true, true): Text("Morning and evening")
+        case _ where !isLoaded: Text("Not loaded yet")
+        case (true, false): Text("Only in the morning")
+        case (false, true): Text("Only in the evening")
+        case (false, false): Text("No brushing")
+        }
+    }
+}
+
 /// A ring of two halves, the left one for the morning and the right one for the evening. A day with both has a check mark,
 /// and a day that the app has not loaded completely has a question mark.
 private struct DayBadge: View {
     let day: BrushingStreak.Day
+
+    @ScaledMetric(relativeTo: .caption) private var scaledSymbolSize = 13.0
+
+    /// The ring does not grow with the text.
+    private var symbolSize: Double { min(scaledSymbolSize, 20) }
 
     var body: some View {
         ZStack {
@@ -87,15 +125,15 @@ private struct DayBadge: View {
                     .fill(.complete)
                     .padding(6)
                 Image(systemName: "checkmark")
-                    .font(.system(size: 13, weight: .bold))
+                    .font(.system(size: symbolSize, weight: .bold))
                     .foregroundStyle(.white)
             } else if !day.isLoaded {
                 Image(systemName: "questionmark")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: symbolSize, weight: .semibold))
                     .foregroundStyle(.used)
             } else if day.hasMorning || day.hasEvening {
                 Image(systemName: day.hasMorning ? "sun.max.fill" : "moon.fill")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.system(size: symbolSize + 1, weight: .semibold))
                     .foregroundStyle(.fresh)
             }
         }
@@ -110,16 +148,6 @@ private struct DayBadge: View {
                 isDone ? (day.isComplete ? .complete : .fresh) : .used.opacity(0.25), style: StrokeStyle(lineWidth: 3, lineCap: .round)
             )
             .padding(1.5)
-    }
-
-    static func spokenValue(of day: BrushingStreak.Day) -> Text {
-        switch (day.hasMorning, day.hasEvening) {
-        case (true, true): Text("Morning and evening")
-        case _ where !day.isLoaded: Text("Not loaded yet")
-        case (true, false): Text("Only in the morning")
-        case (false, true): Text("Only in the evening")
-        case (false, false): Text("No brushing")
-        }
     }
 }
 

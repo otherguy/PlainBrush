@@ -11,13 +11,23 @@ struct ColorChoice: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 24) {
+                // Not the title of the toolbar, because that cuts off a long question.
+                Text("Which Color Is Your Brush?")
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(.ink)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal)
+                    .accessibilityAddTraits(.isHeader)
                 FloatingBrush(color: handle.color, reading: handle.history.reading)
-                HandleColorPicker(handle: handle, pick: pick)
+                VStack(spacing: 8) {
+                    HandleColorPicker(handle: handle, pick: pick)
+                    Text(handle.color.name).font(.headline).foregroundStyle(.ink)
+                }
             }
-            .padding(.vertical, 24)
+            .padding(.bottom, 24)
             .frame(maxWidth: .infinity)
             .background(.page)
-            .navigationTitle("Which Color Is Your Brush?")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done", role: .confirm) { dismiss() } }
@@ -41,7 +51,8 @@ struct HandleColorPicker: View {
                         .fill(LinearGradient(
                             colors: gradient.map { Color(cgColor: $0.color) }, startPoint: .bottom, endPoint: .top
                         ))
-                        .stroke(.secondaryInk.opacity(0.4))
+                        .accessibilityIgnoresInvertColors()
+                        .overlay { Circle().stroke(.secondaryInk.opacity(0.4)) }
                         .frame(width: 32, height: 32)
                         .padding(4)
                         .overlay { if isChosen { Circle().stroke(.fresh, lineWidth: 2.5) } }
@@ -53,6 +64,8 @@ struct HandleColorPicker: View {
                 .accessibilityAddTraits(isChosen ? .isSelected : [])
             }
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text("\(handle.shownTitle), \(Text("Color"))"))
     }
 }
 

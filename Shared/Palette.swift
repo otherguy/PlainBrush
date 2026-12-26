@@ -15,6 +15,8 @@ extension ShapeStyle where Self == Color {
     static var secondaryInk: Color { .on(light: 0x44575F, black: 0xA9BDC4) }
     static var fresh: Color { .on(light: 0x00675F, black: 0x4FD8CB) }
     static var warning: Color { .on(light: 0x9A3C0C, black: 0xFFB27A) }
+    /// For a button that deletes data. The red of the system has a contrast of only 3.6 on white.
+    static var destructive: Color { .on(light: 0xC8102E, black: 0xFF6B6B) }
     static var pressure: Color { .on(light: 0xBC6100, black: 0xFF8A1F) }
     static var used: Color { .on(light: 0x627D86, black: 0x8FA6AE) }
     /// A day with all brushings. A white symbol on it has a contrast of 4.4.

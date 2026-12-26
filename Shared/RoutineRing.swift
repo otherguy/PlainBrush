@@ -7,6 +7,8 @@ struct RoutineRing: View {
     var lineWidth: CGFloat = 14
 
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
+    @Environment(\.locale) private var locale
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var isTooHigh: Bool { reading.pressure?.isTooHigh == true }
 
@@ -25,15 +27,18 @@ struct RoutineRing: View {
                     Text(Duration.seconds(elapsed), format: .time(pattern: .minuteSecond))
                         .font(.system(.largeTitle, design: .rounded, weight: .semibold))
                         .monospacedDigit()
+                        .accessibilityLabel(Duration.seconds(elapsed).spoken)
                     if let segment = reading.segment {
-                        Text("Part \(segment) of \(reading.segmentCount)")
+                        part(segment)
                             .font(.footnote)
                             .foregroundStyle(.secondaryInk)
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel("Part \(segment) of \(reading.segmentCount)")
                     }
                 }
                 .lineLimit(1)
                 .minimumScaleFactor(0.4)
-                .padding(lineWidth * 2.8)
+                .padding(lineWidth * (typeSize.isAccessibilitySize ? 1.8 : 2.8))
             }
             .aspectRatio(1, contentMode: .fit)
             .animation(isLuminanceReduced ? nil : .linear(duration: 1), value: elapsed)
@@ -50,6 +55,29 @@ struct RoutineRing: View {
         .foregroundStyle(.ink)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.updatesFrequently)
+        // Someone who cannot see the ring hears when to go to the next part, and when to press less.
+        .onChange(of: reading.segment) { old, segment in
+            guard old != nil, let segment else { return }
+            LocalizedStringResource("Part \(segment) of \(reading.segmentCount)").announce(in: locale)
+        }
+        .task(id: isTooHigh) {
+            // A shorter press is over before VoiceOver speaks.
+            guard isTooHigh, await (try? Task.sleep(for: .seconds(0.5))) != nil else { return }
+            LocalizedStringResource("Press less").announce(in: locale)
+        }
+    }
+
+    /// The ring of the watch has no space for the words in large text.
+    @ViewBuilder private func part(_ segment: Int) -> some View {
+        let words = Text("Part \(segment) of \(reading.segmentCount)")
+        if typeSize.isAccessibilitySize {
+            ViewThatFits(in: .horizontal) {
+                words
+                Text(verbatim: "\(segment)/\(reading.segmentCount)")
+            }
+        } else {
+            words
+        }
     }
 }
 

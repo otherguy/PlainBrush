@@ -18,8 +18,19 @@ struct History: View {
 
     /// The page creates all rows at once. A lazy stack stops the scrolling for a moment when it adds a row.
     private static let rowCount = 10
+    private static let chartHeight = 175.0
+
+    /// Stripes for someone who cannot tell the colors apart.
+    private nonisolated static let stripes = ImagePaint(image: Image(size: CGSize(width: 8, height: 8)) { context in
+        context.fill(Path(CGRect(x: 0, y: 0, width: 8, height: 8)), with: .color(.pressure))
+        context.fill(Path(CGRect(x: 0, y: 2.75, width: 8, height: 2.5)), with: .color(.white))
+    })
 
     @Environment(\.locale) private var locale
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiatesWithoutColor
+    @ScaledMetric(relativeTo: .caption) private var legendDot = 7.0
+
+    private var pressureStyle: AnyShapeStyle { differentiatesWithoutColor ? AnyShapeStyle(Self.stripes) : AnyShapeStyle(.pressure) }
 
     var body: some View {
         let dated = sessions.dated, days = days
@@ -35,7 +46,10 @@ struct History: View {
             }
             .pickerStyle(.segmented)
             summary(of: shown)
-            chart(of: shown, on: days)
+            VStack(alignment: .leading, spacing: 8) {
+                chart(of: shown, on: days)
+                legend
+            }
             VStack(spacing: 0) {
                 ForEach(dated.prefix(Self.rowCount), id: \.start) { start, session in
                     SessionRow(session: session, start: start, mode: model.flatMap(session.mode)).padding(.vertical, 10)
@@ -62,12 +76,13 @@ struct History: View {
 
     private func summary(of shown: [DatedSession]) -> some View {
         let sessions = shown.map(\.session)
-        let average = sessions.reduce(0) { $0 + $1.duration } / max(sessions.count, 1)
+        let average = Duration.seconds(sessions.reduce(0) { $0 + $1.duration } / max(sessions.count, 1))
         return VStack(alignment: .leading, spacing: 2) {
             Text("\(sessions.count) sessions in \(range.rawValue) days")
                 .font(.headline)
             if !sessions.isEmpty {
-                Text("\(Duration.seconds(average), format: .time(pattern: .minuteSecond)) on average")
+                Text("\(average, format: .time(pattern: .minuteSecond)) on average")
+                    .accessibilityLabel(Text("\(average.spoken) on average"))
                     .font(.subheadline)
                     .foregroundStyle(.secondaryInk)
             }
@@ -82,27 +97,58 @@ struct History: View {
     }
 
     private func chart(of shown: [DatedSession], on days: [Date]) -> some View {
+        // VoiceOver says these names in the audio graph.
         let good = LocalizedStringResource("Good pressure").string(in: locale)
         let high = LocalizedStringResource("Excessive pressure").string(in: locale)
         return Chart(shown, id: \.start) { start, session in
-            BarMark(x: .value(Text(verbatim: "Day"), BrushingStreak.day(of: start), unit: .day), y: .value(Text("Minutes"), Double(session.duration) / 60))
-                .foregroundStyle(by: .value(Text(verbatim: "Pressure"), session.hadTooMuchPressure ? high : good))
+            BarMark(x: .value(Text("Day"), BrushingStreak.day(of: start), unit: .day), y: .value(Text("Minutes"), Double(session.duration) / 60))
+                .foregroundStyle(by: .value(Text("Pressure"), session.hadTooMuchPressure ? high : good))
         }
-        .chartForegroundStyleScale(domain: [good, high], range: [Color.fresh, Color.pressure])
+        .chartForegroundStyleScale(domain: [good, high], range: [AnyShapeStyle(.fresh), pressureStyle])
+        .chartLegend(.hidden)
         .chartXScale(domain: days[0] ... BrushingStreak.day(days.count, after: days[0]))
         .chartXAxis {
             AxisMarks(values: .stride(by: .day, count: range == .week ? 1 : 7)) {
-                AxisValueLabel(format: dayFormat, centered: range == .week)
+                AxisValueLabel(format: dayFormat, centered: range == .week).foregroundStyle(.secondaryInk)
             }
         }
         .chartYAxis {
-            AxisMarks(values: .automatic(desiredCount: 4))
+            AxisMarks(values: .automatic(desiredCount: 4)) {
+                AxisGridLine()
+                AxisValueLabel().foregroundStyle(.secondaryInk)
+            }
         }
-        .chartYAxisLabel("Minutes")
-        .frame(height: 200)
+        .chartYAxisLabel { Text("Minutes").foregroundStyle(.secondaryInk) }
+        .frame(height: Self.chartHeight)
         // Larger labels would cover each other and leave no height for the bars. The summary and the sessions have the same data.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .accessibilityChildren { spokenDays(of: shown, on: days) }
+    }
+
+    /// The colors of the chart. It is not part of the chart, because it has space for large text. VoiceOver says the pressure of each day.
+    private var legend: some View {
+        let items = Group {
+            legendItem("Good pressure", .fresh)
+            legendItem("Excessive pressure", pressureStyle)
+        }
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) { items }
+            VStack(alignment: .leading, spacing: 4) { items }
+        }
+        .font(.caption)
+        .foregroundStyle(.secondaryInk)
+        .accessibilityHidden(true)
+    }
+
+    private func legendItem(_ name: LocalizedStringKey, _ style: some ShapeStyle) -> some View {
+        // A small circle has no space for stripes.
+        let size = differentiatesWithoutColor ? 2 * legendDot : legendDot
+        return HStack(spacing: 0.6 * legendDot) {
+            RoundedRectangle(cornerRadius: differentiatesWithoutColor ? 2 : legendDot / 2)
+                .fill(style)
+                .frame(width: size, height: size)
+            Text(name)
+        }
     }
 
     /// One element for each day with a brushing. A chart reads two brushings of a day as a range: "2 to 1.97".
@@ -115,12 +161,14 @@ struct History: View {
                     let pressure: LocalizedStringKey = sessions.contains { $0.session.hadTooMuchPressure } ? "Excessive pressure" : "Good pressure"
                     Rectangle()
                         .accessibilityLabel(Text(day, format: .dateTime.weekday(.wide).day().month(.wide)))
-                        .accessibilityValue(Text("\(time, format: .time(pattern: .minuteSecond)), \(Text(pressure))"))
+                        .accessibilityValue(Text("\(time.spoken), \(Text(pressure))"))
                 } else {
                     Color.clear
                 }
             }
         }
+        // As high as the chart, so that a finger finds a day.
+        .frame(height: Self.chartHeight)
     }
 }
 
@@ -166,18 +214,23 @@ private struct SessionRow: View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline) {
                 Text(start, format: .dateTime.weekday().day().month().hour().minute())
+                    .accessibilityLabel(Text(start, format: .dateTime.weekday(.wide).day().month(.wide).hour().minute()))
                 Spacer()
-                Text(Duration.seconds(session.duration), format: .time(pattern: .minuteSecond)).monospacedDigit()
+                Text(Duration.seconds(session.duration), format: .time(pattern: .minuteSecond))
+                    .monospacedDigit()
+                    .accessibilityLabel(Duration.seconds(session.duration).spoken)
             }
             .font(.subheadline.weight(.medium))
             line {
                 if let mode { Text(mode.name).foregroundStyle(.secondaryInk) }
                 if !typeSize.isAccessibilitySize { Spacer() }
                 if let pressure = session.pressureSeconds, session.hadTooMuchPressure {
+                    let seconds = max(1, Int(pressure.rounded()))
                     // Not a label: a list gives its symbol too much space, and starts the line below the row at its text.
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Image(systemName: "exclamationmark.triangle.fill").accessibilityHidden(true)
-                        Text("**\(max(1, Int(pressure.rounded())))s** excessive pressure")
+                        Text("**\(seconds)s** excessive pressure")
+                            .accessibilityLabel(Text("\(Text("Excessive pressure")), \(Duration.seconds(seconds).spoken)"))
                             // Without this, a list cuts off the end of a text with three lines.
                             .fixedSize(horizontal: false, vertical: true)
                     }

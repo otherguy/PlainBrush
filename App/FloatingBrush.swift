@@ -2,8 +2,8 @@ import BrushKit
 import RealityKit
 import SwiftUI
 
-/// The brush in 3D, with the lights and the head of the handle. It moves up and down slowly, and stands still with
-/// Reduce Motion. A drag turns it a little, so that it shows its depth but never its back.
+/// The brush in 3D, with the lights and the head of the handle. It moves up and down slowly, and a drag turns it a little, so that
+/// it shows its depth but never its back. With Reduce Motion, it stands still.
 struct FloatingBrush: View {
     let color: HandleColor
     let reading: HandleReading
@@ -17,6 +17,7 @@ struct FloatingBrush: View {
         )
         .contentShape(.rect)
         .gesture(DragWhileScrolling(translation: $drag))
+        .accessibilityIgnoresInvertColors()
         .accessibilityHidden(true)
     }
 }
@@ -79,7 +80,7 @@ private struct BrushScene: View, Animatable {
             content.add(BrushPose.camera())
             content.add(stand)
         } update: { _ in
-            stand.orientation = BrushPose.orientation(draggedBy: drag)
+            stand.orientation = BrushPose.orientation(draggedBy: reduceMotion ? .zero : drag)
         }
         .opacity(isLoaded ? 1 : 0)
         .animation(.easeOut(duration: 0.4), value: isLoaded)

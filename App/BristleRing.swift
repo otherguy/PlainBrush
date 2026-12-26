@@ -8,8 +8,15 @@ struct Bristle: Equatable {
     let hadTooMuchPressure: Bool
 }
 
+private extension Path {
+    static func circle(at center: CGPoint, radius: Double) -> Path {
+        Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius, width: 2 * radius, height: 2 * radius))
+    }
+}
+
 /// One bristle for each session of a brush head. A bristle that is still fresh is straight and stands for two minutes.
-/// A used bristle is bent, as long as its session, and has another colour when the pressure sensor triggered.
+/// A used bristle is bent, as long as its session, and has another colour when the pressure sensor triggered. With Differentiate
+/// Without Color, that one also has a dot at its tip.
 struct BristleRing: View {
     /// The longest routine of a handle in seconds. It fills the ring up to its edge.
     private nonisolated static let longestSession = 180
@@ -20,6 +27,8 @@ struct BristleRing: View {
     private let isWornOutSoon: Bool
     private let timeLeft: DateComponents?
     @Environment(\.locale) private var locale
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiatesWithoutColor
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     init(head: BrushHead, sessions: [StoredSession]) {
         let own = sessions.filter { $0.head?.chipID == head.chipID }.reversed()
@@ -42,25 +51,31 @@ struct BristleRing: View {
             func point(_ angle: Double, _ distance: Double) -> CGPoint {
                 CGPoint(x: center.x + sin(angle) * distance * radius, y: center.y - cos(angle) * distance * radius)
             }
-            func draw(_ index: Int, seconds: Int, bend: Double, color: Color) {
+            var dots = Path()
+            func draw(_ index: Int, seconds: Int, bend: Double, color: Color, hasDot: Bool = false) {
                 let angle = 2 * Double.pi * Double(index) / Double(used.count + sessionsLeft)
                 let length = 0.26 * Double(min(seconds, Self.longestSession)) / Double(Self.longestSession)
                 var path = Path()
                 path.move(to: point(angle, 0.72))
-                path.addQuadCurve(to: point(angle + bend * 0.05, 0.72 + length), control: point(angle, 0.72 + length * 0.6))
+                let tip = point(angle + bend * 0.05, 0.72 + length)
+                path.addQuadCurve(to: tip, control: point(angle, 0.72 + length * 0.6))
                 context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: radius * 0.018, lineCap: .round))
+                if hasDot { dots.addPath(.circle(at: tip, radius: radius * 0.028)) }
             }
             for (index, bristle) in used.enumerated() {
                 // A repeatable scatter, so that a bristle keeps its shape between two frames.
                 let scatter = sin(Double(index) * 12.9898) * 43758.5453
                 draw(
                     index, seconds: bristle.duration, bend: (scatter - scatter.rounded(.down)) * 2 - 1,
-                    color: bristle.hadTooMuchPressure ? .pressure : .used
+                    color: bristle.hadTooMuchPressure ? .pressure : .used,
+                    hasDot: bristle.hadTooMuchPressure && differentiatesWithoutColor
                 )
             }
             for index in 0 ..< sessionsLeft {
                 draw(used.count + index, seconds: 120, bend: 0, color: isWornOutSoon ? .warning : .fresh)
             }
+            // Above all bristles, so that none covers a dot.
+            context.fill(dots, with: .color(.pressure))
         }
         .aspectRatio(1, contentMode: .fit)
         .overlay {
@@ -84,7 +99,8 @@ struct BristleRing: View {
             .dynamicTypeSize(...DynamicTypeSize.accessibility3)
             .lineLimit(1)
             .minimumScaleFactor(0.4)
-            .padding(54)
+            // With the largest text, the ring is as wide as the page.
+            .padding(typeSize.isAccessibilitySize ? 68 : 54)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Brush head")
@@ -115,15 +131,12 @@ struct EmptyRing: View {
         VStack(spacing: 12) {
             Canvas { context, size in
                 let radius = min(size.width, size.height) / 2, center = CGPoint(x: size.width / 2, y: size.height / 2)
-                func circle(at point: CGPoint, radius: Double) -> Path {
-                    Path(ellipseIn: CGRect(x: point.x - radius, y: point.y - radius, width: 2 * radius, height: 2 * radius))
-                }
-                context.stroke(circle(at: center, radius: radius * 0.81), with: .color(.used.opacity(0.18)), lineWidth: radius * 0.18)
+                context.stroke(.circle(at: center, radius: radius * 0.81), with: .color(.used.opacity(0.18)), lineWidth: radius * 0.18)
                 for (row, distance) in [0.76, 0.81, 0.86].enumerated() {
                     for index in 0 ..< 48 {
                         let angle = 2 * Double.pi * (Double(index) + (row == 1 ? 0.5 : 0)) / 48
                         let hole = CGPoint(x: center.x + sin(angle) * distance * radius, y: center.y - cos(angle) * distance * radius)
-                        context.fill(circle(at: hole, radius: radius * 0.011), with: .color(.used.opacity(0.45)))
+                        context.fill(.circle(at: hole, radius: radius * 0.011), with: .color(.used.opacity(0.45)))
                     }
                 }
             }

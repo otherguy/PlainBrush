@@ -71,7 +71,9 @@ struct SettingsPage: View {
 
     private var about: some View {
         Section {
-            LabeledContent("Version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")
+            LabeledContent("Version") {
+                Text(verbatim: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "").foregroundStyle(.secondaryInk)
+            }
             Link("Privacy Policy", destination: Self.privacyPolicy)
             Link(destination: Self.project) {
                 Label {
@@ -115,21 +117,26 @@ private struct HandleSection: View {
     var body: some View {
         Section {
             LabeledContent("Name") {
-                TextField("Name", text: $name, prompt: model.map { Text(verbatim: $0) } ?? Text("Your Brush"))
-                    .multilineTextAlignment(.trailing)
-                    .submitLabel(.done)
-                    .focused($isEditing)
-                    .onChange(of: isEditing) { if !isEditing { saveName() } }
-                    .onDisappear(perform: saveName)
-                    // A handle that the app knows again brings its name along.
-                    .onChange(of: handle.name, initial: true) { if !isEditing { name = handle.name ?? "" } }
+                TextField(
+                    "Name", text: $name, prompt: (model.map { Text(verbatim: $0) } ?? Text("Your Brush")).foregroundStyle(.secondaryInk)
+                )
+                .multilineTextAlignment(.trailing)
+                .submitLabel(.done)
+                .focused($isEditing)
+                .onChange(of: isEditing) { if !isEditing { saveName() } }
+                .onDisappear(perform: saveName)
+                // A handle that the app knows again brings its name along.
+                .onChange(of: handle.name, initial: true) { if !isEditing { name = handle.name ?? "" } }
             }
             VStack(alignment: .leading) {
-                Text("Color")
+                // The name of the color, for everyone who cannot tell the buttons apart.
+                LabeledContent("Color") { Text(handle.color.name).foregroundStyle(.secondaryInk) }
                 HandleColorPicker(handle: handle) { try? library.setColor($0, of: handle.id) }
             }
             Button("Remove Brush", role: .destructive) { asksForRemoval = true }
-                .foregroundStyle(.red)
+                .foregroundStyle(.destructive)
+                // With several brushes, VoiceOver says which one this removes.
+                .accessibilityValue(handle.shownTitle)
                 .confirmationDialog("Remove This Brush?", isPresented: $asksForRemoval, titleVisibility: .visible) {
                     Button("Remove Brush", role: .destructive) {
                         Task {

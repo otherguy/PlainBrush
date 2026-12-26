@@ -124,6 +124,12 @@
             "PlainBrush/compile-sources",
             "PlainBrushWatch/compile-sources",
           ],
+        }, {
+          "path": "Speech.swift",
+          "target-membership": [
+            "PlainBrush/compile-sources",
+            "PlainBrushWatch/compile-sources",
+          ],
         },
       ],
     }, {

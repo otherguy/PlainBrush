@@ -23,6 +23,8 @@
 - App on a simulator: `xcode-runner xcode build --sim <task> -project PlainBrush.xcodeproj -scheme PlainBrush`.
 - 3D models: change `Models3D/*.sculta`, then run `Models3D/build.sh`, which writes `App/Models/`. The number of `tufts`
   parts of a head must be the number of its colours in `App/HeadLook.swift`.
+- The App Store page says that the app supports VoiceOver, Voice Control (iPhone), Larger Text, Differentiate Without Color
+  Alone, Sufficient Contrast and Reduced Motion. Check a new or changed view against each of them.
 - Real toothbrush: `probe/build.sh`, then `probe/run.sh dump` or `probe/run.sh monitor`. `monitor` runs the code of the
   app.
 

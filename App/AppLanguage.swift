@@ -11,7 +11,11 @@ private struct ChosenLanguage: ViewModifier {
 
     func body(content: Content) -> some View {
         content.transformEnvironment(\.locale) { locale in
-            if !language.isEmpty { locale = Locale(languageCode: .init(language), languageRegion: locale.region) }
+            guard !language.isEmpty else { return }
+            var chosen = Locale.Components(languageCode: .init(language), languageRegion: locale.region)
+            // The user sets 12 or 24 hours in iOS, for all languages.
+            chosen.hourCycle = locale.hourCycle
+            locale = Locale(components: chosen)
         }
     }
 }
@@ -38,14 +42,5 @@ struct LanguagePicker: View {
     private static func flag(of language: String) -> String {
         let region = Locale.Language(identifier: Locale.Language(identifier: language).maximalIdentifier).region?.identifier ?? ""
         return String(String.UnicodeScalarView(region.unicodeScalars.compactMap { Unicode.Scalar($0.value + 0x1F1A5) }))
-    }
-}
-
-extension LocalizedStringResource {
-    /// The text for a place that takes no `Text`, in the language of a view.
-    func string(in locale: Locale) -> String {
-        var resource = self
-        resource.locale = locale
-        return String(localized: resource)
     }
 }

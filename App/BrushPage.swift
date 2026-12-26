@@ -214,6 +214,8 @@ private struct ConnectionLabel: View {
     let connection: BrushPage.Connection
     let loadingProgress: Double?
 
+    @Environment(\.locale) private var locale
+
     var body: some View {
         VStack(spacing: 2) {
             if let loadingProgress {
@@ -221,7 +223,8 @@ private struct ConnectionLabel: View {
                     .tint(.fresh)
                     .frame(maxWidth: 220)
             } else {
-                label.font(.subheadline.weight(.medium))
+                Label(state.text, systemImage: state.symbol)
+                    .font(.subheadline.weight(.medium))
                 if case let .searching(date?) = connection {
                     Text("Last connected \(.currentDate, format: .reference(to: date))")
                         .font(.footnote)
@@ -230,16 +233,23 @@ private struct ConnectionLabel: View {
             }
         }
         .multilineTextAlignment(.center)
+        // So that the user hears that the app has found the brush. A page that is not on the screen can only get the last two states.
+        .onChange(of: connection) {
+            switch connection {
+            case .connected, .bluetoothOff, .unsupported, .demo: state.text.announce(in: locale)
+            case .searching, .notAllowed: break
+            }
+        }
     }
 
-    private var label: Label<Text, Image> {
+    private var state: (text: LocalizedStringResource, symbol: String) {
         switch connection {
-        case .demo: Label("Demo brush", systemImage: "sparkles")
-        case .connected: Label("Connected", systemImage: "checkmark.circle.fill")
-        case .bluetoothOff: Label("Turn on Bluetooth to connect to your brush", systemImage: "exclamationmark.triangle.fill")
-        case .unsupported: Label("This device has no Bluetooth", systemImage: "exclamationmark.triangle.fill")
-        case .searching: Label("Pick up your brush to connect", systemImage: "antenna.radiowaves.left.and.right")
-        case .notAllowed: Label("iOS no longer allows this brush. Add it again.", systemImage: "exclamationmark.triangle.fill")
+        case .demo: ("Demo brush", "sparkles")
+        case .connected: ("Connected", "checkmark.circle.fill")
+        case .bluetoothOff: ("Turn on Bluetooth to connect to your brush", "exclamationmark.triangle.fill")
+        case .unsupported: ("This device has no Bluetooth", "exclamationmark.triangle.fill")
+        case .searching: ("Pick up your brush to connect", "antenna.radiowaves.left.and.right")
+        case .notAllowed: ("iOS no longer allows this brush. Add it again.", "exclamationmark.triangle.fill")
         }
     }
 }
