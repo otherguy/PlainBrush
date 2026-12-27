@@ -67,6 +67,29 @@ struct HandleReadingTests {
         #expect(!HandleReading.diamondClean9000([.handleState: "01"]).hasStoredAllSessions)
     }
 
+    /// The messages that the handle sent within 0.1 s at the end of a routine, and after a pause that got no second start.
+    @Test func remembersACompleteRoutineUntilTheNextOne() {
+        var reading = HandleReading.diamondClean9000([.handleState: "02", .routineState: "01"])
+        #expect(!reading.hasCompletedRoutine)
+        let end: [(CharacteristicID, String)] = [
+            (.routineState, "03"), (.routineState, "00"), (.elapsed, "0000"), (.handleState, "01")
+        ]
+        for (id, value) in end {
+            reading.apply(Data(hex: value), from: id)
+            #expect(reading.hasCompletedRoutine)
+        }
+        for routineState in ["01", "02", "04", "00"] {
+            reading.apply(Data(hex: routineState), from: .routineState)
+            #expect(!reading.hasCompletedRoutine)
+        }
+    }
+
+    @Test func forgetsACompleteRoutineAtTheEndOfTheConnection() {
+        var reading = HandleReading.diamondClean9000([.routineState: "03"])
+        reading.endConnection()
+        #expect(!reading.hasCompletedRoutine)
+    }
+
     @Test func aWornOutHeadHasNoSessionsLeft() throws {
         let head = try #require(BrushHead(
             chipID: Data([1]), kind: .clean, ringID: 1, useSeconds: 30000, limitSeconds: 21600

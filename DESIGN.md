@@ -235,7 +235,8 @@ a new brush, and all sessions. With several brushes, the pages are side by side,
 4. The streak card, which ends at the lower edge of the screen. The history starts below that edge.
 
 **During a brushing**, the timer replaces the bristle ring in the same place, and the last brushing goes away. The
-brush, the battery and the mode stay.
+brush, the battery and the mode stay. After a complete brushing, the star stands there for 3.5 seconds, and then the
+bristle ring comes back.
 
 **iPhone Duo, open.** Two columns, side by side or one above the other: the brush and its values in the first one, the
 streak and the history in the second one. They keep their distance from the fold.
@@ -243,8 +244,8 @@ streak and the history in the second one. They keep their distance from the fold
 **Large text.** From the first accessibility size on, the values go below the brush, and the seven days of the streak
 become a list. The section on accessibility has the details.
 
-**Apple Watch.** One view at a time: the timer during a brushing, the list of values at other times, or how to connect
-the brush.
+**Apple Watch.** One view at a time: the timer during a brushing, the star after a complete one, the list of values at
+other times, or how to connect the brush.
 
 **Website.** The content is up to 1120 px wide, with a side margin of 20 to 56 px. A text line has at most 62
 characters. The space above a section is 96 px, or 64 px on a phone.
@@ -305,6 +306,18 @@ motion:
     duration: 1200ms
     delay: 0ms
     timingFunction: ease-in-out
+  star-shape:
+    duration: 600ms
+    delay: 300ms
+    timingFunction: ease-out
+  star-check:
+    duration: 300ms
+    delay: 600ms
+    timingFunction: ease-out
+  star-bristles:
+    duration: 1300ms
+    delay: 700ms
+    timingFunction: ease-out
 ```
 
 The page is still, and only the brush floats.
@@ -317,14 +330,17 @@ The page is still, and only the brush floats.
 - **New state.** The ring, the timer and the label of the connection change with `state-change`. A brush head comes off
   upwards, and the next one comes down onto the handle, in the same time.
 - **Timer.** The arc moves for the whole second, and the digits fade into the next ones for the same time.
+- **Star.** The arcs of the timer close to a circle, which springs into the star in `star-shape` (bounce 0.4). The
+  check mark draws itself in `star-check`. In `star-bristles`, seven loose bristles fly away from the star like
+  confetti. They turn, fall a little and disappear.
 - **Numbers** of the streak and of the sessions left roll to their new value.
 
 **Touch.** The iPhone gives a warning vibration when the pressure becomes too high, and the watch taps the wrist. The
 app has no other haptic feedback.
 
-**Reduce Motion.** The brush stands still, does not follow a drag, and changes its head without an animation. Its battery
-light is steady on the charger. The brush on the website stands still too. When the wrist is down, the timer on the watch
-does not animate.
+**Reduce Motion.** The brush stands still, does not follow a drag, and changes its head without an animation. Its
+battery light is steady on the charger. The star is complete from the start and has no loose bristles. The brush on the
+website stands still too. When the wrist is down, the timer and the star on the watch do not animate.
 
 ## Voice & Content Strategy
 
@@ -500,6 +516,14 @@ between the round ends. The filled arcs are teal, and all of them become orange 
 words below the ring say the same: "Pressure is good" with a check mark, or "Press less" with a triangle. The ring
 always keeps its size and its place.
 
+### Star
+
+`@Shared/BrushingStage.swift`, on the iPhone and on the watch. The sign that a brushing is complete, in the place of
+the timer. A star with ten round tips has a check mark in it. It is teal, because green is only for a complete day, and
+its line is as wide as the line of the timer. The text below it is "Brushing complete".
+
+The handle decides what is complete. After an early stop, the bristle ring comes back without a star.
+
 ### Values
 
 `@Shared/HandleValues.swift`. A symbol in teal, the name of the value in a small text, and the value below it. The
@@ -646,7 +670,8 @@ The App Store page names six features. Each new view must support them:
 - **Don't** add a dark mode, a second accent color, a shadow or another gradient to the interface.
 - **Don't** set text in `pressure`, `used` or `complete`.
 - **Don't** use orange for decoration, or red for a bad result.
-- **Don't** add points, awards or notifications. The streak is a count and not a game.
+- **Don't** add points, awards or notifications. The streak is a count and not a game, and the star is the same after each
+  complete brushing.
 - **Don't** use a Philips logo, a product picture or a brand name in the app name, the icon or the store texts.
 - **Don't** load a font, a script or a picture from another host. The website says that it does not, and the app has no
   network access.

@@ -6,7 +6,8 @@ public struct DemoBrush: Sendable {
     /// The newest session first, one in the evening and one in the morning of each day.
     public let sessions: [StoredSession]
 
-    /// Without a ring ID, no head is attached. With a number of elapsed seconds, a brushing of two minutes is in progress.
+    /// Without a ring ID, no head is attached. With a number of elapsed seconds, a brushing is in progress, and from 120 on it is
+    /// complete.
     public init(
         ringID: Int? = 10, battery: Int = 82, sessionCount: Int = 26, elapsed: Int? = nil, hasTooMuchPressure: Bool = false,
         now: Date = .now
@@ -38,7 +39,9 @@ public struct DemoBrush: Sendable {
         ] as [(CharacteristicID, Data)] {
             reading.apply(value, from: id)
         }
-        if let elapsed {
+        if let elapsed, elapsed >= 120 {
+            reading.apply(Data([UInt8(RoutineState.complete.rawValue)]), from: .routineState)
+        } else if let elapsed {
             reading.state = .running
             reading.elapsed = elapsed
             reading.target = 120

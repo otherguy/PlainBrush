@@ -146,17 +146,17 @@ struct BrushPage: View {
         let isSideBySide = hasTwoColumns && firstScreen.size.width > firstScreen.size.height && !typeSize.isAccessibilitySize
         let layout = isSideBySide ? AnyLayout(HStackLayout(spacing: 24)) : AnyLayout(VStackLayout(spacing: 12))
         return layout {
-            VStack(spacing: 12) {
-                if reading.isBrushing {
-                    RoutineRing(reading: reading)
-                        .sensoryFeedback(.warning, trigger: reading.pressure?.isTooHigh == true) { _, isTooHigh in isTooHigh }
-                } else if let head = reading.head {
-                    BristleRing(head: head, sessions: sessions)
-                    HeadLabel(head: head, handle: reading)
+            BrushingStage(reading: reading) {
+                if let head = reading.head {
+                    VStack(spacing: 12) {
+                        BristleRing(head: head, sessions: sessions)
+                        HeadLabel(head: head, handle: reading)
+                    }
                 } else {
                     EmptyRing(hasNoHead: reading.hasNoHead)
                 }
             }
+            .sensoryFeedback(.warning, trigger: reading.pressure?.isTooHigh == true) { _, isTooHigh in isTooHigh }
             if !isSideBySide { Spacer(minLength: 4) }
             HandleValues(reading: reading, lastSession: reading.isBrushing ? nil : sessions.first, isLarge: true)
         }

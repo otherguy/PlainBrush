@@ -45,6 +45,8 @@ public struct HandleReading: Codable, Equatable, Sendable {
     public var newestSession: Int?
     var modeNumber: Int?
     var routineID: Int?
+    /// The handle keeps the end of a routine for only 0.03 s, and then it is idle.
+    private var lastNonIdleState: RoutineState?
     private var headValues: [CharacteristicID: Data] = [:]
 
     public init() {}
@@ -52,6 +54,9 @@ public struct HandleReading: Codable, Equatable, Sendable {
     public var model: BrushModel? { modelNumber.map(BrushModel.numbered) }
     public var mode: BrushingMode? { model?.mode(number: modeNumber, routineID: routineID) }
     public var isBrushing: Bool { state == .running }
+
+    /// True from the end of a complete routine until the start of the next one. A routine that the user ends early is not complete.
+    public var hasCompletedRoutine: Bool { lastNonIdleState == .complete }
 
     /// The handle stores a session after the routine, about 30 s after an early stop. Until then its clock must not
     /// change, because the start of the session is a value of that clock.
@@ -105,6 +110,7 @@ public struct HandleReading: Codable, Equatable, Sendable {
         newestSession = nil
         state = nil
         routineState = nil
+        lastNonIdleState = nil
         elapsed = nil
         pressure = nil
     }
@@ -118,7 +124,9 @@ public struct HandleReading: Codable, Equatable, Sendable {
         case .handleState:
             state = data.number.flatMap(HandleState.init)
             if !isBrushing { pressure = nil }
-        case .routineState: routineState = data.number.flatMap(RoutineState.init)
+        case .routineState:
+            routineState = data.number.flatMap(RoutineState.init)
+            if routineState != .idle { lastNonIdleState = routineState }
         case .intensity: intensity = data.number.flatMap(Intensity.init)
         case .elapsed: elapsed = data.number
         case .target: target = data.number

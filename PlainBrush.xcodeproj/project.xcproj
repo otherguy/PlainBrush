@@ -95,6 +95,12 @@
       "path": "Shared",
       "children": [
         {
+          "path": "BrushingStage.swift",
+          "target-membership": [
+            "PlainBrush/compile-sources",
+            "PlainBrushWatch/compile-sources",
+          ],
+        }, {
           "path": "HandleValues.swift",
           "target-membership": [
             "PlainBrush/compile-sources",

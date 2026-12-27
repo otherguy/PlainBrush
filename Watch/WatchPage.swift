@@ -67,17 +67,12 @@ struct WatchPage: View {
     }
 }
 
-/// The timer during a brushing, or else the values of the handle.
+/// The timer during a brushing, the star after a complete one, or else the values of the handle.
 private struct LiveValues: View {
     let reading: HandleReading
 
     var body: some View {
-        if reading.isBrushing {
-            // A second line of large text would leave no room for the time in the ring.
-            RoutineRing(reading: reading, lineWidth: 9)
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-        } else {
+        BrushingStage(reading: reading, lineWidth: 9) {
             ScrollView { HandleValues(reading: reading, showsHead: true).padding(.horizontal) }
         }
     }
@@ -90,9 +85,7 @@ private struct DemoValues: View {
     var body: some View {
         TimelineView(.periodic(from: start, by: 1)) { timeline in
             let elapsed = Int(timeline.date.timeIntervalSince(start).rounded())
-            LiveValues(
-                reading: DemoBrush(elapsed: elapsed < 120 ? elapsed : nil, hasTooMuchPressure: (12 ..< 16).contains(elapsed % 40)).reading
-            )
+            LiveValues(reading: DemoBrush(elapsed: elapsed, hasTooMuchPressure: (12 ..< 16).contains(elapsed % 40)).reading)
         }
     }
 }
