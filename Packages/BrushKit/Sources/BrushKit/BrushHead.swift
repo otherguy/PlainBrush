@@ -68,18 +68,21 @@ public struct HeadProduct: Equatable, Sendable {
     ]
 }
 
-/// A brush head with a chip, and how long it was used.
+/// A brush head, and how long it was used.
 public struct BrushHead: Equatable, Sendable {
     /// A routine of the usual length, which the count of remaining sessions is based on.
     public static let sessionSeconds = 120
     /// The limit of all known heads. `docs/PROTOCOL.md` names the source.
     static let usualLimitSeconds = 21600
 
+    /// Empty when the handle counts the use without a chip.
     public let chipID: Data
     public let kind: HeadKind?
     public let ringID: Int?
     public let useSeconds: Int
     public let limitSeconds: Int
+    /// The days until the handle asks for a new head, also when the user does not brush. Only an Oral-B counts them.
+    private let daysUntilReminder: Int?
 
     /// Returns nil for a chip ID of zeros, which the handle reports when it reads no chip.
     public init?(chipID: Data, kind: HeadKind?, ringID: Int?, useSeconds: Int, limitSeconds: Int) {
@@ -89,6 +92,21 @@ public struct BrushHead: Equatable, Sendable {
         self.ringID = ringID
         self.useSeconds = useSeconds
         self.limitSeconds = limitSeconds
+        daysUntilReminder = nil
+    }
+
+    /// Reads the reminder of an Oral-B, which knows no product. Returns nil when the user turned it off.
+    init?(oralBReminder reminder: Data) {
+        // 254 is a reminder in an interval, and nobody knows what its numbers mean.
+        guard let state = reminder.first, state < 254, let days = reminder.littleEndian(1 ..< 3), days != 0xFFFF,
+              let secondsLeft = reminder.littleEndian(3 ..< 5), secondsLeft != 0xFFFF else { return nil }
+        chipID = Data()
+        kind = nil
+        ringID = nil
+        // The app of the brand starts with the same six hours as a Sonicare.
+        limitSeconds = max(Self.usualLimitSeconds, secondsLeft)
+        useSeconds = limitSeconds - secondsLeft
+        daysUntilReminder = days
     }
 
     public var product: HeadProduct? { ringID.flatMap { HeadProduct.byRingID[$0] } }
@@ -99,12 +117,24 @@ public struct BrushHead: Equatable, Sendable {
     public var wear: Double { limitSeconds > 0 ? min(1, Double(useSeconds) / Double(limitSeconds)) : 0 }
 
     public var sessionsLeft: Int { max(0, limitSeconds - useSeconds) / Self.sessionSeconds }
-    public var isWornOutSoon: Bool { sessionsLeft <= 30 }
+    public var isWornOutSoon: Bool { sessionsLeft <= 30 || (daysUntilReminder ?? .max) <= 14 }
     public var sessionLimit: Int { limitSeconds / Self.sessionSeconds }
+
+    /// The sessions that wore this head, out of all sessions with the newest first. An Oral-B does not say which head it has, so
+    /// these are as many of the newest ones as fit in the use of the head.
+    public func sessions(outOf all: [StoredSession]) -> [StoredSession] {
+        guard chipID.isEmpty else { return all.filter { $0.head?.chipID == chipID } }
+        var rest = useSeconds
+        return Array(all.prefix { session in
+            rest -= session.duration
+            return rest >= 0
+        })
+    }
 
     /// The time until the limit in days, weeks or months, or nil when too little is known to tell.
     public func timeLeft(after sessions: [StoredSession], now: Date = .now) -> DateComponents? {
-        guard sessionsLeft > 0, let days = daysLeft(after: sessions, now: now) else { return nil }
+        let ends = [daysLeft(after: sessions, now: now), daysUntilReminder.map(Double.init)].compactMap(\.self)
+        guard sessionsLeft > 0, daysUntilReminder != 0, let days = ends.min() else { return nil }
         return switch days {
         case ..<14: DateComponents(day: max(1, Int(days.rounded())))
         case ..<60: DateComponents(weekOfMonth: Int((days / 7).rounded()))

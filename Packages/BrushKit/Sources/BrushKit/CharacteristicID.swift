@@ -38,7 +38,20 @@ public struct CharacteristicID: RawRepresentable, Codable, Hashable, Sendable, E
     public static let headUse: Self = "4290"
     public static let headRing: Self = "42C0"
 
+    /// The Bluetooth address, which stays the same for a handle.
+    static let oralBAddress = oralB("FF01")
+    static let oralBBattery = oralB("FF05")
+    static let oralBClock = oralB("FF22")
+    /// The seconds of each part of a brushing.
+    static let oralBParts = oralB("FF26")
+    static let oralBSession = oralB("FF29")
+    /// The reminder to replace the brush head.
+    static let oralBHead = oralB("FF2D")
+
+    static func oralB(_ digits: String) -> Self { Self(rawValue: "A0F0\(digits)-5047-4D53-8208-4F72616C2D42") }
+
     /// The only values that BrushKit changes: session transfer, sensor stream and clock.
-    /// `4010` and `4082` could start the motor, and the meaning of `4420` is not known for every model.
+    /// `4010` and `4082` could start the motor, and the meaning of `4420` is not known for every model. BrushKit writes nothing
+    /// to an Oral-B, because one of its values also resets the handle.
     static let writable: Set<Self> = [.recordType, .selectedSession, .sessionControl, .sensorMask, .clock]
 }

@@ -12,6 +12,8 @@ public struct HandleHistory: Codable, Equatable, Sendable {
     /// The number of the newest session in the last save. After a reset of its memory, the handle starts again at 1.
     var newestSaved: Int? { sessions.first?.number }
 
+    init(modelNumber: String? = nil) { lastReading.modelNumber = modelNumber }
+
     private enum CodingKeys: String, CodingKey {
         case lastReading = "reading", readAt, loadedAt, sessions
     }
@@ -39,9 +41,18 @@ public struct HandleHistory: Codable, Equatable, Sendable {
         readAt = date
     }
 
-    /// Adds the sessions of one load, the newest first.
-    mutating func add(_ loaded: [StoredSession], loadedAt date: Date?) {
-        sessions.insert(contentsOf: loaded, at: 0)
+    /// Adds the sessions of one load, the newest first. An Oral-B can change its last session after a load, and the new form then
+    /// takes the place of the one before it. Returns true for such a change.
+    @discardableResult
+    mutating func add(_ loaded: [StoredSession], loadedAt date: Date?) -> Bool {
         loadedAt = date
+        guard var oldest = loaded.last, let known = sessions.first, oldest.id == known.id else {
+            sessions.insert(contentsOf: loaded, at: 0)
+            return false
+        }
+        // Each load gives a slightly different date, because the clock of the handle has only seconds.
+        if known.startedAt != nil { (oldest.startedAt, oldest.utcOffset) = (known.startedAt, known.utcOffset) }
+        sessions.replaceSubrange(..<1, with: loaded.dropLast() + [oldest])
+        return oldest != known
     }
 }

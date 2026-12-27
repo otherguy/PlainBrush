@@ -68,6 +68,22 @@ struct ReportTests {
         #expect(!text.contains(value.hex))
     }
 
+    /// The developer must know whether the app can read the last session, but not when the user brushed or for how long.
+    @Test(arguments: [
+        (CapturedOralB.session(), "hidden, 21 bytes, a session"), (Data(repeating: 0x44, count: 23), "hidden, 23 bytes, no session")
+    ])
+    func tellsWhetherAnOralBHasASession(record: Data, answer: String) {
+        let text = BrushRecording(services: [service(.oralBSession)], values: [.oralBSession: record]).text(software: "")
+        #expect(text.contains("\(CharacteristicID.oralBSession) (read, notify): \(answer)\n"))
+    }
+
+    /// The charger of an iO has the same company as the handle, and sends its Bluetooth address.
+    @Test func hidesTheAddressOfACharger() {
+        let data = Data(hex: "dc0008a2000304010102030405060088")
+        let text = BrushRecording(broadcasts: [Broadcast(manufacturerData: data)]).text(software: "")
+        #expect(text.contains("manufacturer data: hidden, 16 bytes"))
+    }
+
     /// A value can repeat what the app hides in another place.
     @Test func hidesARepeatedIdentifier() {
         let broadcast = Broadcast(name: "LFTB01-P-1DEE", manufacturerData: Data(hex: "a6a5a4a3a2a1"))

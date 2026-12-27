@@ -1,0 +1,26 @@
+# Handle of the Oral-B iO 9 and iO 10: 156 mm, with two round buttons and a display in one black oval. The metal collar and the
+# light ring below it are tilted: low at the buttons and high at the back. The front has no logo.
+# Height, radius and distance of the axis to the back, because the back stays straighter than the front towards the shoulder.
+_outline = [(26.2, 11.54, 0), (27.1, 12.03, 0), (28.7, 12.71, 0), (30.7, 13.29, 0), (32.6, 13.68, 0), (37.5, 13.92, 0), (45.2, 14.06, 0), (90.8, 14.06, 0), (107.3, 13.97, 0), (119.9, 13.87, 0), (136.4, 13.77, 0), (148.1, 13.58, 0.08), (156.8, 13.43, 0.14), (161.1, 13.24, 0.21), (165, 12.95, 0.33), (169.4, 12.56, 0.48), (173.3, 11.98, 0.72), (177.2, 11.15, 1.05), (181.5, 10.09, 1.47), (184.9, 9.21, 1.82), (188.8, 8.34, 2.17)]
+def grown(d) = loft([(z, [((r + d) * cos(i * pi / 32), back + (r + d) * sin(i * pi / 32)) for i in range(64)]) for (z, r, back) in _outline], segs=128)
+def front(z) = 0 - 13.6
+def above(z) = box(60, 60, 40, at=(0, 0, 20)) | rot(16, 0, 0) | move(0, 1.7, z)
+# A shape seen from the front, cut out of the front half of the handle.
+def seen(outline) = extrude2d(outline, 2, 24) | rot(90, 0, 0)
+def oval(w, low, high) = seen([(w * cos(i * pi / 32), high - w + w * sin(i * pi / 32)) for i in range(33)] + [(w * cos(i * pi / 32), low + w + w * sin(i * pi / 32)) for i in range(32, 65)])
+_solid = grown(0)
+_glass = grown(0.15)
+_lit = grown(0.35)
+_base = box(60, 60, 32.6) | align_z0(0)
+
+shaft = shaft | move(0, 1.7, 0)
+foot = _solid | intersect(_base)
+body = _solid | cut(_base) | cut(above(177.5))
+halo = _solid | intersect(above(177.5)) | cut(above(181.4))
+collar = _solid | intersect(above(181.4)) | cut(above(184.1))
+panel = oval(8.83, 112.9, 166.7) | intersect(_glass)
+_dot = button(1.7, 121.9)
+def ring(z) = union([bar(0.65, 3, 0, z + 0.6), cyl(3.3, 16, segs=48, axis=y, at=(0, front(z), z)) | cut(cyl(2.65, 20, segs=48, axis=y, at=(0, front(z), z))) | cut(box(2.1, 20, 4, at=(0, front(z), z + 3.4)))])
+buttons = union([button(6.3, 157.8), button(6.3, 121.9)]) | intersect(grown(0.3))
+sign = union([ring(157.8), _dot]) | intersect(_lit)
+battery = cell(139.8) | intersect(grown(0.2))

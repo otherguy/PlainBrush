@@ -46,7 +46,8 @@ struct ContentView: View {
         }
         .preferredColorScheme(.light)
         .task(id: wanted) {
-            if let wanted { await monitor.run(handle: wanted, store: library.store(for: wanted)) }
+            guard let wanted, let brand = accessories.allowed?[wanted] else { return }
+            await monitor.run(handle: wanted, of: brand, store: library.store(for: wanted))
         }
         .task(id: healthWork) {
             guard !healthWork.isEmpty else { return }
@@ -56,7 +57,7 @@ struct ContentView: View {
         // The pairing sheet does not offer a handle that iOS already allows, so each allowed handle gets its page.
         .onChange(of: accessories.allowed) { _, allowed in
             do {
-                try allowed?.forEach(library.add)
+                try allowed?.forEach { try library.add($0.key, of: $0.value) }
             } catch {
                 accessories.added = nil
                 cannotSave = true
@@ -108,7 +109,7 @@ struct ContentView: View {
     }
 
     private func connection(of handle: SavedHandle) -> BrushPage.Connection {
-        if let allowed = accessories.allowed, !allowed.contains(handle.id) { return .notAllowed }
+        if accessories.allowed != nil, !accessories.allows(handle.id) { return .notAllowed }
         guard handle.id == monitor.handle else { return .searching(handle.history.readAt) }
         return switch monitor.status {
         case .connected: .connected

@@ -20,12 +20,16 @@ enum HealthLog {
     static func save(_ handle: SavedHandle, in library: Library) async {
         let sessions = handle.sessionsForHealth
         guard isAllowed, !sessions.isEmpty else { return }
+        let isOralB = handle.history.reading.model?.brand == .oralB
         let samples = sessions.compactMap { session in
             session.startedAt.map { start in
                 HKCategorySample(
                     type: type, value: HKCategoryValue.notApplicable.rawValue, start: start,
                     end: start.addingTimeInterval(TimeInterval(session.duration)),
-                    metadata: [HKMetadataKeySyncIdentifier: identifier(of: session, on: handle), HKMetadataKeySyncVersion: 1]
+                    // An Oral-B can make its last session longer after a load. Apple Health then takes the higher version.
+                    metadata: [
+                        HKMetadataKeySyncIdentifier: identifier(of: session, on: handle), HKMetadataKeySyncVersion: isOralB ? session.duration : 1
+                    ]
                 )
             }
         }

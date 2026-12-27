@@ -14,9 +14,7 @@ struct LibraryTests {
     ) async throws {
         let monitor = BrushMonitor(link: handle, searchInterval: .milliseconds(200))
         let run = Task { await monitor.run(handle: id, store: library.store(for: id)) }
-        let deadline = ContinuousClock.now + .seconds(10)
-        while !isDone(), ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(1)) }
-        #expect(isDone(), "This did not happen within ten seconds.")
+        try await wait(until: isDone)
         try await Task.sleep(for: .milliseconds(50))
         run.cancel()
         await run.value
@@ -142,7 +140,7 @@ struct LibraryTests {
         let library = Library(file: file), handle = SimulatedHandle(sessions: 1)
         handle.notify(.modelNumber, Data(number.utf8))
         try library.add(id)
-        #expect(library[id]?.colors == HandleColor.allCases)
+        #expect(library[id]?.colors == HandleColor.allCases.filter { $0 != .gold })
         try await connect(handle, as: id, in: library) { handle.clockWrites > 0 }
         #expect(library[id]?.colors == colors)
         #expect(library[id]?.color == colors.first)

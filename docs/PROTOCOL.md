@@ -7,6 +7,7 @@ clock. Mode and intensity cannot be set. Motion gave no data. The open points ar
 - **Test date:** 2026-12-25, from a Mac with CoreBluetooth and [the probe](../probe/).
 - **App facts:** second-hand, mostly from public notes whose authors read the official Android app 10.21.1. The
   cross-check below compares them with other sources.
+- **Oral-B iO:** another protocol, which has [its own section](#oral-b-io).
 
 ## What the official app reads
 
@@ -368,6 +369,81 @@ philips_sonicare_ble, [BrushAR][brushar] and [sonicare_ble][irakhlin]. A model w
 - **Another protocol:** the newer models advertise the service `e50ba3c0-af04-4564-92ad-fef019489de6` and exchange JSON
   over a transport with frames. philips_sonicare_ble calls it Condor.
 
+## Oral-B iO
+
+The iPhone app follows an iO with version 8 or later of its protocol, and writes nothing to it. Nobody has tested this
+with a real handle and this app. The layouts come from [oralb-ble][oralb], [oralb-ha][oralbha], the notes of
+[ha-oralb-ble][straf] about the Android app, and [Bürstli][buerstlioralb]. The tests use real broadcasts from
+[toothbrush-card][card]. The watch app and the probe do not know the iO.
+
+### Broadcast
+
+A handle that is awake and not connected broadcasts its live values about once a second. While something is connected to
+it, it broadcasts nothing, and it accepts only one connection. So the app listens, and connects only for a short moment
+when nobody brushes. The data has the company `00DC` and 11 bytes:
+
+| Byte | Meaning |
+| --- | --- |
+| 0 | Version of the protocol. An older one than 8 does not send bytes 9 and 10, and gives a session only after a write |
+| 1 | Model: `30` to `3F` and `A4` to `A7` are an iO. `A2` is the charger iO Sense |
+| 2 | Version of the software |
+| 3 | State: 2 idle, 3 brushing, 4 charging, 8 menu, 9 paused, 10 result |
+| 4 | Flags. The highest bit is too much pressure |
+| 5, 6 | Minutes and seconds of the brushing. An idle handle keeps the last ones |
+| 7 | Mode, see `BrushModel.swift` |
+| 8 | Part of the mouth in the lowest 3 bits |
+| 9 | Series: 1 iO 9, 2 iO 8, 3 iO 7, 4 iO 6, 5 iO 5, 6 iO 4, 16 iO 10 |
+| 10 | Number of parts |
+
+- **Pressure:** the broadcast says only that the pressure is too high. Without the bit, it can also be too low, so the
+  app never says that it is good.
+- **iO 10:** the number 16 comes from a table and not from a broadcast. The pairing does not depend on it. An iO of an
+  unknown series gets the name "iO" and works in the same way.
+- **Gaps:** in a recording, 27 seconds of broadcasts are missing during a brushing. The timer of the app goes on for
+  30 seconds without one.
+
+### Values of a connection
+
+All of them have the base `A0F0xxxx-5047-4D53-8208-4F72616C2D42`.
+
+| Characteristic | Meaning | Layout |
+| --- | --- | --- |
+| `FF01` | Bluetooth address, backwards | 6 bytes. It stands for the serial number |
+| `FF05` | Battery | Percent in the lowest 7 bits of the first byte |
+| `FF22` | Clock | Seconds since 1 January 2000, 4 bytes |
+| `FF26` | Seconds of each part | 8 numbers with 1 or 2 bytes each. An unused one is 0 or has only ones |
+| `FF29` | Last session | See below |
+| `FF2D` | Reminder for a new head | State, days left in 2 bytes, seconds of brushing left in 2 bytes. State 255 is off, 254 an interval |
+
+The app counts the wear of the head from the seconds that are left. The whole use is 6 hours, as for a Sonicare, or more
+if the handle gives more. The handle does not know which head is on it.
+
+### Last session
+
+`FF29` has 21 bytes, and 23 from version 9 of the protocol:
+
+| Bytes | Meaning |
+| --- | --- |
+| 0 to 3 | Start, in seconds since 1 January 2000 |
+| 4, 5 | Number of the session in the lowest 13 bits, and the user in the app of the brand |
+| 6, 7 | Target time in the lowest 13 bits, and the number of parts |
+| 8, 9 | Length in seconds |
+| 10, 11 | Time with too much pressure, in tenths of a second |
+| 19 | Mode |
+| 20 | Battery |
+
+- **Only one session:** an older session needs a write to `FF21`, so the app misses each brushing that a later one
+  replaces before the app connects.
+- **Date:** if no app has set the clock of the handle, the session has no usable date. Then the app takes the time when
+  it saw a brushing of this length end. Without that, the session has no date.
+
+### Never write to an iO without a decision
+
+- **`FF21`:** the channel for commands. It selects a session, but it can also reset the handle.
+- **`FF10`:** unlocks the settings. The notes say that a handle with version 8 needs it before some writes.
+- **`FF22`:** the clock. A write needs a command to `FF21` before it.
+- **`FF81` to `FF83`:** the channel for firmware updates.
+
 ## Reports about other brushes
 
 The app can make a report about a brush that it cannot show. `BrushRecording` waits up to 8 seconds for a broadcast,
@@ -385,9 +461,9 @@ service or a company and one more value:
 | Oclean | Service `8082caa8-41a6-4021-91c6-56f9b954cc18` | Name with "Oclean" | [ha-oclean-integration][oclean] |
 | Laifen | Service `ff01` | Name with "LFTB" | [Laifen notes of Bürstli][laifen] |
 
-None of these four was tested with a real brush. Xiaomi is left out, because most of its brushes encrypt their data with
-a key from the account of the user. A [report about a Xiaomi brush][xiaomi] shows what this means: without the key, it had
-no useful data.
+A report is also the way for an iO with an older protocol. None of these four was tested with a real brush. Xiaomi is
+left out, because most of its brushes encrypt their data with a key from the account of the user. A [report about a
+Xiaomi brush][xiaomi] shows what this means: without the key, it had no useful data.
 
 A report hides the serial number, the system ID, the chip ID, the clock and the sessions of the brands in this table, and
 each value that contains one of them. It also hides the data in a broadcast, except for Oral-B, because Oclean sends its
@@ -410,6 +486,7 @@ The probe refuses to write to all of these.
 - What the official app shows as settings for this model. A screenshot of its settings page answers this.
 - Whether `4420` changes a function on this model.
 - Whether other ring IDs exist. The app asks the user to report an unknown one by email or on GitHub.
+- Whether a real iO sends what the section about it says, above all an iO 10, and how often iOS delivers its broadcasts.
 
 ## Probe
 
@@ -433,6 +510,10 @@ the brush.
 
 [brushar]: https://github.com/flarb/BrushAR
 [oralb]: https://github.com/Bluetooth-Devices/oralb-ble
+[oralbha]: https://github.com/thomasgregg/oralb-ha/blob/main/docs/protocol.md
+[straf]: https://github.com/straficchio/ha-oralb-ble/blob/main/docs/PROTOCOL.md
+[buerstlioralb]: https://github.com/damnms/buerstli/blob/main/docs/ORAL-B.md
+[card]: https://github.com/mtheli/toothbrush-card
 [oclean]: https://github.com/deniskie/ha-oclean-integration
 [xiaomi]: https://github.com/damnms/buerstli/issues/17
 [laifen]: https://github.com/damnms/buerstli/blob/main/docs/LAIFEN.md

@@ -18,6 +18,9 @@ public struct Broadcast: Sendable {
     public var manufacturerData = Data()
     public var serviceData: [CharacteristicID: Data] = [:]
     public var time = ContinuousClock.now
+
+    /// True for an Oral-B that `BrushMonitor` can follow.
+    public var isFromKnownOralB: Bool { OralBBroadcast(manufacturerData) != nil }
 }
 
 public struct HandleService: Sendable {
@@ -52,6 +55,9 @@ public protocol HandleConnection: AnyObject {
     /// Collects the broadcasts of a handle, with repetitions. The result is empty when the handle sleeps or is connected.
     /// With `endsWithFirst`, it returns a moment after the first broadcast.
     func broadcasts(of identifier: UUID, for duration: Duration, endsWithFirst: Bool) async throws -> [Broadcast]
+    /// Calls the closure for each broadcast of a handle, with repetitions, until `stopListening`.
+    func startListening(to identifier: UUID, _ onBroadcast: @escaping (Broadcast) -> Void) throws
+    func stopListening()
     func find(_ identifier: UUID?, timeout: Duration?) async throws
     func connect(timeout: Duration?) async throws
     func disconnect()

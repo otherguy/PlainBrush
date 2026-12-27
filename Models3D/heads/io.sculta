@@ -1,0 +1,22 @@
+# Head of the Oral-B iO: a round brush on a slim neck. Its foot follows the tilted collar of the handle.
+# Height, half width and half depth. The axis is 1.7 mm behind the one of the handle, as its collar.
+_neck = [(177.2, 10.28, 10.28), (181.5, 9.6, 9.6), (185.7, 8.83, 8.83), (189.8, 7.95, 7.95), (193.9, 7.23, 7.23), (198.1, 6.69, 6.69), (202.2, 6.26, 6.21), (206.2, 5.92, 5.82), (214.6, 5.58, 5.43), (222.7, 5.29, 5.04), (231.2, 4.9, 4.66), (239.2, 4.61, 4.37), (247.7, 4.37, 4.17), (253.8, 4.37, 4.17), (257.7, 4.37, 4.17), (260.1, 4.07, 3.98), (261.8, 3.3, 3.3), (262.9, 1.94, 1.94), (263.3, 0.58, 0.58)]
+_centre = 258
+def disc(r, near, far) = cyl(r, far - near, segs=64, axis=y, at=(0, 0 - (near + far) / 2, _centre))
+_slot = union([box(2.4, 2, 5.6, at=(0, 0 - 4.9, 234.9)), cyl(1.2, 2, segs=32, axis=y, at=(0, 0 - 4.9, 237.6)), cyl(1.2, 2, segs=32, axis=y, at=(0, 0 - 4.9, 232.1))])
+neck = column(_neck) | cut(_slot) | add(disc(3.6, 0, 4.6)) | move(0, 1.7, 0) | cut(box(60, 60, 40, at=(0, 0, 0 - 20)) | rot(16, 0, 0) | move(0, 1.7, 184.2))
+plate = union([disc(6.9, 2.6, 5.2), disc(6.4, 5.1, 5.6)])
+
+# Six long tufts around six round ones and one in the middle. Each long tuft has a core of the other colour and turns a little out
+# of the ring.
+def stadium(w, h) = [(h + w * cos(i * pi / 12), w * sin(i * pi / 12)) for i in range(0 - 6, 7)] + [(0 - h + w * cos(i * pi / 12), w * sin(i * pi / 12)) for i in range(6, 19)]
+def long(turn, w, h, near, far) = extrude2d(stadium(w, h), near, far) | rot(0, 0, 14) | move(0, 6.2, 0) | rot(90, 0, 0) | rot(0, turn, 0) | move(0, 0, _centre)
+def rim(turn) = long(turn, 1.35, 1.6, 5.5, 15) | cut(long(turn, 0.6, 1.35, 4, 16))
+def core(turn) = long(turn, 0.6, 1.35, 5.5, 14.6)
+def stud(r, distance, turn, far) = cyl(r, far - 5.5, segs=24, axis=y, at=(distance * sin(turn * pi / 180), 0 - (5.5 + far) / 2, _centre + distance * cos(turn * pi / 180)))
+_even = [0, 120, 240]
+_odd = [60, 180, 300]
+tufts1 = union([rim(t) for t in _odd] + [core(t) for t in _even])
+tufts2 = union([rim(t) for t in _even] + [core(t) for t in _odd])
+tufts3 = union([stud(0.85, 3, 30 + 60 * i, 13.6) for i in range(6)])
+tufts4 = stud(0.95, 0, 0, 13.6)

@@ -1,5 +1,6 @@
 @testable import BrushKit
 import Foundation
+import Testing
 
 /// Answers like a handle whose clock was never set. The captures of an HX991X are the model for the order of its answers.
 @MainActor
@@ -119,6 +120,9 @@ final class SimulatedHandle: HandleConnection {
         return broadcasts
     }
 
+    func startListening(to _: UUID, _: @escaping (Broadcast) -> Void) throws {}
+    func stopListening() {}
+
     func connect(timeout _: Duration?) async throws {
         if refusesConnections || awake <= .zero { throw BrushError.timedOut("connect") }
         isConnected = true
@@ -208,4 +212,12 @@ final class SimulatedHandle: HandleConnection {
         // The handle repeats the number of its newest session after each transfer.
         notify(.newestSession, values[.newestSession]!)
     }
+}
+
+/// Waits until the condition is true, for ten seconds at most.
+@MainActor
+func wait(until isDone: () -> Bool) async throws {
+    let deadline = ContinuousClock.now + .seconds(10)
+    while !isDone(), ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(1)) }
+    #expect(isDone(), "This did not happen within ten seconds.")
 }

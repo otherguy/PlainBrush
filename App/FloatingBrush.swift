@@ -12,8 +12,8 @@ struct FloatingBrush: View {
 
     var body: some View {
         BrushScene(
-            look: HandleLook(reading, color: color), lights: HandleLights(reading), head: reading.head.map(HeadLook.init),
-            drag: drag
+            look: HandleLook(reading, color: color), lights: HandleLights(reading),
+            head: reading.model?.brand == .oralB ? HeadLook(withOralB: color) : reading.head.map(HeadLook.init), drag: drag
         )
         .contentShape(.rect)
         .gesture(DragWhileScrolling(translation: $drag))
@@ -151,7 +151,7 @@ enum BrushPose {
 
 // Several models, in each of their colors.
 #Preview("Handles") {
-    let readings = ["HX960X", "HX962X", "HX999X", "HX6340"].map { number in
+    let readings = ["HX960X", "HX962X", "HX999X", "HX6340", "iO 9", "iO 10"].map { number in
         var reading = DemoBrush(ringID: nil).reading
         reading.modelNumber = number
         return reading

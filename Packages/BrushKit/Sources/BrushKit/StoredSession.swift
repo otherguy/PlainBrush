@@ -105,6 +105,11 @@ public struct StoredSession: Codable, Equatable, Sendable {
     }
 
     public func mode(on model: BrushModel) -> BrushingMode? { model.mode(number: modeNumber, routineID: routineID) }
+
+    mutating func setStart(_ date: Date?) {
+        startedAt = date
+        utcOffset = date.map(TimeZone.current.secondsFromGMT)
+    }
 }
 
 extension StoredSession: Identifiable {
@@ -136,9 +141,7 @@ public extension [StoredSession] {
             let stamp = self[index].clockStamp
             isCurrentRun = isCurrentRun && stamp + self[index].duration <= latestEnd + tolerance
             latestEnd = stamp
-            let start = isCurrentRun ? clock.date(ofStamp: stamp) : clock.date(ofEarlierStamp: stamp)
-            self[index].startedAt = start
-            self[index].utcOffset = start.map(TimeZone.current.secondsFromGMT)
+            self[index].setStart(isCurrentRun ? clock.date(ofStamp: stamp) : clock.date(ofEarlierStamp: stamp))
         }
     }
 }

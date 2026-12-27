@@ -141,9 +141,7 @@ public struct BrushRecording: Sendable {
     /// a whole UUID are of Oral-B and Oclean.
     private static let personal: Set<CharacteristicID> = Set([
         .serialNumber, "2A23", "2A0F", "2A2B", .clock, .headChip, .selectedSession, .sessionData
-    ] + ["FF01", "FF03", "FF22", "FF23", "FF29", "FF2E"].map {
-        CharacteristicID(rawValue: "A0F0\($0)-5047-4D53-8208-4F72616C2D42")
-    } + [
+    ] + ["FF01", "FF03", "FF22", "FF23", "FF29", "FF2E"].map(CharacteristicID.oralB) + [
         "5F78DF94-798C-46F5-990A-855B673FBB86", "5F78DF94-798C-46F5-990A-855B673FBB90", "6C290D2E-1C03-ACA1-AB48-A9B908BAE79E"
     ])
 
@@ -160,6 +158,11 @@ public struct BrushRecording: Sendable {
     }
 
     private func show(_ value: Data, of id: CharacteristicID) -> String {
+        // Whether the app can read the last session of this Oral-B, without the session.
+        if id == .oralBSession {
+            let session = StoredSession(oralB: value, clock: ClockReading(oralB: Data(), at: .now))
+            return Self.hidden(value) + (session == nil ? ", no session" : ", a session")
+        }
         guard !Self.personal.contains(id), !secrets.contains(where: { value.firstRange(of: $0) != nil }) else { return Self.hidden(value) }
         let isText = value.count > 3 && value.allSatisfy { (0x20 ... 0x7E).contains($0) }
         return isText ? "\(value.hex) \"\(value.text)\"" : value.hex
@@ -175,8 +178,9 @@ private extension String {
 }
 
 private extension Broadcast {
-    /// The data of an Oral-B is its live data. Other brands, such as Oclean, send their Bluetooth address there.
-    var hasHiddenData: Bool { !manufacturerData.starts(with: [0xDC, 0x00]) }
+    /// The data of an Oral-B is its live data. Its charger, which sends more, and other brands, such as Oclean, send their Bluetooth
+    /// address there.
+    var hasHiddenData: Bool { !manufacturerData.starts(with: [0xDC, 0x00]) || manufacturerData.count > OralBBroadcast.length }
 
     /// Everything but the name and the time.
     var content: [AnyHashable] { [services, manufacturerData, serviceData] }

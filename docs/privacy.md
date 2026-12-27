@@ -7,7 +7,7 @@ Plain Brush collects no data. The developer gets nothing from the app: no accoun
 The app stores these data on your device only:
 
 - The model, the firmware version, the serial number and the Bluetooth identifier of your toothbrush, and the name and
-  the color that you choose for it
+  the color that you choose for it. An Oral-B gives its Bluetooth address in place of a serial number
 - The last battery level, mode and intensity, and the time of the last connection
 - The brush heads: the number of the chip, the kind and the wear
 - Your brushing sessions: number, date, the difference to UTC, length, target time, mode, intensity and pressure, and how
@@ -35,7 +35,8 @@ you delete the app. You can delete it in the Health app.
 
 The app uses Bluetooth only to connect to your toothbrush: on the iPhone to the one that you choose, on the Apple Watch
 to the one that is switched on near it. It reads the values above, and more values only for a report. The iPhone app also
-sets the clock of the toothbrush, so that your sessions get the correct date. The app does not ask for your location.
+sets the clock of a Sonicare, so that your sessions get the correct date. It changes nothing on an Oral-B. The app does
+not ask for your location.
 
 ## Internet
 

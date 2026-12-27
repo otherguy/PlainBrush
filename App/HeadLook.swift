@@ -10,6 +10,13 @@ struct HeadLook: Hashable {
     let letters: String
     let isBlack: Bool
 
+    /// The head that comes with an iO handle of this colour, because an Oral-B does not say which head it has.
+    init(withOralB color: HandleColor) {
+        isBlack = [.black, .blue, .aqua].contains(color)
+        (letters, plate, model) = ("", nil, "head-io")
+        tufts = isBlack ? [0x2F78C4, 0xEAF1F8, 0x5E9FDD, 0xF4F7FA] : [0x4FA3D6, 0xF1F6F9, 0x35B4CB, 0xF4F7FA]
+    }
+
     init(_ head: BrushHead) {
         let product = head.product
         letters = head.isUnknown ? "?" : product?.letters ?? ""

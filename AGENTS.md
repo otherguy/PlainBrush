@@ -47,15 +47,17 @@
 
 - BrushKit writes only to the characteristics in `CharacteristicID.writable`. Others can start the motor or change the
   handle in a way that nobody has tested. `docs/PROTOCOL.md` lists what is known.
+- An Oral-B gets no write at all. Its command channel can reset the handle, and `docs/PROTOCOL.md` says what else is there.
+- The watch app and the probe work only with a Sonicare: they search for the service that a Sonicare advertises.
 - This repository is public. Captures hold a serial number and a brushing history, so they stay in `captures/`, which
   git ignores. Replace the chip ID and the dates before a record becomes test data.
 - No third-party packages, no network access and no analytics in the app.
 - Texts of the app and the privacy text say "this device", not "iPhone".
 - Czech and Slovak texts speak to the user in the informal form ("tvůj kartáček", "tvoja kefka"), as the German ones do
   with "du". This applies to the app, the watch app, `metadata/` and the App Store pictures.
-- No Philips logo or product picture. No name of a toothbrush brand in the app name, the subtitle, the keywords, the icon
-  or the App Store pictures. The App Store description can name Philips Sonicare, but only to say which models work, and
-  with the sentence that the app is independent.
+- No logo or product picture of Philips or Oral-B. No name of a toothbrush brand in the app name, the subtitle, the
+  keywords, the icon or the App Store pictures. The App Store description can name Philips Sonicare, but only to say
+  which models work, and with the sentence that the app is independent.
 - The App Store texts say "for Kids" only as a part of the model name "Sonicare for Kids" in the list of models. App Review
   guideline 5.1.4 forbids words that make children the main audience of an app outside the Kids category.
 - `App/SupportedBrushesPage.swift`, `README.md` and `docs/index.html` have the same list of brushes, and

@@ -49,7 +49,8 @@ struct RoutineRing: View {
                 // Always the space of both texts. Another width or height moves the ring, and its digits follow a second later.
                 pressureLabel(isTooHigh: false).hidden()
                 pressureLabel(isTooHigh: true).hidden()
-                // The first value comes after the start of the motor, and some models have no pressure sensor.
+                // The first value comes after the start of the motor. Some models have no pressure sensor or only send a value when the
+                // pressure is too high.
                 if reading.pressure != nil { pressureLabel(isTooHigh: isTooHigh) }
             }
         }

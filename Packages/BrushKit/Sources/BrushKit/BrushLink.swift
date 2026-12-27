@@ -19,8 +19,8 @@ public final class BrushLink: NSObject, HandleConnection {
     private var characteristics: [CharacteristicID: CBCharacteristic] = [:]
     private var waiting: [String: CheckedContinuation<Data, any Error>] = [:]
     private var listeners: [UUID: (CharacteristicID, Data) -> Void] = [:]
-    /// The handle whose broadcasts to collect, and the ones so far.
-    private var collection: (handle: UUID, broadcasts: [Broadcast])?
+    /// The handle to listen to, and what to do with its broadcasts.
+    private var listening: (handle: UUID, onBroadcast: (Broadcast) -> Void)?
 
     public var isConnected: Bool { peripheral?.state == .connected }
     /// The selected handle.
@@ -58,23 +58,41 @@ public final class BrushLink: NSObject, HandleConnection {
             central.retrieveConnectedPeripherals(withServices: [Self.advertisedService]).first
         }
         guard peripheral == nil else { return }
-        defer { central.stopScan() }
+        defer { scan() }
         try await perform("find", timeout: timeout) { central.scanForPeripherals(withServices: [Self.advertisedService]) }
     }
 
     public func broadcasts(of identifier: UUID, for duration: Duration, endsWithFirst: Bool) async throws -> [Broadcast] {
-        guard let central else { throw BrushError.notConnected }
-        collection = (identifier, [])
-        defer { collection = nil }
-        central.scanForPeripherals(withServices: nil, options: [CBCentralManagerScanOptionAllowDuplicatesKey: true])
-        defer { central.stopScan() }
+        var broadcasts: [Broadcast] = []
+        try startListening(to: identifier) { broadcasts.append($0) }
+        defer { stopListening() }
         let end = ContinuousClock.now + duration
-        while end > .now, !endsWithFirst || collection?.broadcasts.isEmpty == true {
+        while end > .now, !endsWithFirst || broadcasts.isEmpty {
             try await Task.sleep(until: min(end, .now + .milliseconds(100)))
         }
         // A handle can send its name and its services in two parts, one directly after the other.
         if endsWithFirst { try await Task.sleep(for: .milliseconds(250)) }
-        return collection?.broadcasts ?? []
+        return broadcasts
+    }
+
+    public func startListening(to identifier: UUID, _ onBroadcast: @escaping (Broadcast) -> Void) throws {
+        guard central != nil else { throw BrushError.notConnected }
+        listening = (identifier, onBroadcast)
+        scan()
+    }
+
+    public func stopListening() {
+        listening = nil
+        scan()
+    }
+
+    /// Scans for broadcasts as long as something listens to them.
+    private func scan() {
+        if listening != nil {
+            central?.scanForPeripherals(withServices: nil, options: [CBCentralManagerScanOptionAllowDuplicatesKey: true])
+        } else {
+            central?.stopScan()
+        }
     }
 
     /// Connects and lists all characteristics. Without a timeout it waits until the handle wakes up.
@@ -176,7 +194,10 @@ public final class BrushLink: NSObject, HandleConnection {
 extension BrushLink: @preconcurrency CBCentralManagerDelegate {
     public func centralManagerDidUpdateState(_ central: CBCentralManager) {
         switch central.state {
-        case .poweredOn: finish("power", error: nil)
+        case .poweredOn:
+            // CoreBluetooth ends a scan when Bluetooth turns off or restarts.
+            if listening != nil { scan() }
+            finish("power", error: nil)
         case .unauthorized where CBManager.authorization != .notDetermined: failAll(BrushError.notAllowed)
         case .poweredOff, .resetting:
             // CoreBluetooth drops the connection without a disconnect callback, and the peripheral is no longer valid.
@@ -191,8 +212,8 @@ extension BrushLink: @preconcurrency CBCentralManagerDelegate {
     public func centralManager(
         _: CBCentralManager, didDiscover found: CBPeripheral, advertisementData data: [String: Any], rssi: NSNumber
     ) {
-        if let handle = collection?.handle {
-            if handle == found.identifier { collection?.broadcasts.append(Broadcast(data)) }
+        if let listening {
+            if listening.handle == found.identifier { listening.onBroadcast(Broadcast(data)) }
             return
         }
         guard peripheral == nil, wanted == nil || wanted == found.identifier else { return }

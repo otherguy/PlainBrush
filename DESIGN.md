@@ -529,14 +529,15 @@ Most views have a `#Preview` with their states. Look at it before you change a v
 Never replace the ring with a percent bar or with a filled arc. Without a head, the ring is a grey band with the holes
 of the bristles (`EmptyRing`). The middle says "No brush head attached". Below it is a button with `info.circle`. It
 opens a small text, because the brush can miss a head that is on: "If a head is on, take it off, wait a few seconds and
-push it on again."
+push it on again." An Oral-B iO with its reminder off has the same grey band with "The brush does not count the use of
+its head".
 
 ### Timer
 
 `@Shared/RoutineRing.swift`, on the iPhone and on the watch. One arc for each part of the mouth, with a gap of 3 px
 between the round ends. The filled arcs are teal, and all of them become orange while the pressure is too high. The
-words below the ring say the same: "Pressure is good" with a check mark, or "Press less" with a triangle. The ring
-always keeps its size and its place.
+words below the ring say the same: "Pressure is good" with a check mark, or "Press less" with a triangle. An Oral-B iO
+tells only of too much pressure, so it never has "Pressure is good". The ring always keeps its size and its place.
 
 ### Star
 
@@ -625,6 +626,9 @@ button has a label for VoiceOver.
   The battery light is yellow below 20% and amber below 10%. On the charger, only the battery light is on, and it pulses.
 - **Front:** an HX960X has three names of modes on its panel, and the other ExpertClean handles have four. A Sonicare for
   Kids has a white front without a sticker, because the stickers show drawings of Philips.
+- **Oral-B iO:** one shape for the iO 9 and the iO 10, with a black glass panel, a tilted light ring and a round head. The
+  body has speckles only on the white and the black iO 10. The app does not know which head is on, so it always shows the
+  usual one: black on a black, blue or aqua handle, else white. The panel has the two signs of the buttons and no logo.
 - **Unknown model:** before the first connection, a handle has the shape of the DiamondClean 9000. Aqua and green have the
   shape of the Sonicare for Kids, and white and gold has the shape of the ExpertClean, because only they have these colors.
 - **Default:** the purple DiamondClean 9000 stands for the app on the start page, on the website and in the store. The
@@ -718,7 +722,7 @@ The App Store page names six features. Each new view must support them:
 - **Don't** use orange for decoration, or red for a bad result.
 - **Don't** add points, awards or notifications. The streak is a count and not a game, and the star is the same after each
   complete brushing.
-- **Don't** use a Philips logo or a product picture, or a brand name in the app name, the icon, the subtitle or the App
-  Store pictures. The App Store description can name Philips Sonicare to say which models work.
+- **Don't** use a logo of Philips or Oral-B or a product picture, or a brand name in the app name, the icon, the
+  subtitle or the App Store pictures. The App Store description can name Philips Sonicare to say which models work.
 - **Don't** load a font, a script or a picture from another host. The website says that it does not, and the app has no
   network access.

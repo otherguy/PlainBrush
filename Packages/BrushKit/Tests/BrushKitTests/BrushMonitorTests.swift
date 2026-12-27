@@ -41,12 +41,6 @@ struct BrushMonitorTests {
         await run.value
     }
 
-    private func wait(until isDone: () -> Bool) async throws {
-        let deadline = ContinuousClock.now + .seconds(10)
-        while !isDone(), ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(1)) }
-        #expect(isDone(), "This did not happen within ten seconds.")
-    }
-
     @Test func loadsAllSessionsAndThenSetsTheClockOnce() async throws {
         let handle = SimulatedHandle(sessions: 3)
         try await connect(to: handle, until: { handle.clockWrites > 0 })

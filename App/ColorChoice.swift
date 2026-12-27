@@ -97,6 +97,7 @@ extension HandleColor {
         case .aqua: "Aqua"
         case .green: "Green"
         case .whiteGold: "White and Gold"
+        case .gold: "Gold"
         }
     }
 }

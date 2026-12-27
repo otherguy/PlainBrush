@@ -16,11 +16,11 @@ build() {
   unzip -p "../App/Models/$1.usdz" 2> /dev/null | cmp -s - "$work/$1.usdc" || mv "$work/$1.usdz" ../App/Models/
 }
 
-for handle in diamondclean-9000 diamondclean-smart expertclean kids plain prestige; do
+for handle in diamondclean-9000 diamondclean-smart expertclean io kids plain prestige; do
   cat handles/signs.sculta "handles/$handle.sculta" | build "handle-$handle"
 done
 cat handles/signs.sculta handles/expertclean.sculta handles/expertclean-7300.sculta | build handle-expertclean-7300
-for head in all-in-one diamond gum inter optimal premium round sensitive tongue; do
+for head in all-in-one diamond gum inter io optimal premium round sensitive tongue; do
   cat heads/neck.sculta "heads/$head.sculta" | build "head-$head"
 done
 for head in diamond inter; do

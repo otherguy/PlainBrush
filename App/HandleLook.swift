@@ -31,6 +31,7 @@ struct HandleLook: Hashable {
         case .prestige: "handle-prestige"
         case .expertClean: hasWhitePlus ? "handle-expertclean" : "handle-expertclean-7300"
         case .kids: "handle-kids"
+        case .io9, .io10, .otherIO: "handle-io"
         case .other: "handle-plain"
         }
     }
@@ -38,6 +39,15 @@ struct HandleLook: Hashable {
     /// The colours from the foot to the shoulder of the handle. The parts between them blend.
     var gradient: [(height: CGFloat, color: CGColor)] {
         switch (color, family) {
+        case (.black, .io10): [(0, .hex(0x14171B)), (1, .hex(0x1A1E23))]
+        case (.white, .io10): [(0, .hex(0xE3EAEF)), (1, .hex(0xE9EFF3))]
+        case (.gold, .io10): [(0, .hex(0x978C81)), (1, .hex(0xA3988C))]
+        case (.black, _) where isOralB: [(0, .hex(0x364048)), (1, .hex(0x404B53))]
+        case (.white, _) where isOralB: [(0, .hex(0xE9E9ED)), (1, .hex(0xEEEEF1))]
+        case (.pink, _) where isOralB: [(0, .hex(0xC2A6B0)), (1, .hex(0xCBB1BA))]
+        case (.aqua, _) where isOralB: [(0, .hex(0x8AA8BD)), (1, .hex(0x99B4C6))]
+        case (.blue, _) where isOralB: [(0, .hex(0x243F5E)), (1, .hex(0x2C4A6B))]
+        case (.gold, _): [(0, .hex(0xB7AFA7)), (1, .hex(0xC2BAB2))]
         case (.purple, .kids): [(0, .hex(0x9D9BD2)), (1, .hex(0xA5A3D8))]
         case (.purple, _): [(0, .hex(0x312D3A)), (0.2, .hex(0x352F41)), (0.62, .hex(0x5C3A7A)), (1, .hex(0x7B4797))]
         case (.blue, .diamondCleanSmart): [(0, .hex(0x5E6284)), (1, .hex(0x6C7093))]
@@ -63,13 +73,24 @@ struct HandleLook: Hashable {
         return color == .whiteGold ? [panel, panel] + body : body
     }
 
+    /// The many small dots on the lacquer of an iO 10.
+    var speckles: CGColor? {
+        switch (color, family) {
+        case (.black, .io10): .hex(0xDCE3EA)
+        case (.white, .io10): .hex(0x2B3138)
+        default: nil
+        }
+    }
+
+    private var isOralB: Bool { family.brand == .oralB }
     private var isBright: Bool { [.pink, .white, .champagne, .whiteGold].contains(color) }
 
     /// The colour of the signs that shine. On a bright handle they are dark, so that they stand out. A handle for kids has green
     /// lights.
     var light: CGColor {
         if family == .kids { return .hex(0xB4F02A) }
-        if isBright { return .hex(0x0A1218) }
+        // The signs of an iO are on a black panel.
+        if isBright, !isOralB { return .hex(0x0A1218) }
         return color == .blue && family == .diamondClean9000 ? .hex(0x7FD0F5) : .hex(0xFFFFFF)
     }
 
@@ -79,9 +100,11 @@ struct HandleLook: Hashable {
         return isBright ? .hex(0x6C6A73) : .hex(color == .black ? 0x5E6063 : 0x9A97A3)
     }
 
-    /// The colour of the panel around the buttons of an ExpertClean, and of the white front of a handle for kids.
+    /// The colour of the panel around the buttons of an ExpertClean, of the white front of a handle for kids, and of the black glass
+    /// of an iO.
     var panel: CGColor {
         switch (color, family) {
+        case _ where isOralB: .hex(0x07080A)
         case (_, .kids): .hex(0xF4F5F5)
         case (.pink, _): .hex(0xD9BCC8)
         case (.whiteGold, _): .hex(0xCDBCAE)
@@ -90,7 +113,23 @@ struct HandleLook: Hashable {
     }
 
     /// Nil for buttons with the colour of the body.
-    var buttons: CGColor? { color == .whiteGold && family == .expertClean ? .hex(0xDACBBF) : nil }
+    var buttons: CGColor? {
+        if isOralB { return .hex(0x17191D) }
+        return color == .whiteGold && family == .expertClean ? .hex(0xDACBBF) : nil
+    }
+
+    /// The colour of the metal collar, and of the foot of an iO.
+    var metal: CGColor {
+        guard isOralB else { return .hex(0xE3CFC4) }
+        return switch color {
+        case .black: .hex(family == .io10 ? 0xD5D9DE : 0x59636D)
+        case .blue: .hex(0x4A6A94)
+        default: .hex(0xD5D9DE)
+        }
+    }
+
+    /// The colour of the signs that do not shine.
+    var sign: CGColor { .hex(isOralB ? 0xE8EAED : 0xBFAE9B) }
 
     /// The colour of the battery sign: yellow below 20 %, amber below 10 %.
     func batteryLight(level: Int?) -> CGColor {

@@ -96,8 +96,8 @@ struct SettingsPage: View {
             Text("About").foregroundStyle(.secondaryInk)
         } footer: {
             Text("""
-            Plain Brush is an independent project. It is not affiliated with Philips. Philips and Sonicare are trademarks of \
-            Koninklijke Philips N.V.
+            Plain Brush is an independent project. It is not affiliated with Philips or Procter & Gamble. Philips and Sonicare are \
+            trademarks of Koninklijke Philips N.V. Oral-B is a brand of Procter & Gamble.
             """)
             .foregroundStyle(.secondaryInk)
         }

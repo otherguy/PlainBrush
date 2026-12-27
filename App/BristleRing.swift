@@ -31,7 +31,7 @@ struct BristleRing: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     init(head: BrushHead, sessions: [StoredSession]) {
-        let own = sessions.filter { $0.head?.chipID == head.chipID }.reversed()
+        let own = head.sessions(outOf: sessions).reversed()
         // Two-minute bristles stand for the use that no session of this head explains: a session that the handle no
         // longer keeps or stored without a head, and the extra wear of too much pressure.
         let unexplained = head.useSeconds - own.reduce(0) { $0 + $1.duration }
@@ -122,10 +122,12 @@ struct BristleRing: View {
     }
 }
 
-/// The ring of a handle without a head: the holes of the bristles in a grey band.
+/// The ring of a handle that tells nothing about its head: the holes of the bristles in a grey band.
 struct EmptyRing: View {
-    /// False when the handle has not said yet which head it has.
-    let hasNoHead: Bool
+    enum Reason { case noHead, noReminder }
+
+    /// Nil when the handle has not said yet which head it has.
+    let reason: Reason?
 
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var showsHelp = false
@@ -145,22 +147,21 @@ struct EmptyRing: View {
         .aspectRatio(1, contentMode: .fit)
         .accessibilityHidden(true)
         .overlay {
-            if hasNoHead {
+            if let reason {
                 VStack(spacing: 0) {
-                    Text("No brush head attached")
+                    Text(reason == .noHead ? "No brush head attached" : "The brush does not count the use of its head")
                         .font(.system(.headline, design: .rounded))
                         .multilineTextAlignment(.center)
                         .minimumScaleFactor(0.5)
                         .foregroundStyle(.secondaryInk)
-                    helpButton
+                    helpButton(for: reason)
                 }
                 .padding(46)
             }
         }
     }
 
-    /// The handle can miss a head that is on, and it does not tell this from a removed head.
-    private var helpButton: some View {
+    private func helpButton(for reason: Reason) -> some View {
         Button { showsHelp = true } label: {
             Label("Help with the brush head", systemImage: "info.circle")
                 .labelStyle(.iconOnly)
@@ -172,7 +173,10 @@ struct EmptyRing: View {
         // With the arrow at its top, the popover does not cover the text of the ring.
         .popover(isPresented: $showsHelp, arrowEdge: .top) {
             ScrollView {
-                Text("If a head is on, take it off, wait a few seconds and push it on again. The brush cannot detect a head without a chip.")
+                // The handle can miss a head that is on, and it does not tell this from a removed head.
+                Text(reason == .noHead
+                    ? "If a head is on, take it off, wait a few seconds and push it on again. The brush cannot detect a head without a chip."
+                    : "This brush counts the use of its head only while its reminder for a new head is on. You can start the reminder in the app of the brand.")
                     .font(.subheadline)
                     .foregroundStyle(.ink)
                     .frame(idealWidth: 280, maxWidth: .infinity, alignment: .leading)
@@ -186,7 +190,8 @@ struct EmptyRing: View {
     }
 }
 
-#Preview("No head") { EmptyRing(hasNoHead: true).padding(80).background(.page) }
+#Preview("No head") { EmptyRing(reason: .noHead).padding(80).background(.page) }
+#Preview("No reminder") { EmptyRing(reason: .noReminder).padding(80).background(.page) }
 
 #Preview("New, used, worn") {
     VStack {

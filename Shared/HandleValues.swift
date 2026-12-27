@@ -72,6 +72,14 @@ extension BrushingMode {
         case .deepCleanPlus: "Deep Clean+"
         case .tongueCare: "Tongue Care"
         case .sensitive: "Sensitive"
+        case .dailyClean: "Daily Clean"
+        case .gumCare: "Gum Care"
+        case .whitening: "Whitening"
+        case .intense: "Intense"
+        case .superSensitive: "Super Sensitive"
+        case .tongueClean: "Tongue Clean"
+        case .smartAdapt: "Smart Adapt"
+        case .gentleWhite: "Gentle White"
         }
     }
 }

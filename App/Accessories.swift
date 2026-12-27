@@ -7,8 +7,9 @@ import SwiftUI
 @MainActor
 @Observable
 final class Accessories {
-    /// Nil until iOS has answered. Bluetooth starts only when iOS allows a handle, or else it never gets ready.
-    private(set) var allowed: Set<UUID>?
+    /// The brand of each handle. Nil until iOS has answered. Bluetooth starts only when iOS allows a handle, or else it never gets
+    /// ready.
+    private(set) var allowed: [UUID: HandleBrand]?
     /// The names of the brushes that the user picked for a report, but that this version cannot show. They get no page.
     private(set) var onlyForReports: [UUID: String] = [:]
     /// The handle that the user just added.
@@ -44,16 +45,20 @@ final class Accessories {
             picked = nil
         default: return
         }
+        list()
+    }
+
+    private func list() {
         let brushes = session.accessories.compactMap { brush in brush.bluetoothIdentifier.map { ($0, brush) } }
         let known = Dictionary(brushes) { first, _ in first }
         // A brush that the user removed leaves nothing behind, and a brush that this version can show gets its page.
         let others = known.filter { $0.value.descriptor.bluetoothServiceUUID != BrushLink.advertisedService }
         savedForReports.formIntersection(others.keys.map(\.uuidString))
         onlyForReports = others.filter { savedForReports.contains($0.key.uuidString) }.mapValues(\.displayName)
-        allowed = Set(known.keys).subtracting(onlyForReports.keys)
+        allowed = known.filter { onlyForReports[$0.key] == nil }.mapValues(\.brand)
     }
 
-    func allows(_ handle: UUID) -> Bool { allowed?.contains(handle) == true }
+    func allows(_ handle: UUID) -> Bool { allowed?[handle] != nil }
 
     /// iOS does not say after a restart why the user picked a brush.
     private var savedForReports: Set<String> {
@@ -68,7 +73,28 @@ final class Accessories {
     }
 
     /// Shows the sheet with all handles that are awake and that this version can show.
-    func showPicker() { Task { hasFailed = await !show([Self.sonicare], forReport: false) } }
+    func showPicker() {
+        Task {
+            if await !addReported() { hasFailed = await !show([Self.sonicare] + Self.oralB, forReport: false) }
+        }
+    }
+
+    /// The sheet does not offer a brush that the user picked for a report. Adds an Oral-B out of these that is awake and that this
+    /// version can show. Returns false when there is none.
+    private func addReported() async -> Bool {
+        let link = BrushLink()
+        let brushes = session.accessories.filter { $0.brand == .oralB }.compactMap(\.bluetoothIdentifier)
+        for brush in brushes where onlyForReports[brush] != nil {
+            guard await (try? link.powerOn()) != nil,
+                  let heard = try? await link.broadcasts(of: brush, for: .seconds(3), endsWithFirst: true),
+                  heard.contains(where: \.isFromKnownOralB) else { continue }
+            savedForReports.remove(brush.uuidString)
+            list()
+            added = brush
+            return true
+        }
+        return false
+    }
 
     /// Shows the sheet with all brushes that are awake and of a brand that iOS can find for this app. Returns false when it
     /// fails.
@@ -97,6 +123,18 @@ final class Accessories {
         }
     }
 
+    /// The bytes after the company are the version of the protocol, from 8 to 15, and the model. The charger of an iO has the same
+    /// company, but its model is 162. An older protocol does not have all values, so the sheet offers these handles only for a report.
+    private static var oralB: [ASPickerDisplayItem] {
+        [(0x30, 0xF0), (0xA4, 0xFC)].map { (model: UInt8, mask: UInt8) in
+            item("Oral-B iO", image: UIImage(resource: .toothbrush)) {
+                $0.bluetoothCompanyIdentifier = .oralB
+                $0.bluetoothManufacturerDataBlob = Data([0x08, model])
+                $0.bluetoothManufacturerDataMask = Data([0xF8, mask])
+            }
+        }
+    }
+
     /// `docs/PROTOCOL.md` has the sources of these values.
     private static var others: [ASPickerDisplayItem] {
         let image = UIImage(systemName: "questionmark.circle", withConfiguration: UIImage.SymbolConfiguration(pointSize: 100))!
@@ -108,7 +146,7 @@ final class Accessories {
                 $0.bluetoothNameSubstring = "Sonicare"
             },
             item("Oral-B", image: image) {
-                $0.bluetoothCompanyIdentifier = ASBluetoothCompanyIdentifier(0x00DC)
+                $0.bluetoothCompanyIdentifier = .oralB
                 // The first byte after the company is the version of the protocol, from 1 to 9.
                 $0.bluetoothManufacturerDataBlob = Data([0x00])
                 $0.bluetoothManufacturerDataMask = Data([0xF0])
@@ -130,4 +168,13 @@ final class Accessories {
         describe(descriptor)
         return ASPickerDisplayItem(name: name, productImage: image, descriptor: descriptor)
     }
+}
+
+private extension ASBluetoothCompanyIdentifier {
+    /// Procter & Gamble.
+    static let oralB = Self(0x00DC)
+}
+
+private extension ASAccessory {
+    var brand: HandleBrand { descriptor.bluetoothCompanyIdentifier == .oralB ? .oralB : .sonicare }
 }

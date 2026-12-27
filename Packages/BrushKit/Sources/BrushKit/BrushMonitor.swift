@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// Keeps a connection to one handle, and publishes its values and its stored sessions.
+/// Keeps a connection to one handle, and publishes its values and its stored sessions. It follows an Oral-B by its broadcasts.
 @MainActor
 @Observable
 public final class BrushMonitor {
@@ -20,23 +20,26 @@ public final class BrushMonitor {
         let save: ([StoredSession]) throws -> Void
         /// Gets the values at the start and at the end of each connection.
         let keep: (HandleReading) -> Void
+        /// The values that `keep` got last. The broadcasts of an Oral-B have only a part of its values.
+        let last: () -> HandleReading?
 
         public init(
             newestSaved: @escaping (String) throws -> Int?, save: @escaping ([StoredSession]) throws -> Void,
-            keep: @escaping (HandleReading) -> Void
+            keep: @escaping (HandleReading) -> Void, last: @escaping () -> HandleReading? = { nil }
         ) {
             self.newestSaved = newestSaved
             self.save = save
             self.keep = keep
+            self.last = last
         }
     }
 
     private enum Change { case motor(isRunning: Bool), newestSession }
 
-    public private(set) var status = Status.idle
+    public internal(set) var status = Status.idle
     /// The handle that `status` and `reading` belong to, or nil for any handle.
-    public private(set) var handle: UUID?
-    public private(set) var reading = HandleReading()
+    public internal(set) var handle: UUID?
+    public internal(set) var reading = HandleReading()
     /// The part of the new sessions that is loaded, or nil when no transfer is in progress.
     public private(set) var loadingProgress: Double?
 
@@ -49,11 +52,12 @@ public final class BrushMonitor {
         .part, .intensity, .newestSession
     ] + head
 
-    private let link: any HandleConnection
+    let link: any HandleConnection
     private var connection: Task<Void, Never>?
 
-    /// The time between two looks for a session or a brush head that the handle does not report.
-    private let searchInterval: Duration
+    /// The time between two looks for a session or a brush head that the handle does not report. The times for an Oral-B are
+    /// multiples of it.
+    let searchInterval: Duration
 
     public init(link: any HandleConnection, searchInterval: Duration = .seconds(5)) {
         self.link = link
@@ -61,12 +65,12 @@ public final class BrushMonitor {
     }
 
     /// Connects whenever the handle is awake, until the task is cancelled. A new call ends the one before it.
-    public func run(handle identifier: UUID?, store: Store?) async {
+    public func run(handle identifier: UUID?, of brand: HandleBrand = .sonicare, store: Store?) async {
         let previous = connection
         let current = Task {
             previous?.cancel()
             await previous?.value
-            await stayConnected(to: identifier, store)
+            if brand == .oralB, let identifier { await listen(to: identifier, store) } else { await stayConnected(to: identifier, store) }
         }
         connection = current
         await withTaskCancellationHandler { await current.value } onCancel: { current.cancel() }
@@ -84,18 +88,22 @@ public final class BrushMonitor {
                 try await link.connect(timeout: nil)
                 try await follow(store)
             } catch {
-                switch error as? BrushError {
-                case .bluetoothOff: status = .bluetoothOff
-                case .notAllowed: status = .notAllowed
-                case .unsupported: status = .unsupported
-                default: status = .searching
-                }
+                showStatus(after: error)
             }
             link.disconnect()
             // Without an identifier, the next connection can be to another handle, which does not replace each value.
             if identifier == nil { reading = HandleReading() } else { reading.endConnection() }
             if status == .connected { status = .searching }
             try? await Task.sleep(for: .seconds(1))
+        }
+    }
+
+    func showStatus(after error: any Error) {
+        status = switch error as? BrushError {
+        case .bluetoothOff: .bluetoothOff
+        case .notAllowed: .notAllowed
+        case .unsupported: .unsupported
+        default: .searching
         }
     }
 
@@ -179,14 +187,16 @@ public final class BrushMonitor {
         }
     }
 
+    private func apply(_ value: Data, from id: CharacteristicID) { change { $0.apply(value, from: id) } }
+
     /// Publishes only a changed value, because the page draws itself again after each one.
-    private func apply(_ value: Data, from id: CharacteristicID) {
+    func change(_ change: (inout HandleReading) -> Void) {
         var new = reading
-        new.apply(value, from: id)
+        change(&new)
         if new != reading { reading = new }
     }
 
-    private func refresh(_ ids: [CharacteristicID]) async throws {
+    func refresh(_ ids: [CharacteristicID]) async throws {
         for id in ids where link.has(id) {
             try await whileConnected { await apply(try link.read(id), from: id) }
         }

@@ -22,6 +22,10 @@ struct SupportedBrushesPage: View {
                 row("ExpertClean", "HX960X, HX961X, HX962X, HX969X, HX97XX")
                 row("Prestige 9900", "HX999X")
                 row("Sonicare for Kids", "HX63XX", note: Text("Battery and timer only"))
+                row(
+                    "Oral-B iO Series 9, 10",
+                    note: Text("Newer handles only. The app can load only the last brushing, so open it after each one.")
+                )
             } header: {
                 secondary("Should work")
             } footer: {
@@ -31,7 +35,7 @@ struct SupportedBrushesPage: View {
                 row("Sonicare 6500, 7100", "HX74XX")
                 row("Sonicare for Kids", "HX66XX")
                 row("Next-Generation Prestige", "HX98XX")
-                row("Oral-B, Oclean, Laifen")
+                row("Other Oral-B, Oclean, Laifen")
             } header: {
                 secondary("Not supported yet")
             } footer: {

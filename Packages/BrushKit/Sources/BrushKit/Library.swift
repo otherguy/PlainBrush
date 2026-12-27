@@ -6,10 +6,11 @@ public enum HandleColor: String, CaseIterable, Codable, Sendable {
     case purple, blue, pink, white, black, champagne, aqua, green
     /// White with a gold panel.
     case whiteGold
+    case gold
 }
 
 public extension BrushModel.Family {
-    /// The colours that Philips shows for these handles, or all when they are not known.
+    /// The colours that the brand shows for these handles, or all when they are not known.
     var colors: [HandleColor] {
         switch self {
         case .diamondClean9000: [.purple, .blue, .pink, .white, .black]
@@ -17,6 +18,8 @@ public extension BrushModel.Family {
         case .prestige: [.champagne, .blue, .pink, .black]
         case .expertClean: [.white, .black, .pink, .whiteGold]
         case .kids: [.aqua, .pink, .green, .purple]
+        case .io9, .otherIO: [.black, .white, .pink, .aqua, .blue, .gold]
+        case .io10: [.white, .black, .gold]
         // The other colours belong to the front of one family, and the plain handle of an unknown model has no such front.
         case .other: [.purple, .blue, .pink, .white, .black, .champagne]
         }
@@ -36,12 +39,13 @@ public struct SavedHandle: Codable, Identifiable, Sendable {
     public var color: HandleColor { chosenColor ?? colors[0] }
     /// The colours to choose from. Before the first connection, the model is not known, so the user can pick any colour.
     public var colors: [HandleColor] {
-        let usual = history.reading.model?.family.colors ?? HandleColor.allCases
+        // No Sonicare is gold.
+        let usual = history.reading.model?.family.colors ?? HandleColor.allCases.filter { $0 != .gold }
         guard let chosenColor, !usual.contains(chosenColor) else { return usual }
         return usual + [chosenColor]
     }
 
-    public internal(set) var history = HandleHistory()
+    public internal(set) var history: HandleHistory
     /// How many of the oldest sessions Apple Health has.
     var savedToHealth: Int?
 
@@ -73,9 +77,11 @@ public final class Library {
 
     public subscript(id: UUID) -> SavedHandle? { handles.first { $0.id == id } }
 
-    public func add(_ id: UUID) throws {
+    public func add(_ id: UUID, of brand: HandleBrand = .sonicare) throws {
         guard self[id] == nil else { return }
-        try save { $0.append(SavedHandle(id: id)) }
+        // An Oral-B says in its first broadcast of which series it is. Until then it is just an iO.
+        let history = HandleHistory(modelNumber: brand == .oralB ? "iO" : nil)
+        try save { $0.append(SavedHandle(id: id, history: history)) }
     }
 
     public func setColor(_ color: HandleColor, of id: UUID) throws {
@@ -105,11 +111,20 @@ public final class Library {
                 try self.recognize(id, serialNumber)
                 return self[id]?.history.newestSaved
             },
-            save: { sessions in try self.update(id) { $0.history.add(sessions, loadedAt: .now) } },
+            save: { sessions in
+                try self.update(id) { handle in
+                    let hasChanged = handle.history.add(sessions, loadedAt: .now)
+                    // Apple Health needs the new form of a session that it already has.
+                    if hasChanged, let saved = handle.savedToHealth {
+                        handle.savedToHealth = min(saved, handle.history.sessions.count - sessions.count)
+                    }
+                }
+            },
             keep: { reading in
                 if let serialNumber = reading.serialNumber { try? self.recognize(id, serialNumber) }
                 try? self.update(id) { $0.history.keep(reading, at: .now) }
-            }
+            },
+            last: { self[id]?.history.reading }
         )
     }
 

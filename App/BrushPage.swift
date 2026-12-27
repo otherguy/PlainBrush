@@ -153,7 +153,7 @@ struct BrushPage: View {
                         HeadLabel(head: head, handle: reading)
                     }
                 } else {
-                    EmptyRing(hasNoHead: reading.hasNoHead)
+                    EmptyRing(reason: reading.hasNoHead ? .noHead : reading.hasNoHeadReminder ? .noReminder : nil)
                 }
             }
             .sensoryFeedback(.warning, trigger: reading.pressure?.isTooHigh == true) { _, isTooHigh in isTooHigh }

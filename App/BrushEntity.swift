@@ -137,25 +137,41 @@ enum BrushEntity {
         case "body": surface
         case "buttons": look.buttons.map { material($0, metallic: 0.15, roughness: 0.4, clearcoat: 0.3) } ?? surface
         case "panel" where look.family == .kids: material(look.panel, metallic: 0, roughness: 0.3, clearcoat: 0.4)
+        case "panel" where look.family.brand == .oralB: material(look.panel, metallic: 0, roughness: 0.12, clearcoat: 1)
         case "panel": material(look.panel, metallic: 0.55, roughness: 0.4)
         // The clear foot of a DiamondClean Smart.
         case "ring": material(.hex(0xE8E3EE), metallic: 0, roughness: 0.12, clearcoat: 1)
-        case "sign": material(.hex(0xBFAE9B), metallic: 0.6, roughness: 0.4)
-        default: material(.hex(0xE3CFC4), metallic: 1, roughness: 0.15)
+        case "sign": material(look.sign, metallic: 0.6, roughness: 0.4)
+        // The frosted light ring of an iO, which is off.
+        case "halo": material(.hex(0xD6DAE0), metallic: 0, roughness: 0.45)
+        default: material(look.metal, metallic: 1, roughness: 0.15)
         }
     }
 
     /// The satin surface of the handle. The texture covers the front view of the model.
     private static func surface(_ look: HandleLook, height: Float) async throws -> PhysicallyBasedMaterial {
-        let context = bitmap(width: 4, height: 512)
+        // Speckles need as many pixels in the width as in the height.
+        let context = look.speckles == nil ? bitmap(width: 4, height: 512) : bitmap(width: 256, height: 1536)
         let gradient = CGGradient(
             colorsSpace: context.colorSpace, colors: look.gradient.map(\.color) as CFArray,
             locations: look.gradient.map(\.height)
         )!
         // The gradient ends at the shoulder, which is 18 mm below the top of the shaft.
         context.drawLinearGradient(
-            gradient, start: .zero, end: CGPoint(x: 0, y: 512 * CGFloat(1 - 0.018 / height)), options: .drawsAfterEndLocation
+            gradient, start: .zero, end: CGPoint(x: 0, y: CGFloat(context.height) * CGFloat(1 - 0.018 / height)),
+            options: .drawsAfterEndLocation
         )
+        if let speckles = look.speckles {
+            context.setFillColor(speckles)
+            for _ in 0 ..< 700 {
+                // The picture is flat and the handle is round, so towards the sides the speckles are closer and narrower.
+                let angle = CGFloat.random(in: 0 ... .pi), size = CGFloat.random(in: 1.2 ... 4)
+                context.fillEllipse(in: CGRect(
+                    x: CGFloat(context.width) * (1 + cos(angle)) / 2, y: .random(in: 0 ..< CGFloat(context.height)),
+                    width: size * sin(angle), height: size
+                ))
+            }
+        }
         var surface = material(.hex(0xFFFFFF), metallic: 0.15, roughness: 0.4, clearcoat: 0.3)
         surface.baseColor.texture = try await texture(context)
         return surface

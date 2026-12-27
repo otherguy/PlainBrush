@@ -1582,6 +1582,47 @@
         }
       }
     },
+    "Newer handles only. The app can load only the last brushing, so open it after each one." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur neuere Zahnbürsten. Die App kann nur den letzten Putzvorgang laden, also öffne sie nach jedem Putzen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brosses récentes uniquement. L’app ne peut charger que le dernier brossage : ouvrez-la après chaque brossage."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo cepillos más nuevos. La app solo puede cargar el último cepillado, así que ábrela después de cada uno."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Len novšie kefky. Apka vie načítať len posledné čistenie, preto ju otvor po každom čistení."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jen novější kartáčky. Aplikace umí načíst jen poslední čištění, proto ji otevři po každém čištění."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo spazzolini più recenti. L’app può caricare solo l’ultimo spazzolamento, quindi aprila dopo ognuno."
+          }
+        }
+      }
+    },
     "Battery and timer only" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2533,6 +2574,47 @@
         }
       }
     },
+    "Gold" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gold"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Or"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dorado"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zlatá"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zlatá"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oro"
+          }
+        }
+      }
+    },
     "Green" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2573,6 +2655,38 @@
           }
         }
       }
+    },
+    "Daily Clean" : {
+      "extractionState" : "manual",
+      "shouldTranslate" : false
+    },
+    "Gum Care" : {
+      "extractionState" : "manual",
+      "shouldTranslate" : false
+    },
+    "Whitening" : {
+      "extractionState" : "manual",
+      "shouldTranslate" : false
+    },
+    "Intense" : {
+      "extractionState" : "manual",
+      "shouldTranslate" : false
+    },
+    "Super Sensitive" : {
+      "extractionState" : "manual",
+      "shouldTranslate" : false
+    },
+    "Tongue Clean" : {
+      "extractionState" : "manual",
+      "shouldTranslate" : false
+    },
+    "Smart Adapt" : {
+      "extractionState" : "manual",
+      "shouldTranslate" : false
+    },
+    "Gentle White" : {
+      "extractionState" : "manual",
+      "shouldTranslate" : false
     },
     "Gum Health" : {
       "extractionState" : "manual",
@@ -3316,6 +3430,88 @@
         }
       }
     },
+    "The brush does not count the use of its head" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Zahnbürste zählt die Nutzung des Bürstenkopfs nicht"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La brosse ne compte pas l’usage de sa tête"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El cepillo no cuenta el uso del cabezal"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kefka nepočíta používanie hlavice"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartáček nepočítá používání hlavice"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo spazzolino non conta l’uso della testina"
+          }
+        }
+      }
+    },
+    "This brush counts the use of its head only while its reminder for a new head is on. You can start the reminder in the app of the brand." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Zahnbürste zählt die Nutzung des Bürstenkopfs nur, solange ihre Erinnerung an einen neuen Bürstenkopf eingeschaltet ist. Du kannst die Erinnerung in der App der Marke starten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette brosse ne compte l’usage de sa tête que si son rappel de remplacement est activé. Vous pouvez activer le rappel dans l’app de la marque."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este cepillo solo cuenta el uso del cabezal mientras su recordatorio de cambio está activado. Puedes activar el recordatorio en la app de la marca."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Táto kefka počíta používanie hlavice, len keď má zapnutú pripomienku na novú hlavicu. Pripomienku môžeš zapnúť v apke značky."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento kartáček počítá používání hlavice, jen když má zapnuté připomenutí nové hlavice. Připomenutí můžeš zapnout v aplikaci značky."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo spazzolino conta l’uso della testina solo se il promemoria per cambiarla è attivo. Puoi attivare il promemoria nell’app della marca."
+          }
+        }
+      }
+    },
     "No brush head attached" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3808,43 +4004,43 @@
         }
       }
     },
-    "Plain Brush is an independent project. It is not affiliated with Philips. Philips and Sonicare are trademarks of Koninklijke Philips N.V." : {
+    "Plain Brush is an independent project. It is not affiliated with Philips or Procter & Gamble. Philips and Sonicare are trademarks of Koninklijke Philips N.V. Oral-B is a brand of Procter & Gamble." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plain Brush ist ein unabhängiges Projekt und steht in keiner Verbindung zu Philips. Philips und Sonicare sind Marken von Koninklijke Philips N.V."
+            "value" : "Plain Brush ist ein unabhängiges Projekt und steht in keiner Verbindung zu Philips oder Procter & Gamble. Philips und Sonicare sind Marken von Koninklijke Philips N.V. Oral-B ist eine Marke von Procter & Gamble."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plain Brush est un projet indépendant, sans lien avec Philips. Philips et Sonicare sont des marques de Koninklijke Philips N.V."
+            "value" : "Plain Brush est un projet indépendant, sans lien avec Philips ni Procter & Gamble. Philips et Sonicare sont des marques de Koninklijke Philips N.V. Oral-B est une marque de Procter & Gamble."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plain Brush es un proyecto independiente, sin relación con Philips. Philips y Sonicare son marcas de Koninklijke Philips N.V."
+            "value" : "Plain Brush es un proyecto independiente, sin relación con Philips ni Procter & Gamble. Philips y Sonicare son marcas de Koninklijke Philips N.V. Oral-B es una marca de Procter & Gamble."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plain Brush je nezávislý projekt. Nie je spojený so spoločnosťou Philips. Philips a Sonicare sú ochranné známky spoločnosti Koninklijke Philips N.V."
+            "value" : "Plain Brush je nezávislý projekt. Nie je spojený so spoločnosťami Philips a Procter & Gamble. Philips a Sonicare sú ochranné známky spoločnosti Koninklijke Philips N.V. Oral-B je značka spoločnosti Procter & Gamble."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plain Brush je nezávislý projekt. Není spojený se společností Philips. Philips a Sonicare jsou ochranné známky společnosti Koninklijke Philips N.V."
+            "value" : "Plain Brush je nezávislý projekt. Není spojený se společnostmi Philips a Procter & Gamble. Philips a Sonicare jsou ochranné známky společnosti Koninklijke Philips N.V. Oral-B je značka společnosti Procter & Gamble."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plain Brush è un progetto indipendente e non è affiliato a Philips. Philips e Sonicare sono marchi di Koninklijke Philips N.V."
+            "value" : "Plain Brush è un progetto indipendente e non è affiliato a Philips né a Procter & Gamble. Philips e Sonicare sono marchi di Koninklijke Philips N.V. Oral-B è un marchio di Procter & Gamble."
           }
         }
       }
