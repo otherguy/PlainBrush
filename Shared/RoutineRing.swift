@@ -45,14 +45,12 @@ struct RoutineRing: View {
             .aspectRatio(1, contentMode: .fit)
             // The arc moves and the digits fade for the whole second.
             .animation(isLuminanceReduced ? nil : .linear(duration: 1), value: elapsed)
-            // Some models have no pressure sensor.
-            if reading.pressure != nil {
-                Label(
-                    isTooHigh ? "Press less" : "Pressure is good",
-                    systemImage: isTooHigh ? "exclamationmark.triangle.fill" : "checkmark.circle.fill"
-                )
-                .font(.headline)
-                .foregroundStyle(isTooHigh ? .warning : .fresh)
+            ZStack {
+                // Always the space of both texts. Another width or height moves the ring, and its digits follow a second later.
+                pressureLabel(isTooHigh: false).hidden()
+                pressureLabel(isTooHigh: true).hidden()
+                // The first value comes after the start of the motor, and some models have no pressure sensor.
+                if reading.pressure != nil { pressureLabel(isTooHigh: isTooHigh) }
             }
         }
         .foregroundStyle(.ink)
@@ -68,6 +66,15 @@ struct RoutineRing: View {
             guard isTooHigh, await (try? Task.sleep(for: .seconds(0.5))) != nil else { return }
             LocalizedStringResource("Press less").announce(in: locale)
         }
+    }
+
+    private func pressureLabel(isTooHigh: Bool) -> some View {
+        Label(
+            isTooHigh ? "Press less" : "Pressure is good",
+            systemImage: isTooHigh ? "exclamationmark.triangle.fill" : "checkmark.circle.fill"
+        )
+        .font(.headline)
+        .foregroundStyle(isTooHigh ? .warning : .fresh)
     }
 
     /// The ring of the watch has no space for the words in large text.

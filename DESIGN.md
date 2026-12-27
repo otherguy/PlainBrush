@@ -490,7 +490,8 @@ of the bristles (`EmptyRing`).
 
 `@Shared/RoutineRing.swift`, on the iPhone and on the watch. One arc for each part of the mouth, with a gap of 3 px
 between the round ends. The filled arcs are teal, and all of them become orange while the pressure is too high. The
-words below the ring say the same: "Pressure is good" with a check mark, or "Press less" with a triangle.
+words below the ring say the same: "Pressure is good" with a check mark, or "Press less" with a triangle. The ring
+always keeps its size and its place.
 
 ### Values
 
