@@ -203,8 +203,12 @@ public final class BrushMonitor {
     /// Saves the sessions that are new on the handle, then sets its clock. The clock comes last because the date of a
     /// session follows from the clock that the handle had when it stored the session.
     private func load(_ store: Store?) async throws {
-        guard let store, link.has(.sessionData), let serialNumber = reading.serialNumber, let newest = reading.newestSession
-        else { return }
+        guard let store, link.has(.sessionData), link.has(.recordType), !reading.isBrushing else { return }
+        // The number of the newest session and the count belong to the selected record type (philips_sonicare_ble). A
+        // connection that was lost during a load leaves another type selected.
+        try await link.endMemoryAccess()
+        try await apply(link.read(.newestSession), from: .newestSession)
+        guard let serialNumber = reading.serialNumber, let newest = reading.newestSession else { return }
         let hadStoredAllSessions = reading.hasStoredAllSessions
         let clock = try await link.readClock()
         var newestSaved = try store.newestSaved(serialNumber) ?? 0
@@ -233,6 +237,10 @@ public final class BrushMonitor {
         loadingProgress = 0
         defer { loadingProgress = nil }
         defer { try? await link.endMemoryAccess() }
+        // A full memory drops its oldest sessions, so there can be fewer sessions than numbers.
+        let numbers = newest - newestSaved
+        let kept = await (try? link.read(.sessionCount))?.number ?? 0
+        let total = kept > 0 ? min(kept, numbers) : numbers
         var sessions: [StoredSession] = []
         for number in stride(from: newest, to: newestSaved, by: -1) {
             do {
@@ -240,7 +248,7 @@ public final class BrushMonitor {
                 guard let session = try await link.session(number, clock: clock, while: { !reading.isBrushing }) else { break }
                 sessions.append(session)
             } catch BrushError.unreadable { /* The older sessions can still be fine. */ }
-            loadingProgress = Double(newest - number + 1) / Double(newest - newestSaved)
+            loadingProgress = min(Double(newest - number + 1) / Double(total), 1)
         }
         return sessions
     }

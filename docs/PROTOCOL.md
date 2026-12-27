@@ -88,13 +88,14 @@ reads:
 - **Session clock:** python-sonicare calls it the end time, the Android notes the start time. It is the start.
 - **Sensor mask:** python-sonicare gives pressure as 4 and motion as 1, the Android notes the opposite. Pressure is 1,
   and 4 sends nothing. The app writes 5 (pressure and motion). We tested 4 and 7, not 5.
-- **Pressure time in record type 5:** python-sonicare says that the app multiplies the first counter by 0.33. The unit
+- **Record type 5:** the official app calls it "brush head replacement" (python-sonicare and the Android notes), but it
+  holds the pressure times. python-sonicare says that the official app multiplies the first counter by 0.33. The unit
   here is 0.01 s: 0.20 s stored against 0.21 s live.
+- **`40D2`:** it is a count, as both app studies say, and not the next ID. Public captures of an HX960X and an HX962X
+  have a count far below the newest ID. See [Number of sessions](#number-of-sessions).
 
 ### Not explained yet
 
-- **`40D2`:** both app studies call it the number of stored sessions. Here it was `40D0` + 1 in both reads, with
-  records only for the IDs from 1 to `40D0`. It can also be the next ID. A full session memory would show which.
 - **`4420` bits:** the manual says pressure feedback is on by default, but the value is `00000000`. The Prestige
   meaning of bit `0200` is therefore not confirmed for this model.
 - **Clock:** the Android notes say that the app sets the clock on every connection. This clock did not hold a date, so
@@ -114,6 +115,7 @@ reads:
   charger or turn it on. It also says that a brush on its charging stand is not reachable. Here, a brush that was moved
   on its charger was reachable and connected. Without a movement it goes to sleep soon.
 - No pairing prompt was needed. The Mac then listed the brush as a known device, so it probably paired silently.
+  This agrees with philips_sonicare_ble: ExpertClean, HX991X and HX999X need a pairing, HX992X and HX6340 do not.
 - Subscribe to a characteristic immediately after the connection. Other projects report a disconnect after about 6 s
   without this.
 - macOS gives Bluetooth access per app. The app needs `NSBluetoothAlwaysUsageDescription`.
@@ -124,10 +126,12 @@ All numbers are little-endian. Philips characteristics use the base `477ea600-a2
 
 ### Values
 
-- **Handle state `4010`:** 0 off, 1 standby, 2 running, 3 charging, 4 shutdown, 7 background. Seen: 1, 2, 3, 7.
+- **Handle state `4010`:** 0 off, 1 standby, 2 running, 3 charging, 4 shutdown, 6 validating, 7 background. Seen: 1, 2,
+  3, 7.
   While someone moved the handle on its charger, it changed between 1 and 3 within seconds. The battery value was 2 or 3
   points higher in state 3.
-- **Routine state `4082`:** 0 idle, 1 running, 2 paused, 3 complete, 4 ended early. Seen: all.
+- **Routine state `4082`:** 0 idle, 1 running, 2 paused, 3 complete, 4 ended early. Seen: all. The Android notes also
+  give 5 for a routine that failed. Plain Brush does not know this value, and then it does not set the clock.
 - **Mode `4080`:** 0 Clean (120 s), 1 White+ (160 s), 2 Gum Health (200 s), 3 Deep Clean+ (180 s, or 120 s with an
   app). Seen live and in sessions: all. The IDs in `4022` use other numbers: there, Deep Clean+ is 4.
 - **Intensity `40B0`:** 0 low, 1 medium, 2 high. Seen live: all. It changes while the motor runs.
@@ -163,14 +167,18 @@ values 300 and 310. The highest value without it was 263. Other projects give th
 3. The brush sends a header on `40E0`, then the data on `4100`, then a status on `4110`. Status 0 is complete.
 4. Compare the data with the header. When you are done, write `00` to `40D5`.
 
-The app writes `02` to `4110` to cancel (Android notes). We never sent it.
+The official app writes `02` to `4110` to cancel (Android notes). philips_sonicare_ble does the same after a transfer
+without an answer. It says that the handle otherwise answers no later request, also after a new connection. We never
+sent `02`: all 143 transfers that we recorded ended with a status.
 
 The header has 8 bytes: 0-1 session ID, 2-3 data length, 4-5 always 0, 6-7 checksum. The checksum is CRC-16 with
-polynomial 0x1021 and start value 0xFFFF. Length and checksum leave out byte 0 of the data. They match in all 50
-transfers that were recorded with their header.
+polynomial 0x1021 and start value 0xFFFF. Length and checksum leave out byte 0 of the data. They match in all 101
+transfers that were recorded with their header, and in four public ones of an HX999X.
 
 The newest ID is in `40D0`, and the oldest ID seen is 1. ID 0 gives status 1 without data, so the probe stops at ID 1.
-During a transfer the brush repeats the newest ID. When the brush lists a new session depends on the end of the routine:
+During a transfer the brush repeats the newest ID.
+
+When the brush lists a new session depends on the end of the routine:
 
 - **Full routine (sessions 9 and 10):** `4082` changed to 3 and then, within 30 ms, to 0. The brush reported the new ID
   by itself 60 ms after that. So `4082` is already idle for a moment while the new session is still missing.
@@ -190,11 +198,39 @@ Evidence for these layouts:
 - The clock value is the session start: for session 7 it is within 1 s of the motor start that we saw live.
 - Session 7 has 0.20 s of too much pressure. The live stream showed state 2 for 0.21 s.
 - Session 9 has 5.70 s of too much pressure. The live stream showed state 2 for 5.76 s, in four parts.
-- The three pressure levels add up to the total in all records that were read.
+- The three pressure levels add up to the total in all records that were read. In three public records of an HX999X they
+  add up to the duration, but bytes 8-9 hold another value. Plain Brush does not use these bytes.
 - The motor counter `4040` rose by 61 s during the 61 s session.
 - Session 8, the first after the clock was set, has the Unix time of the motor start, also within 1 s.
 - The brush ended the paused routine and stored session 8 30.4 s after the motor stopped.
 - Record type 8 (session summary) held only zeros for sessions 7 and 8.
+
+The Android notes name the other types: 1 pressure, 2 temperature, 3 motion, 6 gyro compensation, 7 diagnostics, 9 ML
+estimates and 10 summary of the mouth map. We did not read them.
+
+### Number of sessions
+
+`40D2` counts the stored records. Until the memory is full it is `40D0` + 1, although ID 0 has no record. A full memory
+drops its oldest sessions and does not use their IDs again:
+
+| Handle | Newest ID `40D0` | Count `40D2` | Oldest ID, calculated |
+| --- | --- | --- | --- |
+| This brush | 6, 7, 23 | 7, 8, 24 | 0 |
+| HX992X, two HX999X (public) | 484, 245, 50 | 485, 246, 51 | 0 |
+| HX962X (public) | 1353, later 1372 | 458, later 477 | 896 |
+| HX960X (public) | 3773 | 446 | 3328 |
+
+- **The memory probably drops 128 sessions at a time:** 896 and 3328 are multiples of 128, and the count of the HX962X
+  still rose.
+- **`40D0` and `40D2` belong to the record type in `40D5`** (philips_sonicare_ble). A connection that is lost during a
+  load leaves another type selected, so Plain Brush writes `00` to `40D5` at the start of each load and then reads both.
+  On this brush the values are the same for the types 0, 4 and 5.
+- **Not known:** what a write to `40D5` does while the motor runs. In all captures the brush was in state 1, 3 or 7, so
+  Plain Brush starts no load during a brushing. A brushing that starts during a load ends it with one such write.
+- **Plain Brush uses the count only for the progress of a load.** The load ends at the first ID with status 1 and
+  no data, as ID 0 gives here. philips_sonicare_ble reads this answer in the same way: the handle keeps no such record.
+  Nobody has confirmed it for a dropped session. Without an answer, Plain Brush would save nothing of this load.
+- **Time:** a record takes 0.2 s here, so the three records of 446 sessions would take about 4.5 minutes.
 
 ### Brush head wear (BrushSync)
 
@@ -254,6 +290,47 @@ session. The cause is not known. So a new session can also have a small stamp.
 
 An app must read `4050` before it sets the clock. After that, the old offset is lost.
 
+### Color of the handle
+
+There is no known way to read it, so the user selects it in the app.
+
+- **No characteristic is known to hold it.** None of the projects below names one, and neither do the Android notes. The
+  color in `42C0` is the color of the brush head.
+- **The model number hides the variant.** The last letter on the handle probably stands for the color, but the handle
+  sends an X in its place: philips_sonicare_ble has reports of HX991A, HX991B, HX991R and HX991W, and all of them send
+  `HX991X`.
+- **The advertisement has only the name and the service.** This brush sends no manufacturer data.
+- **`4340` is probably the memory chip.** Its last three bytes match the ID of a flash chip in the lists of
+  [Linux][linux] and [flashrom][flashrom]: `c22015` from Macronix (here and in an HX999X) and `ef4015` from Winbond (in
+  an HX960X and in another HX999X).
+- **Not excluded:** the meaning of `4030`, `4330`, `4350`, `4360`, `4410`, `2A50` and `a6510005` is not known. Nothing
+  points to a color: `4030` and `2A50` are the same here and in an HX960X, `4410` is 0 in all public captures, and
+  `4330` is empty here. The unknown values from `4250` to `42A6` are in the service of the brush head.
+- **Serial number:** its first part could name the variant. Only handles of the same model in other colors can show
+  this.
+
+## Other models
+
+Only the HX991X was tested with this app. The rest comes from the Android notes and from the code and the captures of
+philips_sonicare_ble, [BrushAR][brushar] and [sonicare_ble][irakhlin]. A model works only if it advertises the service
+`…0001`, because the app searches for it.
+
+| Models | Expected result |
+| --- | --- |
+| HX991X (DiamondClean 9000) | Works, tested |
+| HX992X, HX993X (DiamondClean Smart) | Should work: same services and same records |
+| HX960X, HX962X (ExpertClean) | Should work, after a pairing. Not confirmed: the end of the load when the memory is full |
+| HX999X, HX9996 (Prestige 9900) | Should work, after a pairing. The mode comes from `4022`, and a change of it is not reported |
+| HX990X, HX961X, HX969X, HX9120 | In the table of the app, but without a report from a user |
+| HX97XX (ExpertClean), other HX99XX (DiamondClean Smart) | Connect as an unknown model. They need a row in `BrushModel` |
+| HX63XX (Sonicare for Kids) | Connects as an unknown model, with live values but without sessions. See below |
+| HX74XX (6500, 7100), HX66XX (Kids), HX98XX (Next-Generation Prestige) | Not found: another protocol |
+
+- **Sonicare for Kids:** a routine has 4 parts, and Plain Brush shows 6. Sessions are in service `…0003`: write the ID
+  to `40E0`, then read `4100`. There is no `40D5`, `4110`, `4082`, sensor or head service.
+- **Another protocol:** the newer models advertise the service `e50ba3c0-af04-4564-92ad-fef019489de6` and exchange JSON
+  over a transport with frames. philips_sonicare_ble calls it Condor.
+
 ## Do not write without a decision
 
 - **`4010`, `4082`:** writable, and they hold the running state. A write could start the motor.
@@ -267,7 +344,7 @@ The probe refuses to write to all of these.
 ## Open points
 
 - Whether the brush sends motion data at all.
-- What the record types 1, 2, 3, 6 and 7 hold on this brush.
+- What the record types 1, 2, 3, 6, 7, 9 and 10 hold on this brush.
 - What the official app shows as settings for this model. A screenshot of its settings page answers this.
 - Whether `4420` changes a function on this model.
 - Whether other ring IDs exist. The app asks the user to report an unknown one by e-mail.
@@ -291,6 +368,10 @@ the brush.
 
 - [philips_sonicare_ble](https://github.com/mtheli/philips_sonicare_ble) (MIT), which lists HX991A as tested
 
+[brushar]: https://github.com/flarb/BrushAR
+[irakhlin]: https://github.com/irakhlin/sonicare_ble
+[linux]: https://github.com/torvalds/linux/blob/master/drivers/mtd/spi-nor/macronix.c
+[flashrom]: https://github.com/flashrom/flashrom/blob/main/include/flashchips.h
 [flipper]: https://github.com/cristyanul/flipper-sonicare
 [reset]: https://github.com/Majklzbastlirny/sonicare-reset
 [store]: https://apps.apple.com/us/app/philips-sonicare/id1047099766

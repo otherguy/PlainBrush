@@ -24,6 +24,7 @@ public struct CharacteristicID: RawRepresentable, Codable, Hashable, Sendable, E
     public static let part: Self = "40A0"
     public static let intensity: Self = "40B0"
     public static let newestSession: Self = "40D0"
+    public static let sessionCount: Self = "40D2"
     public static let recordType: Self = "40D5"
     public static let selectedSession: Self = "40E0"
     public static let sessionData: Self = "4100"

@@ -31,10 +31,13 @@ final class SimulatedHandle: HandleConnection {
     private var listeners: [UUID: (CharacteristicID, Data) -> Void] = [:]
     private var selectedSession = 0
 
-    init(sessions count: Int, state: HandleState = .standby, routine: RoutineState = .idle) {
+    /// `kept` is the number of sessions that a handle with a full memory still has.
+    init(sessions count: Int, kept: Int? = nil, state: HandleState = .standby, routine: RoutineState = .idle) {
         startOfBrushing = 28_000_000 - 40
-        for number in 1 ... count { starts[number] = startOfBrushing - (count - number + 1) * 40000 }
+        for number in count - (kept ?? count) + 1 ... count { starts[number] = startOfBrushing - (count - number + 1) * 40000 }
         values[.newestSession] = .littleEndian(count, bytes: 2)
+        // Until the memory is full, the handle reports one more than its newest number.
+        values[.sessionCount] = .littleEndian(kept ?? (count + 1), bytes: 2)
         values[.handleState] = Data([UInt8(state.rawValue)])
         values[.routineState] = Data([UInt8(routine.rawValue)])
     }
@@ -67,9 +70,14 @@ final class SimulatedHandle: HandleConnection {
         notify(.routineState, Data([0]))
     }
 
+    /// A connection that ends during a load leaves the type of its last record selected.
+    func select(_ type: RecordType) { values[.recordType] = Data([UInt8(type.rawValue)]) }
+
+    var selectedType: RecordType? { values[.recordType]?.number.flatMap(RecordType.init) }
+
     /// Stores the brushing that was in progress at the start of the test, and does not report it.
     func storeSession() {
-        let number = starts.count + 1
+        let number = values[.newestSession]!.number! + 1
         starts[number] = startOfBrushing
         values[.newestSession] = .littleEndian(number, bytes: 2)
     }
@@ -101,7 +109,10 @@ final class SimulatedHandle: HandleConnection {
         try await wait()
         reads[id, default: 0] += 1
         if refused.contains(id) { throw BrushError.timedOut("read \(id)") }
-        return id == .clock ? .littleEndian(clock, bytes: 4) : values[id] ?? Data([0])
+        if id == .clock { return .littleEndian(clock, bytes: 4) }
+        // Both values belong to the selected type, and the handle can keep fewer pressure records than sessions.
+        if [.newestSession, .sessionCount].contains(id), selectedType == .pressure { return Data([2]) }
+        return values[id] ?? Data([0])
     }
 
     func write(_ value: Data, to id: CharacteristicID) async throws {

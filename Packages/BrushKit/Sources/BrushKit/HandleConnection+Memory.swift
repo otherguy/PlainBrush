@@ -38,6 +38,7 @@ public extension HandleConnection {
     }
 
     private func transfer(_ type: RecordType, of session: Int, while isWanted: () -> Bool) async throws -> RecordTransfer {
+        guard isWanted() else { throw BrushError.interrupted }
         try await write(.littleEndian(session, bytes: 2), to: .selectedSession)
         try await write(Data([UInt8(type.rawValue)]), to: .recordType)
         var transfer = RecordTransfer()

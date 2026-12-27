@@ -157,9 +157,9 @@ struct BrushMonitorTests {
             handle.refused = [.serialNumber]
             handle.storeSession()
             handle.disconnect()
-            // The second read is the one after the load.
+            // The third read is the one after the load.
             let reads = handle.reads[.newestSession, default: 0]
-            try await wait { handle.reads[.newestSession, default: 0] == reads + 2 }
+            try await wait { handle.reads[.newestSession, default: 0] == reads + 3 }
         })
         #expect(store.hasDates(for: 1 ... 3))
     }
@@ -182,6 +182,22 @@ struct BrushMonitorTests {
         })
         #expect(store.hasDates(for: 1 ... 5))
         #expect(handle.clockWrites == 1)
+    }
+
+    /// It is not known what a running handle does with this write.
+    @Test func selectsTheRecordsOfTheSessionsOnlyAfterTheBrushing() async throws {
+        let handle = SimulatedHandle(sessions: 5, state: .running, routine: .running)
+        handle.select(.pressure)
+        try await connect(to: handle, until: { store.sessions.count == 5 }, during: {
+            try await wait { handle.isStreaming }
+            handle.stopMotor()
+            handle.startMotor()
+            try await wait { !handle.isStreaming }
+            try await wait { handle.isStreaming }
+            #expect(handle.selectedType == .pressure)
+            handle.stopMotor()
+        })
+        #expect(store.hasDates(for: 1 ... 5))
     }
 
     @Test func findsASessionThatTheHandleStoresAfterAPauseWithoutAReport() async throws {
@@ -242,6 +258,28 @@ struct BrushMonitorTests {
         #expect(monitor.loadingProgress != nil)
         run.cancel()
         await run.value
+    }
+
+    @Test func loadsAllSessionsWhenTheHandleRefusesTheirCount() async throws {
+        let handle = SimulatedHandle(sessions: 3)
+        handle.refused = [.sessionCount]
+        try await connect(to: handle, until: { store.sessions.count == 3 })
+        #expect(store.hasDates(for: 1 ... 3))
+    }
+
+    /// A handle with a full memory drops its oldest sessions, but it does not use their numbers again.
+    @Test(arguments: [RecordType.routine, .pressure])
+    func reachesTheFullProgressWhenTheHandleKeepsOnlyItsLastSessions(selected type: RecordType) async throws {
+        let handle = SimulatedHandle(sessions: 40, kept: 5), monitor = BrushMonitor(link: handle)
+        handle.select(type)
+        var progress: [Double?] = []
+        handle.onRequest = { _ in if progress.last != monitor.loadingProgress { progress.append(monitor.loadingProgress) } }
+        let run = Task { await monitor.run(handle: nil, store: store.closures) }
+        try await wait { !store.sessions.isEmpty }
+        run.cancel()
+        await run.value
+        #expect(store.hasDates(for: 36 ... 40))
+        #expect(progress == [0, 0.2, 0.4, 0.6, 0.8, 1])
     }
 
     @Test func findsAHeadThatTheHandleDoesNotReportLongAfterTheConnectionStarted() async throws {
