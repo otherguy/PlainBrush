@@ -342,13 +342,17 @@ The page is still, and only the brush floats.
 - **Timer on the website.** The scroll moves the timer through a White+ brushing, from 0:00 to 2:40. The pressure is too
   high for a part of it. On a wide screen, this is next to the text about the pressure. Only CSS does this. A browser
   without scroll animations shows 0:47.
+- **Bristle ring on the website.** The scroll wears a new brush head from 180 sessions left to 9. One bristle after the
+  other bends, and the number, the time and the color follow the rules of the app. A browser without scroll animations
+  shows 153.
 
 **Touch.** The iPhone gives a warning vibration when the pressure becomes too high, and the watch taps the wrist. The
 app has no other haptic feedback.
 
 **Reduce Motion.** The brush stands still, does not follow a drag, and changes its head without an animation. Its
 battery light is steady on the charger. The star is complete from the start and has no loose bristles. The brush on the
-website stands still too, and its timer shows 0:47. When the wrist is down, the timer and the star on the watch do not animate.
+website stands still too, its timer shows 0:47, and its ring shows 153. When the wrist is down, the timer and the star
+on the watch do not animate.
 
 ## Voice & Content Strategy
 
