@@ -4,6 +4,10 @@
 
 - A push to `main` is a test release: the Xcode Cloud workflow "Main → TestFlight" archives the app and gives it to the
   internal TestFlight group. Apple does not accept these builds for the App Store.
+- The group "Internal Testing" has access to all builds, but App Store Connect does not always add a new build to it. After
+  a push, check that `asc testflight groups builds list --group-id <group>` shows the build. If it does not, run
+  `asc builds add-groups --build-id <build> --group <group>`. `READY_FOR_BETA_TESTING` means that testers do not get the
+  build yet, and `IN_BETA_TESTING` means that they do.
 - A git tag is an App Store release: the workflow "Tag → App Store" archives the tagged commit. The tag is the version
   without a prefix, for example `1.0.0`, and does not set the version. Set `MARKETING_VERSION` in `project.yml`, push
   `main`, then tag that commit and push the tag.
