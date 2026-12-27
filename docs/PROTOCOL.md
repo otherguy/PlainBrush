@@ -100,7 +100,8 @@ exclude this cause. For an app this means: a connection that stays open in the b
 
 - The brush advertises as `Philips Sonicare` when it is awake. A movement of the handle wakes it, and so does the power
   button, which also starts the motor. philips_sonicare_ble says the same about other models: pick the brush up from the
-  charger or turn it on. It also says that a brush on its charging stand is not reachable.
+  charger or turn it on. It also says that a brush on its charging stand is not reachable. Here, a brush that was moved
+  on its charger was reachable and connected. Without a movement it goes to sleep soon.
 - No pairing prompt was needed. The Mac then listed the brush as a known device, so it probably paired silently.
 - Subscribe to a characteristic immediately after the connection. Other projects report a disconnect after about 6 s
   without this.
@@ -112,7 +113,9 @@ All numbers are little-endian. Philips characteristics use the base `477ea600-a2
 
 ### Values
 
-- **Handle state `4010`:** 0 off, 1 standby, 2 running, 3 charging, 4 shutdown, 7 background. Seen: 1, 2, 7.
+- **Handle state `4010`:** 0 off, 1 standby, 2 running, 3 charging, 4 shutdown, 7 background. Seen: 1, 2, 3, 7.
+  While someone moved the handle on its charger, it changed between 1 and 3 within seconds. The battery value was 2 or 3
+  points higher in state 3.
 - **Routine state `4082`:** 0 idle, 1 running, 2 paused, 3 complete, 4 ended early. Seen: all.
 - **Mode `4080`:** 0 Clean (120 s), 1 White+ (160 s), 2 Gum Health (200 s), 3 Deep Clean+ (180 s). Seen
   live: 0, 1, 2. Seen in sessions: 0, 1, 3. The IDs in `4022` use other numbers: there, Deep Clean+ is 4.

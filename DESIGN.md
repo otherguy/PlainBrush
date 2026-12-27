@@ -496,7 +496,8 @@ words below the ring say the same: "Pressure is good" with a check mark, or "Pre
 
 `@Shared/HandleValues.swift`. A symbol in teal, the name of the value in a small text, and the value below it. The
 symbols stand in a column of 36 px (26 px on the watch), so that all texts start at one edge. The symbol of a battery
-below 20% is in `warning`. On the watch, the list also has the brush head.
+below 20% is in `warning`, but not on the charger. There, the symbol has a bolt and the text says "82%, charging". On the
+watch, the list also has the brush head.
 
 ### Brush head label
 
@@ -543,7 +544,7 @@ button has a label for VoiceOver.
 | Needs attention | `exclamationmark.triangle.fill` |
 | Searching for the brush | `antenna.radiowaves.left.and.right` |
 | Demo | `sparkles` |
-| Battery, mode, last brushing | `battery.75percent` and its other steps, `dial.medium`, `clock` |
+| Battery, mode, last brushing | `battery.75percent` and its other steps, `battery.100percent.bolt` on the charger, `dial.medium`, `clock` |
 | Brush head on the watch | `circle.dotted` |
 | Morning, evening | `sun.max.fill`, `moon.fill` |
 

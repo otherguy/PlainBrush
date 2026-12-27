@@ -15,12 +15,14 @@ struct HandleValues: View {
     var body: some View {
         VStack(alignment: .leading, spacing: isLarge ? 16 : 10) {
             if let battery = reading.battery {
-                // The symbols exist in steps of 25 %.
-                let step = Int((Double(battery) / 25).rounded()) * 25
+                // The symbols exist in steps of 25 %, but with a bolt only for the full battery.
+                let step = Int((Double(battery) / 25).rounded()) * 25, percent = Text(battery, format: .percent)
+                let isCharging = reading.state == .charging
                 // This symbol is wide and filled, so it looks as large as the others in a smaller size.
                 row(
-                    "Battery", Text(battery, format: .percent), symbol: "battery.\(step)percent", largeFont: .title2,
-                    isWarning: battery < 20
+                    "Battery", isCharging ? Text("\(percent), \(Text("charging"))") : percent,
+                    symbol: isCharging ? "battery.100percent.bolt" : "battery.\(step)percent", largeFont: .title2,
+                    isWarning: battery < 20 && !isCharging
                 )
             }
             if let mode = reading.mode {
@@ -85,9 +87,15 @@ extension Intensity {
 }
 
 #Preview {
+    let charging = {
+        var reading = DemoBrush().reading
+        reading.state = .charging
+        return reading
+    }()
     VStack(spacing: 40) {
         HandleValues(reading: DemoBrush().reading, lastSession: DemoBrush().sessions.first, isLarge: true)
         HandleValues(reading: DemoBrush(battery: 9).reading, showsHead: true)
+        HandleValues(reading: charging, showsHead: true)
     }
     .padding()
     .background(.page)
