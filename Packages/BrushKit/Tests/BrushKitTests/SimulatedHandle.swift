@@ -43,7 +43,7 @@ final class SimulatedHandle: HandleConnection {
 
     /// `kept` is the number of sessions that a handle with a full memory still has.
     init(sessions count: Int, kept: Int? = nil, state: HandleState = .standby, routine: RoutineState = .idle) {
-        startOfBrushing = 28_000_000 - 40
+        startOfBrushing = 28_000_000 - 130
         for number in count - (kept ?? count) + 1 ... count { starts[number] = startOfBrushing - (count - number + 1) * 40000 }
         values[.newestSession] = .littleEndian(count, bytes: 2)
         // Until the memory is full, the handle reports one more than its newest number.
@@ -91,6 +91,10 @@ final class SimulatedHandle: HandleConnection {
         starts[number] = startOfBrushing
         values[.newestSession] = .littleEndian(number, bytes: 2)
     }
+
+    /// Moves the start of a stored session on the clock of the handle, or removes its record. The handle does not use the
+    /// number again.
+    func setStart(_ start: Int?, of session: Int) { starts[session] = start }
 
     /// Attaches a head with this ring ID and use, or removes the head.
     func setHead(ringID: Int, use: Int, isReported: Bool = true) {

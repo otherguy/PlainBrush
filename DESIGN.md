@@ -367,7 +367,8 @@ Terms:
 
 States and values:
 
-- **Empty and unknown:** say it, and never guess. "No brush head attached", "Unknown brush head", "Not loaded yet".
+- **Empty and unknown:** say it, and never guess. "No brush head attached", "Unknown brush head", "Date unknown", "Not
+  loaded yet".
 - **Errors:** the title says what did not work, and the text says what to do. "The Brush Was Not Added": "Pick up your
   brush or turn it on, hold it near this device and try again."
 - **Not connected:** show the last known values, and when they were read: "Last connected 3 hours ago".
@@ -557,7 +558,7 @@ A broken streak has no red color and no message.
 `@App/History.swift`. A switch for week or month, a summary in words, a bar chart and the list of sessions. A bar is one
 day with its sessions on top of each other, in teal, or in orange for too much pressure. The chart is 175 px high and
 has about four grid lines. Below it is a legend. A row has the date and the length, and below them the mode and the
-warning.
+warning. A session without a date has a row at its place in the order, but no part in the chart and in the summary.
 
 ### Buttons and forms
 

@@ -139,10 +139,19 @@ struct Probe {
         let model = await BrushModel.numbered(try link.read(.modelNumber).text)
         let clock = try await link.readClock()
         try await link.subscribeToMemory()
+        var sessions: [StoredSession] = []
+        // Also after a lost connection.
+        defer {
+            sessions.setDates(with: clock)
+            for session in sessions { print(summary(of: session, on: model)) }
+        }
         for number in stride(from: newest, to: max(0, newest - count), by: -1) {
             do {
-                guard let session = try await link.session(number, clock: clock) else { break }
-                print(summary(of: session, on: model))
+                if let session = try await link.session(number) {
+                    sessions.append(session)
+                } else {
+                    print("Session \(number): no record")
+                }
             } catch BrushError.unreadable {
                 print("Session \(number): unreadable record")
             }

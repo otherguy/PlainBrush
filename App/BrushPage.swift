@@ -52,7 +52,7 @@ struct BrushPage: View {
         } second: {
             column {
                 streak
-                if hasDates { history }
+                if !sessions.isEmpty { history }
             }
         }
         .background(.page)
@@ -74,7 +74,7 @@ struct BrushPage: View {
             // is below it.
             .frame(minHeight: hasTwoColumns ? max(0, firstScreen.size.height - Self.spacing) : firstScreen.height, alignment: .top)
             .padding(.bottom, hasTwoColumns ? 0 : firstScreen.gap - Self.spacing)
-            if !hasTwoColumns, hasDates { history }
+            if !hasTwoColumns, !sessions.isEmpty { history }
         }
         .onGeometryChange(for: FirstScreen.self) {
             FirstScreen(size: $0.size, bottomInset: $0.safeAreaInsets.bottom)

@@ -6,13 +6,11 @@ public extension HandleConnection {
         for id in [CharacteristicID.selectedSession, .sessionData, .sessionControl] { try await subscribe(id) }
     }
 
-    /// Reads one session with its brush head and pressure. Returns nil when the handle keeps no such session.
+    /// Reads one session with its brush head and pressure, but without its date. Returns nil when the handle keeps no such session.
     /// Throws `interrupted` as soon as `isWanted` returns false.
-    func session(_ number: Int, clock: ClockReading, while isWanted: () -> Bool = { true }) async throws -> StoredSession? {
+    func session(_ number: Int, while isWanted: () -> Bool = { true }) async throws -> StoredSession? {
         guard let routine = try await record(.routine, of: number, while: isWanted) else { return nil }
         guard var session = StoredSession(routine: routine) else { throw BrushError.unreadable(session: number) }
-        session.startedAt = clock.date(ofStamp: session.clockStamp)
-        session.utcOffset = session.startedAt.map(TimeZone.current.secondsFromGMT)
         session.head = try await detail(.head, of: number, while: isWanted).flatMap(StoredSession.HeadUse.init)
         session.pressureSeconds = try await detail(.pressure, of: number, while: isWanted)?.littleEndian(1 ..< 3)
             .map { Double($0) / 100 }

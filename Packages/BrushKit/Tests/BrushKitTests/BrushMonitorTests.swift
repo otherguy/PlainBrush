@@ -280,6 +280,28 @@ struct BrushMonitorTests {
         await run.value
         #expect(store.hasDates(for: 36 ... 40))
         #expect(progress == [0, 0.2, 0.4, 0.6, 0.8, 1])
+        // Three records for each session, and then ten numbers without a record.
+        #expect(handle.requests == 25)
+    }
+
+    /// A handle that was turned off can skip a number.
+    @Test func loadsTheSessionsBeforeNumbersWithoutARecord() async throws {
+        let handle = SimulatedHandle(sessions: 30)
+        let skipped = Array(stride(from: 7, through: 29, by: 2))
+        for number in skipped { handle.setStart(nil, of: number) }
+        try await connect(to: handle, until: { !store.sessions.isEmpty })
+        #expect(store.sessions.map(\.number) == (1 ... 30).reversed().filter { !skipped.contains($0) })
+    }
+
+    /// The clock of a handle that was turned off starts again from 0. Then an older session can start later on this clock than
+    /// the next one, or end later than now.
+    @Test(arguments: [(2, 27_990_000, [3]), (3, 27_999_980, [])])
+    func givesNoDateToSessionsFromBeforeTheClockStartedAgain(session: Int, start: Int, dated: [Int]) async throws {
+        let handle = SimulatedHandle(sessions: 3)
+        handle.setStart(start, of: session)
+        try await connect(to: handle, until: { !store.sessions.isEmpty })
+        #expect(store.sessions.map(\.number) == [3, 2, 1])
+        #expect(store.sessions.filter { $0.startedAt != nil }.map(\.number) == dated)
     }
 
     @Test func findsAHeadThatTheHandleDoesNotReportLongAfterTheConnectionStarted() async throws {

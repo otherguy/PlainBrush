@@ -59,7 +59,7 @@ public struct StoredSession: Codable, Equatable, Sendable {
     /// Seconds with too much pressure.
     public internal(set) var pressureSeconds: Double?
     public var hadTooMuchPressure: Bool { (pressureSeconds ?? 0) > 0 }
-    /// Nil when the clock of the handle was not set at that time.
+    /// Nil when the session is from an earlier run of the clock of the handle that was not set.
     public internal(set) var startedAt: Date?
     /// The seconds from UTC to the time on the clock where the app loaded the session.
     var utcOffset: Int?
@@ -107,6 +107,11 @@ public struct StoredSession: Codable, Equatable, Sendable {
     public func mode(on model: BrushModel) -> BrushingMode? { model.mode(number: modeNumber, routineID: routineID) }
 }
 
+extension StoredSession: Identifiable {
+    /// Unique for a handle. After a reset of its memory, the handle uses the numbers again.
+    public var id: String { "\(number)/\(clockStamp)" }
+}
+
 extension StoredSession.HeadUse {
     /// Reads a record of type 4.
     init?(record: Data) {
@@ -115,6 +120,26 @@ extension StoredSession.HeadUse {
         let chip = Data(record.dropFirst().prefix(7))
         guard !chip.isAllZero else { return nil }
         self.init(chipID: chip, kind: HeadKind(rawValue: kind), ringID: ring, useSeconds: use)
+    }
+}
+
+public extension [StoredSession] {
+    /// Gives the sessions of one load, the newest first, their dates. The clock of a handle that was turned off starts again
+    /// from 0. So a session that ends after the start of the next one, or after now, is from an earlier run of the clock, as are
+    /// all sessions before it. A run that shows no such overlap is not found.
+    mutating func setDates(with clock: ClockReading) {
+        // The start, the length and the clock are rounded, so a session can seem to end a moment after now.
+        let tolerance = 5
+        var latestEnd = clock.handle
+        var isCurrentRun = true
+        for index in indices {
+            let stamp = self[index].clockStamp
+            isCurrentRun = isCurrentRun && stamp + self[index].duration <= latestEnd + tolerance
+            latestEnd = stamp
+            let start = isCurrentRun ? clock.date(ofStamp: stamp) : clock.date(ofEarlierStamp: stamp)
+            self[index].startedAt = start
+            self[index].utcOffset = start.map(TimeZone.current.secondsFromGMT)
+        }
     }
 }
 
@@ -134,5 +159,11 @@ public struct ClockReading: Equatable, Sendable {
         guard stamp <= handle else { return nil }
         let date = Date(timeIntervalSince1970: TimeInterval(stamp) + offset)
         return date >= Self.earliestSession ? date : nil
+    }
+
+    /// Returns nil when the clock was not set in that earlier run, because only a clock that was set counts Unix time.
+    func date(ofEarlierStamp stamp: Int) -> Date? {
+        let date = Date(timeIntervalSince1970: TimeInterval(stamp))
+        return date >= Self.earliestSession && date <= device ? date : nil
     }
 }

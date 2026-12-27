@@ -68,7 +68,10 @@ reads:
 | --- | --- | --- | --- | --- |
 | Before the start | 8 | 48 s, ended early | 120 s | 20 s |
 | 0.4 s before the start | 18 | 120 s | 120 s | Not recorded |
+| At the start, lost after 24 s | 30 | 120 s | 120 s | Not recorded |
+| 8 s after the start | 29 | 120 s | 120 s | Not recorded |
 | 10 s after the start | 19 | 120 s | 120 s | Not recorded |
+| 17 s after the start | 31 | 180 s | 180 s | Not recorded |
 | 133 s after the start | 24 | 180 s | 180 s | 30 s |
 | Not known | 13 | 180 s | 180 s | Not known |
 | None | 3 and 4 | 94 s and 13 s, ended early | 180 s | Not known |
@@ -79,7 +82,8 @@ reads:
   parts of 20 s. So the app takes 180 s when the part is behind a routine of 120 s, and 120 s when the part is ahead of
   a routine of 180 s.
 - **The clock is not the cause.** Both lengths exist with a clock that was set (sessions 13 and 18).
-- **Not known:** what a connection between 10 s and 133 s after the start does.
+- **An early connection is enough.** Session 30 stayed at 120 s, although the connection was lost after 24 s.
+- **Not known:** the exact limit. It is between 10 s and 17 s after the start.
 
 ### Disagrees between sources, settled here
 
@@ -183,6 +187,11 @@ transfers that were recorded with their header, and in four public ones of an HX
 The newest ID is in `40D0`, and the oldest ID seen is 1. ID 0 gives status 1 without data, so the probe stops at ID 1.
 During a transfer the brush repeats the newest ID.
 
+**An ID can have no record.** IDs 25 and 27 give status 1 without data, but all IDs before and after them have a record.
+The use time of the head shows that no brushing is missing. In both cases the [clock](#clock) had started again from 0
+before the next session. This does not always skip an ID: it also happened before sessions 20 and 24. So an app must not
+stop at the first ID without a record.
+
 When the brush lists a new session depends on the end of the routine:
 
 - **Full routine (sessions 9 and 10):** `4082` changed to 3 and then, within 30 ms, to 0. The brush reported the new ID
@@ -215,12 +224,13 @@ estimates and 10 summary of the mouth map. We did not read them.
 
 ### Number of sessions
 
-`40D2` counts the stored records. Until the memory is full it is `40D0` + 1, although ID 0 has no record. A full memory
-drops its oldest sessions and does not use their IDs again:
+`40D2` counts the IDs from the oldest stored session to the newest. Until the memory is full it is `40D0` + 1, although
+ID 0 has no record. It was also 32 at the newest ID 31, when IDs 25 and 27 had no record. A full memory drops its oldest
+sessions and does not use their IDs again:
 
 | Handle | Newest ID `40D0` | Count `40D2` | Oldest ID, calculated |
 | --- | --- | --- | --- |
-| This brush | 6, 7, 23 | 7, 8, 24 | 0 |
+| This brush | 6, 7, 23, 31 | 7, 8, 24, 32 | 0 |
 | HX992X, two HX999X (public) | 484, 245, 50 | 485, 246, 51 | 0 |
 | HX962X (public) | 1353, later 1372 | 458, later 477 | 896 |
 | HX960X (public) | 3773 | 446 | 3328 |
@@ -232,7 +242,7 @@ drops its oldest sessions and does not use their IDs again:
   On this brush the values are the same for the types 0, 4 and 5.
 - **Not known:** what a write to `40D5` does while the motor runs. In all captures the brush was in state 1, 3 or 7, so
   Plain Brush starts no load during a brushing. A brushing that starts during a load ends it with one such write.
-- **Plain Brush uses the count only for the progress of a load.** The load ends at the first ID with status 1 and
+- **Plain Brush uses the count only for the progress of a load.** The load ends after ten IDs in a row with status 1 and
   no data, as ID 0 gives here. philips_sonicare_ble reads this answer in the same way: the handle keeps no such record.
   Nobody has confirmed it for a dropped session. Without an answer, Plain Brush would save nothing of this load.
 - **Time:** a record takes 0.2 s here, so the three records of 446 sessions would take about 4.5 minutes.
@@ -286,8 +296,12 @@ uses only these facts.
 The brush clock counts seconds. Before this test it did not hold a date. Sessions 1 to 7 use that old count,
 also session 7, which started before the clock was set and was listed after it.
 
-The clock can start again from 0. Before session 24 it did so when the brush woke up, 110 s before the start of the
-session. The cause is not known. So a new session can also have a small stamp.
+The clock can start again from 0. It did so 2 s, 110 s, 4 s and 13 s before sessions 20, 24, 26 and 28. The user had
+turned the brush off before session 28, which is the probable cause. The stored sessions stay. So a new session can also
+have a small stamp, and the stamps are not in the order of the IDs. An older session with a small stamp then looks like
+a new one. Plain Brush finds this when a session ends after the start of the next session or after now. For this session
+and all before it, only a stamp in Unix time gives a date. Without such an overlap, an older session can get a wrong
+date.
 
 - Stamp below 1 500 000 000: Unix time = stamp + offset. The offset is different for each brush: it is the Unix time
   minus the brush clock, read at the same moment before the clock is set.

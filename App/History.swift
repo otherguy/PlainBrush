@@ -2,7 +2,7 @@ import BrushKit
 import Charts
 import SwiftUI
 
-/// The brushing time of each day, and below it the newest sessions with a date.
+/// The brushing time of each day, and below it the newest sessions.
 struct History: View {
     let sessions: [StoredSession]
     let model: BrushModel?
@@ -33,9 +33,9 @@ struct History: View {
     private var pressureStyle: AnyShapeStyle { differentiatesWithoutColor ? AnyShapeStyle(Self.stripes) : AnyShapeStyle(.pressure) }
 
     var body: some View {
-        let dated = sessions.dated, days = days
+        let days = days
         // After a trip over the date line, a session can have the date of tomorrow. The chart has no space for it.
-        let shown = dated.filter { days.contains(BrushingStreak.day(of: $0.start)) }
+        let shown = sessions.dated.filter { days.contains(BrushingStreak.day(of: $0.start)) }
         VStack(alignment: .leading, spacing: 16) {
             Text("History")
                 .font(.title2.weight(.semibold))
@@ -51,12 +51,12 @@ struct History: View {
                 legend
             }
             VStack(spacing: 0) {
-                ForEach(dated.prefix(Self.rowCount), id: \.start) { start, session in
-                    SessionRow(session: session, start: start, mode: model.flatMap(session.mode)).padding(.vertical, 10)
+                ForEach(sessions.prefix(Self.rowCount)) { session in
+                    SessionRow(session: session, mode: model.flatMap(session.mode)).padding(.vertical, 10)
                     Divider()
                 }
             }
-            if dated.count > Self.rowCount {
+            if sessions.count > Self.rowCount {
                 Button(action: showAll) {
                     Text("Show All Sessions")
                         .foregroundStyle(.fresh)
@@ -172,7 +172,7 @@ struct History: View {
     }
 }
 
-/// The list of all sessions with a date, for a sheet.
+/// The list of all sessions, for a sheet.
 struct AllSessions: View {
     let sessions: [StoredSession]
     let model: BrushModel?
@@ -181,8 +181,8 @@ struct AllSessions: View {
 
     var body: some View {
         NavigationStack {
-            List(sessions.dated, id: \.start) { start, session in
-                SessionRow(session: session, start: start, mode: model.flatMap(session.mode))
+            List(sessions) { session in
+                SessionRow(session: session, mode: model.flatMap(session.mode))
             }
             .foregroundStyle(.ink)
             .scrollContentBackground(.hidden)
@@ -205,7 +205,6 @@ private extension [StoredSession] {
 
 private struct SessionRow: View {
     let session: StoredSession
-    let start: Date
     let mode: BrushingMode?
 
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -213,8 +212,12 @@ private struct SessionRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline) {
-                Text(start, format: .dateTime.weekday().day().month().hour().minute())
-                    .accessibilityLabel(Text(start, format: .dateTime.weekday(.wide).day().month(.wide).hour().minute()))
+                if let start = session.localStart() {
+                    Text(start, format: .dateTime.weekday().day().month().hour().minute())
+                        .accessibilityLabel(Text(start, format: .dateTime.weekday(.wide).day().month(.wide).hour().minute()))
+                } else {
+                    Text("Date unknown")
+                }
                 Spacer()
                 Text(Duration.seconds(session.duration), format: .time(pattern: .minuteSecond))
                     .monospacedDigit()

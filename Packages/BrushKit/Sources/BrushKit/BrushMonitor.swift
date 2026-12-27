@@ -243,14 +243,22 @@ public final class BrushMonitor {
         let kept = await (try? link.read(.sessionCount))?.number ?? 0
         let total = kept > 0 ? min(kept, numbers) : numbers
         var sessions: [StoredSession] = []
+        var emptyNumbers = 0
         for number in stride(from: newest, to: newestSaved, by: -1) {
             do {
                 // The live view has priority. The session after the brushing starts a new load.
-                guard let session = try await link.session(number, clock: clock, while: { !reading.isBrushing }) else { break }
+                guard let session = try await link.session(number, while: { !reading.isBrushing }) else {
+                    // A handle that was turned off can skip a number. Ten in a row are sessions that a full memory dropped.
+                    emptyNumbers += 1
+                    if emptyNumbers == 10 { break }
+                    continue
+                }
+                emptyNumbers = 0
                 sessions.append(session)
             } catch BrushError.unreadable { /* The older sessions can still be fine. */ }
             loadingProgress = min(Double(newest - number + 1) / Double(total), 1)
         }
+        sessions.setDates(with: clock)
         return sessions
     }
 }
