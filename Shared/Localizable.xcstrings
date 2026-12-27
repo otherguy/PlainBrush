@@ -2619,43 +2619,43 @@
         }
       }
     },
-    "If a head is on, take it off and push it on again. The brush cannot detect a head without a chip." : {
+    "If a head is on, take it off, wait a few seconds and push it on again. The brush cannot detect a head without a chip." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn ein Bürstenkopf aufgesteckt ist, nimm ihn ab und stecke ihn wieder auf. Die Zahnbürste erkennt keinen Bürstenkopf ohne Chip."
+            "value" : "Wenn ein Bürstenkopf aufgesteckt ist, nimm ihn ab, warte ein paar Sekunden und stecke ihn wieder auf. Die Zahnbürste erkennt keinen Bürstenkopf ohne Chip."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si une tête est en place, retirez-la et remettez-la. La brosse ne détecte pas une tête sans puce."
+            "value" : "Si une tête est en place, retirez-la, attendez quelques secondes et remettez-la. La brosse ne détecte pas une tête sans puce."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si hay un cabezal puesto, quítalo y vuelve a ponerlo. El cepillo no detecta un cabezal sin chip."
+            "value" : "Si hay un cabezal puesto, quítalo, espera unos segundos y vuelve a ponerlo. El cepillo no detecta un cabezal sin chip."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ak je hlavica nasadená, zlož ju a znova ju nasaď. Kefka nerozpozná hlavicu bez čipu."
+            "value" : "Ak je hlavica nasadená, zlož ju, počkaj pár sekúnd a znova ju nasaď. Kefka nerozpozná hlavicu bez čipu."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pokud je hlavice nasazená, sundej ji a znovu ji nasaď. Kartáček nerozpozná hlavici bez čipu."
+            "value" : "Pokud je hlavice nasazená, sundej ji, počkej pár sekund a znovu ji nasaď. Kartáček nerozpozná hlavici bez čipu."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se una testina è inserita, toglila e inseriscila di nuovo. Lo spazzolino non rileva una testina senza chip."
+            "value" : "Se una testina è inserita, toglila, aspetta qualche secondo e inseriscila di nuovo. Lo spazzolino non rileva una testina senza chip."
           }
         }
       }

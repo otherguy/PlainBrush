@@ -510,7 +510,8 @@ Most views have a `#Preview` with their states. Look at it before you change a v
 
 Never replace the ring with a percent bar or with a filled arc. Without a head, the ring is a grey band with the holes
 of the bristles (`EmptyRing`). The middle says "No brush head attached". Below it is a button with `info.circle`. It
-opens a small text, because the brush can miss a head that is on: "If a head is on, take it off and push it on again."
+opens a small text, because the brush can miss a head that is on: "If a head is on, take it off, wait a few seconds and
+push it on again."
 
 ### Timer
 

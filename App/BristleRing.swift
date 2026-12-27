@@ -172,7 +172,7 @@ struct EmptyRing: View {
         // With the arrow at its top, the popover does not cover the text of the ring.
         .popover(isPresented: $showsHelp, arrowEdge: .top) {
             ScrollView {
-                Text("If a head is on, take it off and push it on again. The brush cannot detect a head without a chip.")
+                Text("If a head is on, take it off, wait a few seconds and push it on again. The brush cannot detect a head without a chip.")
                     .font(.subheadline)
                     .foregroundStyle(.ink)
                     .frame(idealWidth: 280, maxWidth: .infinity, alignment: .leading)
