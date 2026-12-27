@@ -355,6 +355,7 @@ States and values:
   brush or turn it on, hold it near this device and try again."
 - **Not connected:** show the last known values, and when they were read: "Last connected 3 hours ago".
 - **Time:** the length of a session is minutes and seconds, "2:05". An estimate has "≈" and one unit, "≈ 2 months".
+- **Percent:** "86%", without a space in each language.
 - **Demo:** the demo page always has a label and a way out. On the iPhone these are "Demo brush" and the button "Add Your
   Brush", on the watch "Demo" and the back button. The website says that its pictures show invented sessions.
 
@@ -628,7 +629,9 @@ The App Store page names six features. Each new view must support them:
 | Reduced Motion | See the section on motion |
 
 - **Color is never the only sign.** Next to it is always a symbol, a shape or a word.
-- **Durations** are spoken as "2 minutes, 5 seconds", because "2:05" can also be a time of day.
+- **Durations** are spoken as "2 minutes, 5 seconds", because "2:05" can also be a time of day. A percent value is spoken
+  with the word and not the sign, because the word has several forms in Slovak and Czech.
+- **English names** of the modes, the brush heads and the handles are spoken in English in each language.
 - **Smart Invert** does not change the brush, the color buttons and the badge of the head, because their colors are
   data.
 - **Touch areas** are at least 44 by 44 px.

@@ -222,7 +222,7 @@ private struct SessionRow: View {
             }
             .font(.subheadline.weight(.medium))
             line {
-                if let mode { Text(mode.name).foregroundStyle(.secondaryInk) }
+                if let mode { Text(mode.name).inEnglish.foregroundStyle(.secondaryInk) }
                 if !typeSize.isAccessibilitySize { Spacer() }
                 if let pressure = session.pressureSeconds, session.hadTooMuchPressure {
                     let seconds = max(1, Int(pressure.rounded()))

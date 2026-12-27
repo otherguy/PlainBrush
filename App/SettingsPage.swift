@@ -117,13 +117,11 @@ private struct HandleSection: View {
     @State private var cannotRemove = false
     @FocusState private var isEditing: Bool
 
-    private var model: String? { handle.history.reading.model?.family.name }
-
     var body: some View {
         Section {
             LabeledContent("Name") {
                 TextField(
-                    "Name", text: $name, prompt: (model.map { Text(verbatim: $0) } ?? Text("Your Brush")).foregroundStyle(.secondaryInk)
+                    "Name", text: $name, prompt: handle.modelTitle.foregroundStyle(.secondaryInk)
                 )
                 .multilineTextAlignment(.trailing)
                 .submitLabel(.done)

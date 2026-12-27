@@ -16,17 +16,17 @@ struct HandleValues: View {
         VStack(alignment: .leading, spacing: isLarge ? 16 : 10) {
             if let battery = reading.battery {
                 // The symbols exist in steps of 25 %, but with a bolt only for the full battery.
-                let step = Int((Double(battery) / 25).rounded()) * 25, percent = Text(battery, format: .percent)
+                let step = Int((Double(battery) / 25).rounded()) * 25
                 let isCharging = reading.state == .charging
                 // This symbol is wide and filled, so it looks as large as the others in a smaller size.
                 row(
-                    "Battery", isCharging ? Text("\(percent), \(Text("charging"))") : percent,
+                    "Battery", battery.percent { isCharging ? Text("\($0), \(Text("charging"))") : $0 },
                     symbol: isCharging ? "battery.100percent.bolt" : "battery.\(step)percent", largeFont: .title2,
                     isWarning: battery < 20 && !isCharging
                 )
             }
             if let mode = reading.mode {
-                let name = Text(mode.name)
+                let name = Text(mode.name).inEnglish
                 row("Mode", reading.intensity.map { Text("\(name), \(Text($0.name))") } ?? name, symbol: "dial.medium")
             }
             if showsHead, let head = reading.head {

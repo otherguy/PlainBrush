@@ -37,7 +37,7 @@ struct HeadLabel: View {
             }
             VStack(alignment: .leading, spacing: 2) {
                 name.font(.subheadline.weight(.semibold))
-                Text("\(head.wear, format: .percent.precision(.fractionLength(0))) worn")
+                Int((head.wear * 100).rounded()).percent { Text("\($0) worn") }
                     .font(.footnote)
                     .foregroundStyle(.secondaryInk)
             }
@@ -73,7 +73,7 @@ struct HeadLabel: View {
     }
 
     private var name: Text {
-        if let product = head.product { return Text(verbatim: product.name) }
+        if let product = head.product { return Text(verbatim: product.name).inEnglish }
         return head.isUnknown ? Text("Unknown brush head") : Text("Brush head")
     }
 }

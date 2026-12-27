@@ -167,8 +167,11 @@ struct BrushPage: View {
 }
 
 extension SavedHandle {
-    /// A handle without a name of its own has no known model before its first connection.
-    var shownTitle: Text { title.map { Text(verbatim: $0) } ?? Text("Your Brush") }
+    /// The name from the user, or else the name of the model.
+    var shownTitle: Text { name.map { Text(verbatim: $0) } ?? modelTitle }
+
+    /// The model is not known before the first connection.
+    var modelTitle: Text { history.reading.model?.family.name.map { Text(verbatim: $0).inEnglish } ?? Text("Your Brush") }
 }
 
 extension View {
@@ -220,6 +223,8 @@ private struct ConnectionLabel: View {
         VStack(spacing: 2) {
             if let loadingProgress {
                 ProgressView(value: loadingProgress) { Text("Loading your sessions") }
+                    // Without a value, VoiceOver gets the percent sign.
+                    .accessibilityValue(Text("\(Int((loadingProgress * 100).rounded())) percent"))
                     .tint(.fresh)
                     .frame(maxWidth: 220)
             } else {
