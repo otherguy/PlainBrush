@@ -3,17 +3,24 @@
 ## Release
 
 - A push to `main` is a test release: the Xcode Cloud workflow "Main → TestFlight" archives the app and gives it to the
-  internal TestFlight group. Apple does not accept these builds for the App Store.
+  TestFlight group "Internal Testing". Apple does not accept these builds for the App Store or for external testers.
 - That workflow does not start when all files of a push are in `docs/`, `metadata/`, `probe/`, `Models3D/` or `.github/`,
   or are `README.md`, `DESIGN.md`, `AGENTS.md` or `LICENSE.md`. It looks at all commits of the push. `NOTICES.md` is a part
   of the app, so it starts a build. A new folder also does, until it is in the start condition of the workflow.
 - App Store Connect never adds a build of Xcode Cloud to a group by itself, also when the group has access to all builds.
-  The post-action "TestFlight Internal Testing" of the workflow does it, and a run then has a second step with this name.
-  Without that step, run `asc builds add-groups --build-id <build> --group <group>`. `READY_FOR_BETA_TESTING` means that
-  testers do not get the build yet, and `IN_BETA_TESTING` means that they do.
-- A git tag is an App Store release: the workflow "Tag → App Store" archives the tagged commit. The tag is the version
-  without a prefix, for example `1.0.0`, and does not set the version. Set `MARKETING_VERSION` in `project.yml`, push
-  `main`, then tag that commit and push the tag.
+  The post-actions "TestFlight Internal Testing" and "TestFlight External Testing" of the workflows do it, and a run
+  then has a step with this name. Without that step, run `asc builds add-groups --build-id <build> --group <group>`, with
+  `--submit --confirm` for the external group. `READY_FOR_BETA_TESTING` means that testers do not get the build yet, and
+  `IN_BETA_TESTING` means that they do.
+- `asc xcode-cloud workflows` does not show post-actions and cannot change an archive that has one. Use
+  `asc web xcode-cloud workflows describe` and `edit`, which need a web session (`asc web auth status`).
+- A git tag is a release: the workflow "Tag → App Store" archives the tagged commit for the App Store and gives it to the
+  TestFlight group "External Testing". The tag is the version without a prefix, for example `1.1.0`, or a release
+  candidate, for example `1.1.0-rc.1`. It does not set the version: set `MARKETING_VERSION` in `project.yml`, without
+  `-rc.1`, push `main`, then tag that commit and push the tag.
+- Apple reviews the first external build of each `MARKETING_VERSION` (Beta App Review). Later builds of that version can
+  need no full review. Only one build of a version can be in review, and Apple takes six builds in 24 hours. The texts
+  for this review are in App Store Connect: `asc testflight review view` and `asc testflight app-localizations list`.
 - Xcode Cloud only uploads the build. Attach it with `asc versions attach-build`, check it with `asc validate --deep`, and
   submit it with `asc review submit`.
 - `project.yml` is the source of `PlainBrush.xcodeproj`. After a change, run `mise exec -- xcodegen generate` and commit
