@@ -40,6 +40,7 @@ public struct HandleReading: Codable, Equatable, Sendable {
     public var routineState: RoutineState?
     public var intensity: Intensity?
     public var elapsed: Int?
+    /// The length of the routine in seconds, as the handle gives it.
     public var target: Int?
     public var pressure: Pressure?
     public var newestSession: Int?
@@ -47,6 +48,9 @@ public struct HandleReading: Codable, Equatable, Sendable {
     var routineID: Int?
     /// The handle keeps the end of a routine for only 0.03 s, and then it is idle.
     private var lastNonIdleState: RoutineState?
+    /// The part of the routine that the handle signals, counted from 0. Not each model sends it.
+    private var part: Int?
+    private var isLongDeepClean: Bool?
     private var headValues: [CharacteristicID: Data] = [:]
 
     public init() {}
@@ -88,11 +92,14 @@ public struct HandleReading: Codable, Equatable, Sendable {
 
     /// The part of the routine that is in progress, counted from 1.
     public var segment: Int? {
-        guard let elapsed, let target, target > 0 else { return nil }
-        return min(segmentCount, elapsed * segmentCount / target + 1)
+        guard let elapsed, let length, length > 0 else { return nil }
+        return min(segmentCount, elapsed * segmentCount / length + 1)
     }
 
     public var segmentCount: Int { mode?.segmentCount ?? 6 }
+
+    /// The real length of the routine in seconds. The handle gives 120 for each Deep Clean+, but without an app it goes on for 180.
+    public var length: Int? { isLongDeepClean == true ? 180 : target }
 
     mutating func replaceHead(with other: HandleReading) { headValues = other.headValues }
 
@@ -112,6 +119,8 @@ public struct HandleReading: Codable, Equatable, Sendable {
         routineState = nil
         lastNonIdleState = nil
         elapsed = nil
+        part = nil
+        isLongDeepClean = nil
         pressure = nil
     }
 
@@ -128,7 +137,10 @@ public struct HandleReading: Codable, Equatable, Sendable {
             routineState = data.number.flatMap(RoutineState.init)
             if routineState != .idle { lastNonIdleState = routineState }
         case .intensity: intensity = data.number.flatMap(Intensity.init)
-        case .elapsed: elapsed = data.number
+        case .elapsed:
+            elapsed = data.number
+            if elapsed == 0 { isLongDeepClean = nil }
+        case .part: part = data.number
         case .target: target = data.number
         case .newestSession: newestSession = data.number
         case .mode: modeNumber = data.number
@@ -137,6 +149,14 @@ public struct HandleReading: Codable, Equatable, Sendable {
         case .headChip: if headValues[id] != data { headValues = [id: data] }
         case .headKind, .headRing, .headUse, .headLimit: headValues[id] = data
         default: break
+        }
+        // The parts show the real length of a Deep Clean+. The handle can send a new part just after its time.
+        if mode == .deepCleanPlus, let elapsed, let part, let target, target > 0 {
+            if part < (elapsed - 1) * segmentCount / target {
+                isLongDeepClean = true
+            } else if part > (elapsed + 1) * segmentCount / 180 {
+                isLongDeepClean = false
+            }
         }
     }
 }

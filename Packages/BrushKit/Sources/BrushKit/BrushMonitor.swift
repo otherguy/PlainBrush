@@ -41,12 +41,12 @@ public final class BrushMonitor {
     public private(set) var loadingProgress: Double?
 
     private static let live: [CharacteristicID] = [
-        .handleState, .elapsed, .routineState, .mode, .intensity, .target, .newestSession, .headChip, .battery, .sensorData
+        .handleState, .elapsed, .part, .routineState, .mode, .intensity, .target, .newestSession, .headChip, .battery, .sensorData
     ]
     private static let head: [CharacteristicID] = [.headChip, .headKind, .headRing, .headLimit, .headUse]
     private static let values: [CharacteristicID] = [
         .modelNumber, .serialNumber, .firmware, .battery, .handleState, .routineState, .elapsed, .target, .mode, .routineIDs,
-        .intensity, .newestSession
+        .part, .intensity, .newestSession
     ] + head
 
     private let link: any HandleConnection

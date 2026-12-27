@@ -15,7 +15,7 @@ clock. Mode and intensity cannot be set. Motion gave no data. The open points ar
 | Battery | `2A19` | Works, with live updates. Accuracy not checked: 27, 37 and 36 % within 6 minutes |
 | Model, serial, firmware | `2A24`, `2A25`, `2A26` | Works |
 | State, timer, mode, intensity, target time | `4010`, `4082`, `4090`, `4080`, `40B0`, `4091` | Reads work. All six change live |
-| Quadrant pacer | `40A0` | Works: a new segment every 20 s in Clean mode |
+| Quadrant pacer | `40A0` | Works: a new segment every 20 s in Clean mode, counted from 0 |
 | Live pressure | `4130` | Works, 10 values per second |
 | Handle temperature | `4130` | Works, 1 value per second |
 | Live motion | `4130` | No data with mask 4 or mask 7 |
@@ -51,7 +51,7 @@ HX991X with firmware 1.7.3). We did not inspect the app itself.
 | Manual: the app shows sessions, brushing time, pressure and brush head use | All four are in the stored records |
 | App Store: "DiamondClean 9000" is in the lowest group, without a mouth map | No motion data |
 | App code: mode list Clean, White, Gum Care, Deep Clean, with IDs 0, 1, 2, 4 | `4022` is `00 01 02 04` |
-| Manual: Clean 2:00, White+ 2:40, Deep Clean+ 3:00, Clean segments of 20 s | Same targets, new segment every 20 s |
+| Manual: Clean 2:00, White+ 2:40, Deep Clean+ 3:00, Clean segments of 20 s | Same targets, new segment every 20 s, but every 30 s in a Deep Clean+ of 3:00 |
 | Manual: after a pause of 30 s the timer resets | Agrees: the session was listed 36 s after the stop, not after 6.8 s |
 | Support: intensity change in the app is "Prestige only" | `40B0` is read-only |
 | App code: fetches records with `40D5`, `40E0`, `4110` | Works for one session at a time (`00`). `01` (all) not tested |
@@ -59,16 +59,27 @@ HX991X with firmware 1.7.3). We did not inspect the app itself.
 The App Store text also names a "Next-Generation DiamondClean 9000" in the highest group. This brush is the older one:
 it has the four modes and the mode button of the manual, and it sends no motion data.
 
-### Deep Clean+ is shorter while connected
+### Deep Clean+ is shorter with an app
 
-The manual gives 3 minutes without the app and 2 minutes with it. The brush does this by itself on a connection:
+The manual gives 3 minutes without the app and 2 minutes with it. The brush does this by itself, also when the app only
+reads:
 
-- **Connected (session 8):** `4091` was 120 s and the segment changed every 20 s. The probe had only read values and
-  subscribed. It had written nothing.
-- **Not connected (sessions 3 and 4):** the stored target is 180 s.
+| Connection of the Mac | Session | Length | Stored target | Parts (`40A0`) |
+| --- | --- | --- | --- | --- |
+| Before the start | 8 | 48 s, ended early | 120 s | 20 s |
+| 0.4 s before the start | 18 | 120 s | 120 s | Not recorded |
+| 10 s after the start | 19 | 120 s | 120 s | Not recorded |
+| 133 s after the start | 24 | 180 s | 180 s | 30 s |
+| Not known | 13 | 180 s | 180 s | Not known |
+| None | 3 and 4 | 94 s and 13 s, ended early | 180 s | Not known |
 
-These sessions also differ in the clock, which was set between them. A new Deep Clean+ session without a connection would
-exclude this cause. For an app this means: a connection that stays open in the background shortens Deep Clean+.
+- **`4091` does not show the length.** In session 24 it was 120 until the end, and the brush stopped at 180 s. Then
+  `4082` changed to 3, as after each full routine.
+- **`40A0` shows it.** It counts the parts from 0. At 133 s it was 4, which is right for parts of 30 s and not for
+  parts of 20 s. So the app takes 180 s when the part is behind a routine of 120 s, and 120 s when the part is ahead of
+  a routine of 180 s.
+- **The clock is not the cause.** Both lengths exist with a clock that was set (sessions 13 and 18).
+- **Not known:** what a connection between 10 s and 133 s after the start does.
 
 ### Disagrees between sources, settled here
 
@@ -117,8 +128,8 @@ All numbers are little-endian. Philips characteristics use the base `477ea600-a2
   While someone moved the handle on its charger, it changed between 1 and 3 within seconds. The battery value was 2 or 3
   points higher in state 3.
 - **Routine state `4082`:** 0 idle, 1 running, 2 paused, 3 complete, 4 ended early. Seen: all.
-- **Mode `4080`:** 0 Clean (120 s), 1 White+ (160 s), 2 Gum Health (200 s), 3 Deep Clean+ (180 s). Seen
-  live: 0, 1, 2. Seen in sessions: 0, 1, 3. The IDs in `4022` use other numbers: there, Deep Clean+ is 4.
+- **Mode `4080`:** 0 Clean (120 s), 1 White+ (160 s), 2 Gum Health (200 s), 3 Deep Clean+ (180 s, or 120 s with an
+  app). Seen live and in sessions: all. The IDs in `4022` use other numbers: there, Deep Clean+ is 4.
 - **Intensity `40B0`:** 0 low, 1 medium, 2 high. Seen live: all. It changes while the motor runs.
 - **Chip of the head `4230`:** the brush reports a removed head as zeros, and an attached head with its chip ID. It also
   repeats the chip ID at the end of a routine. In a test with quick changes of the head it sent 46 reports, and one read
@@ -234,6 +245,9 @@ uses only these facts.
 The brush clock counts seconds. Before this test it did not hold a date. Sessions 1 to 7 use that old count,
 also session 7, which started before the clock was set and was listed after it.
 
+The clock can start again from 0. Before session 24 it did so when the brush woke up, 110 s before the start of the
+session. The cause is not known. So a new session can also have a small stamp.
+
 - Stamp below 1 500 000 000: Unix time = stamp + offset. The offset is different for each brush: it is the Unix time
   minus the brush clock, read at the same moment before the clock is set.
 - All other stamps: the value is Unix time. Session 8 confirms this.
@@ -257,7 +271,6 @@ The probe refuses to write to all of these.
 - What the official app shows as settings for this model. A screenshot of its settings page answers this.
 - Whether `4420` changes a function on this model.
 - Whether other ring IDs exist. The app asks the user to report an unknown one by e-mail.
-- Whether Deep Clean+ still has 180 s without a connection, now that the clock is set.
 
 ## Probe
 

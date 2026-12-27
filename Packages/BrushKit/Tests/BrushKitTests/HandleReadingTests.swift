@@ -18,6 +18,42 @@ struct HandleReadingTests {
         #expect(reading.segment == 7)
     }
 
+    /// The handle always gives 120 s for Deep Clean+. Its parts take 20 s in a routine of 120 s, and 30 s in one of 180 s.
+    @Test(arguments: [(20, 0, 120), (39, 1, 120), (119, 5, 120), (21, 0, 180), (45, 1, 180), (133, 4, 180)])
+    func findsTheLengthOfDeepCleanInItsParts(elapsed: Int, part: Int, length: Int) {
+        var reading = HandleReading.diamondClean9000([.mode: "03", .target: "7800"])
+        reading.apply(.littleEndian(elapsed, bytes: 2), from: .elapsed)
+        reading.apply(.littleEndian(part, bytes: 1), from: .part)
+        #expect(reading.length == length)
+    }
+
+    @Test func keepsTheLengthOfDeepCleanUntilTheEndOfTheRoutine() {
+        var reading = HandleReading.diamondClean9000([.mode: "03", .target: "7800", .part: "00", .elapsed: "1900"])
+        #expect(reading.length == 180)
+        // At 35 s, both lengths are in part 1.
+        reading.apply(.littleEndian(35, bytes: 2), from: .elapsed)
+        reading.apply(Data(hex: "01"), from: .part)
+        #expect(reading.length == 180)
+        #expect(reading.segment == 2)
+        reading.apply(Data(hex: "00"), from: .routineState)
+        reading.apply(Data(hex: "0000"), from: .elapsed)
+        #expect(reading.length == 120)
+    }
+
+    /// The handle can shorten the routine after a connection. At 40 s, a routine of 180 s would still be in part 1.
+    @Test func findsThatTheHandleShortensDeepClean() {
+        var reading = HandleReading.diamondClean9000([.mode: "03", .target: "7800", .part: "00", .elapsed: "1900"])
+        #expect(reading.length == 180)
+        reading.apply(.littleEndian(40, bytes: 2), from: .elapsed)
+        reading.apply(Data(hex: "02"), from: .part)
+        #expect(reading.length == 120)
+    }
+
+    @Test func usesTheTargetWhenTheHandleSendsNoPartsOrHasAnotherMode() {
+        #expect(HandleReading.diamondClean9000([.mode: "03", .target: "7800", .elapsed: "6400"]).length == 120)
+        #expect(HandleReading.diamondClean9000([.mode: "00", .target: "7800", .part: "00", .elapsed: "6400"]).length == 120)
+    }
+
     @Test func showsPressureOnlyWhileTheMotorRuns() {
         var reading = HandleReading.diamondClean9000([.handleState: "02"])
         reading.apply(Data(hex: "010007002c0102"), from: .sensorData)

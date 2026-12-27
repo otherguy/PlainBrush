@@ -13,11 +13,11 @@ struct RoutineRing: View {
     private var isTooHigh: Bool { reading.pressure?.isTooHigh == true }
 
     var body: some View {
-        let elapsed = reading.elapsed ?? 0, target = max(reading.target ?? BrushHead.sessionSeconds, 1)
+        let elapsed = reading.elapsed ?? 0, length = max(reading.length ?? BrushHead.sessionSeconds, 1)
         VStack(spacing: 14) {
             ZStack {
                 ForEach(0 ..< reading.segmentCount, id: \.self) { index in
-                    let progress = min(max(Double(elapsed * reading.segmentCount) / Double(target) - Double(index), 0), 1)
+                    let progress = min(max(Double(elapsed * reading.segmentCount) / Double(length) - Double(index), 0), 1)
                     PartArc(index: index, count: reading.segmentCount, lineWidth: lineWidth, progress: 1)
                         .foregroundStyle(.used.opacity(0.3))
                     PartArc(index: index, count: reading.segmentCount, lineWidth: lineWidth, progress: progress)

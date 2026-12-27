@@ -90,7 +90,7 @@ struct Probe {
             parts.append(reading.hasNoHead ? "no head" : "head not read yet")
         }
         if reading.isBrushing {
-            parts.append("\(reading.elapsed ?? 0) of \(reading.target ?? 0) s, segment \(reading.segment ?? 0) of \(reading.segmentCount)")
+            parts.append("\(reading.elapsed ?? 0) of \(reading.length ?? 0) s, segment \(reading.segment ?? 0) of \(reading.segmentCount)")
             if let pressure = reading.pressure { parts.append(pressure.isTooHigh ? "TOO MUCH PRESSURE" : "pressure ok") }
         } else {
             parts.append(reading.state.map { "\($0)" } ?? "unknown state")

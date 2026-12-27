@@ -21,6 +21,7 @@ public struct CharacteristicID: RawRepresentable, Codable, Hashable, Sendable, E
     public static let routineState: Self = "4082"
     public static let elapsed: Self = "4090"
     public static let target: Self = "4091"
+    public static let part: Self = "40A0"
     public static let intensity: Self = "40B0"
     public static let newestSession: Self = "40D0"
     public static let recordType: Self = "40D5"
