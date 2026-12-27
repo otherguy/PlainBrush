@@ -3,15 +3,35 @@
 
 # Plain Brush
 
-An iPhone app for Philips Sonicare toothbrushes with Bluetooth. It shows the battery, the wear of the brush head, the
-live timer and the stored sessions. Your brushing data stays on your device: no account, no server, no ads and no
-tracking.
+An iPhone and Apple Watch app for Philips Sonicare toothbrushes with Bluetooth. It shows the live timer and the pressure,
+the wear of the brush head, the battery and the stored sessions. Your brushing data stays on your device: no account, no
+server, no ads and no tracking.
 
-The [website](https://otherguy.github.io/PlainBrush/) shows the app and the reason for it. The Apple Watch app
-shows the live timer and the pressure. It is not tested with a real toothbrush yet.
+<!-- markdownlint-disable MD033 -->
+<a href="https://apps.apple.com/app/id6851986469">
+  <img src="docs/site/app-store.svg" height="60" alt="Download on the App Store">
+</a>
+<!-- markdownlint-enable MD033 -->
 
-Plain Brush is an independent project. It is not affiliated with Philips. Philips and Sonicare are trademarks of
-Koninklijke Philips N.V.
+US$1.99, paid once, without a subscription. The [website](https://otherguy.github.io/PlainBrush/) shows the app, and
+the reason for it.
+
+[![The website: a purple toothbrush and the main page of the app stand in clear water](docs/site/og.jpg)](https://otherguy.github.io/PlainBrush/)
+
+## What it shows
+
+- **Brush head:** a ring with one bristle for each session. It shows how many of the 180 sessions are left, and about how
+  much time that is.
+- **Live timer:** the parts of the routine, and a warning when you press too hard. The Apple Watch app does the same, and
+  connects to the toothbrush without the iPhone.
+- **Streak and history:** each session with its length, its mode and the time with excessive pressure.
+- **Several toothbrushes:** a page for each one, in 3D, with its name, its color and the head that is on it.
+- **Your choice:** Apple Health and an export as a CSV file, if you want them. A demo brush shows the app without a
+  toothbrush.
+
+The app needs iOS 26 or later, and watchOS 26 or later for the watch. It has seven languages: English, German, French,
+Spanish, Italian, Czech and Slovak. It supports VoiceOver, Voice Control on the iPhone, Larger Text, Differentiate Without
+Color Alone, Sufficient Contrast and Reduced Motion.
 
 ## Why
 
@@ -74,12 +94,7 @@ support more toothbrushes, also of other brands. The model number is on the bott
 and changes nothing on it. You read the report, then you send it as an email or as an
 [issue](https://github.com/otherguy/PlainBrush/issues/new/choose). A report about a model that "should work" helps too.
 
-The names of the brands belong to their owners. They only say which toothbrushes we mean. The
-[protocol notes](docs/PROTOCOL.md) have the details of each model.
-
-## Status
-
-In development, and not in the App Store yet.
+The [protocol notes](docs/PROTOCOL.md) have the details of each model.
 
 ## Folders
 
@@ -113,3 +128,11 @@ The app collects no data. The [privacy policy](docs/privacy.md) tells what it st
 
 [GPL-3.0](LICENSE.md). The app in the App Store is published by the copyright holder.
 Notices for the sources that this project uses are in [NOTICES.md](NOTICES.md).
+
+## Trademarks
+
+Plain Brush is an independent project. It is not affiliated with Philips. Philips and Sonicare are trademarks of
+Koninklijke Philips N.V. The names of the other brands belong to their owners. They only say which toothbrushes we mean.
+
+Apple, the Apple logo, Apple Watch and iPhone are trademarks of Apple Inc., registered in the U.S. and other countries
+and regions. App Store is a service mark of Apple Inc.

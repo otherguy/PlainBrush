@@ -161,24 +161,25 @@ typography:
   website:
     h1:
       fontFamily: ui-rounded, SF Pro Rounded, system-ui, sans-serif
-      fontSize: 5.1rem
+      fontSize: 5.2rem
       fontWeight: 700
       lineHeight: 1.02
-      letterSpacing: -0.03em
+      letterSpacing: -0.035em
     h2:
       fontFamily: ui-rounded, SF Pro Rounded, system-ui, sans-serif
-      fontSize: 2.9rem
+      fontSize: 3.2rem
       fontWeight: 700
-      lineHeight: 1.12
-      letterSpacing: -0.015em
+      lineHeight: 1.08
+      letterSpacing: -0.02em
     h3:
       fontFamily: ui-rounded, SF Pro Rounded, system-ui, sans-serif
-      fontSize: 1.3rem
+      fontSize: 1.4rem
       fontWeight: 700
-      lineHeight: 1.3
+      lineHeight: 1.25
+      letterSpacing: -0.005em
     button:
       fontFamily: ui-rounded, SF Pro Rounded, system-ui, sans-serif
-      fontSize: 1.125rem
+      fontSize: 1.0625rem
       fontWeight: 600
       lineHeight: 1.3
     body:
@@ -206,7 +207,8 @@ style, so that the text follows Dynamic Type:
 
 - **Digits that change** use `monospacedDigit()`, so that the number does not move.
 - **Hierarchy** comes from size, weight and the two ink colors. There is no italic text and no text in capital letters.
-- **Website sizes** in the tokens are the largest ones. `h1` and `h2` become smaller with `clamp()` on a narrow screen.
+- **Website sizes** in the tokens are the largest ones. `h1` follows the width of its column, and `h2` becomes smaller with
+  `clamp()` on a narrow screen.
 
 ## Layout
 
@@ -248,8 +250,9 @@ become a list. The section on accessibility has the details.
 **Apple Watch.** One view at a time: the timer during a brushing, the star after a complete one, the list of values at
 other times, or how to connect the brush.
 
-**Website.** The content is up to 1120 px wide, with a side margin of 20 to 56 px. A text line has at most 62
-characters. The space above a section is 96 px, or 64 px on a phone.
+**Website.** The content is up to 1120 px wide, with a side margin of 20 to 56 px. A text line has at most 58
+characters. The space above a section is 120 px, or 80 px on a phone. The bar with the name and the download button stays
+at the top.
 
 ## Elevation & Depth
 
@@ -281,7 +284,8 @@ rounded:
 - **Rings start at the top** and go clockwise.
 - **Cards** have a radius of 28 px, and the badge of a brush head has 10 px.
 - **Capsules** are for the main button and for the mark of today.
-- **The wave** is one line that rises to the right. It belongs to the icon and to the first screen of the website.
+- **The wave** is one line that rises to the right. It belongs to the icon and to the two waterlines of the website. The
+  water of the website ends in round lower corners, as in a glass.
 
 ## Motion & Micro-interaction
 
@@ -335,13 +339,16 @@ The page is still, and only the brush floats.
   check mark draws itself in `star-check`. In `star-bristles`, seven loose bristles fly away from the star like
   confetti. They turn, fall a little and disappear.
 - **Numbers** of the streak and of the sessions left roll to their new value.
+- **Timer on the website.** The scroll moves the timer through a White+ brushing, from 0:00 to 2:40. The pressure is too
+  high for a part of it. On a wide screen, this is next to the text about the pressure. Only CSS does this. A browser
+  without scroll animations shows 0:47.
 
 **Touch.** The iPhone gives a warning vibration when the pressure becomes too high, and the watch taps the wrist. The
 app has no other haptic feedback.
 
 **Reduce Motion.** The brush stands still, does not follow a drag, and changes its head without an animation. Its
 battery light is steady on the charger. The star is complete from the start and has no loose bristles. The brush on the
-website stands still too. When the wrist is down, the timer and the star on the watch do not animate.
+website stands still too, and its timer shows 0:47. When the wrist is down, the timer and the star on the watch do not animate.
 
 ## Voice & Content Strategy
 
@@ -481,7 +488,8 @@ components:
     textColor: "{colors.on-primary}"
     typography: "{typography.website.button}"
     rounded: "{rounded.full}"
-    padding: 12px
+    padding: 8px
+    height: "{spacing.touch-target}"
   website-button-hover:
     backgroundColor: "{colors.website.fresh-pressed}"
     textColor: "{colors.on-primary}"
@@ -491,6 +499,12 @@ components:
   website-water-deep:
     backgroundColor: "{colors.website.deep}"
     textColor: "{colors.website.bent-text}"
+  website-timer-arc:
+    backgroundColor: "{colors.watch.fresh}"
+    width: 22px
+  website-timer-arc-pressure:
+    backgroundColor: "{colors.watch.pressure}"
+    width: 22px
   website-footer:
     backgroundColor: "{colors.phone.ink}"
     textColor: "{colors.phone.mint}"
@@ -630,15 +644,26 @@ The website uses pictures of the default icon. Make them from the `.icon` file, 
 
 `@docs/index.html`, and `@docs/_layouts/default.html` for the privacy policy.
 
-- **First screen:** the brush and the ring stand in the frosted water of the icon. The title is on the left, and there
-  is one button.
-- **Below the waterline:** the water becomes darker, from `water` to `deep`. A table shows one week as bristles at their
-  time of day. White bristles are a routine, and bent orange ones break it. Orange text has enough contrast only in the
-  lower part.
-- **Then** the page returns to mint. Sections have a title, text and simple tables with thin lines, and no cards.
+The page has one job: a person who owns a Sonicare toothbrush sees what the app does, checks the model, and gets the app.
+The order follows this: first the app, then the toothbrushes and the price, then the privacy.
+
+- **First screen:** the brush and the main page of the app stand in the frosted water of the icon. On the left are the
+  title, the App Store badge, the price and a link to the list of toothbrushes. All of this fits on the first screen.
+- **App Store badge:** the black artwork of Apple, without a change. It is on the page once, on the first screen, at least
+  40 px high, with a free space of a quarter of its height. It has no hover effect. The bar and the end of the page have
+  our own teal button with the same link.
+- **Below the waterline:** the water becomes darker, from `water` to `deep`. The live timer of the app stands there in
+  the colors of the watch, which are made for a dark page.
+- **Then** the page returns to mint, with the bristle ring, three screens of the app, the toothbrushes and the facts.
+  Sections have a title, text and simple tables with thin lines, and no cards.
+- **Toothbrushes:** the five models that work or should work, from our own 3D models and never from a product picture.
+  Each one stands above its name, its model numbers and its state. On a phone, the names are a list below the picture.
+  Brushes that do not work are a list without a picture.
+- **Second water:** one week as bristles at their time of day. White bristles are a routine, and bent orange ones break
+  it. Orange text has enough contrast only in the lower part.
 - **Pictures** of the app are real screens with invented sessions, with round corners and a thin line, and without a
-  phone frame.
-- **Footer:** mint text on ink.
+  phone frame. They stand upright, because Apple allows no tilted or drawn devices.
+- **Footer:** mint text on ink, with the links, the sources and the trademarks of Philips and Apple.
 
 ## App Store pictures
 
