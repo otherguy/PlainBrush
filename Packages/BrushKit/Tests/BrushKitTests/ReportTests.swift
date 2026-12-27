@@ -128,12 +128,26 @@ struct ReportTests {
         #expect(text.contains("manufacturer data: dc00062003000000010100"))
     }
 
-    @Test func keepsTheBroadcastOfABrushThatDoesNotConnect() async throws {
-        let handle = SimulatedHandle(sessions: 1)
+    /// An Oral-B sends its live data also without a connection.
+    @Test func recordsTheBroadcastsOfABrushThatDoesNotConnect() async throws {
+        let handle = SimulatedHandle(sessions: 1), running = "dc00062003000000010100"
         handle.refusesConnections = true
         await #expect(throws: BrushError.timedOut("connect")) { try await record(handle) }
-        handle.broadcasts = [Broadcast(name: "Oral-B Toothbrush")]
-        #expect(try await record(handle).text(software: "").contains("No connection"))
+        handle.broadcasts = ["dc00062002000000010100", running].map { Broadcast(manufacturerData: Data(hex: $0)) }
+        let text = try await record(handle).text(software: "")
+        #expect(text.contains("No connection: timedOut(\"connect\")"))
+        #expect(text.contains("manufacturer data: \(running)"))
+    }
+
+    /// Without a movement, a Sonicare falls asleep a few seconds after the page of the app has disconnected from it.
+    @Test func connectsBeforeTheBrushFallsAsleep() async throws {
+        let handle = SimulatedHandle(sessions: 1)
+        handle.awake = .seconds(5)
+        handle.broadcasts = [Broadcast(name: "Philips Sonicare")]
+        handle.services = [service(.modelNumber)]
+        let text = try await record(handle).text(software: "")
+        #expect(text.contains("Name: Philips Sonicare"))
+        #expect(text.contains("\"HX991X\""))
     }
 
     @Test func keepsWhatItReadBeforeTheConnectionEnds() async throws {
@@ -175,10 +189,37 @@ struct ReportTests {
         #expect(!handle.isConnected)
     }
 
+    @Test func doesNotAskToTurnTheBrushOnAfterTheUserCloses() async {
+        let handle = SimulatedHandle(sessions: 1)
+        handle.services = [service(.modelNumber)]
+        var stages: [BrushRecording.Stage] = []
+        let task = Task { try await BrushRecording.record(id, over: handle) { stages.append($0) } }
+        handle.onRead = { _ in task.cancel() }
+        await #expect(throws: CancellationError.self) { try await task.value }
+        #expect(stages == [.searching, .reading])
+    }
+
     @Test func offersAMailAndAnIssue() {
         let report = Report(about: BrushRecording(broadcasts: [Broadcast(name: "Oclean X Pro")]), software: "")
         #expect(report.mail.contains("Name: Oclean X Pro"))
-        // GitHub gets no data before the user pastes it there.
-        #expect(report.issueURL.absoluteString == "https://github.com/otherguy/PlainBrush/issues/new?template=brush.yml")
+        let form = "https://github.com/otherguy/PlainBrush/issues/new?template=brush.yml&title="
+        #expect(report.issueURL.absoluteString == form + "Toothbrush:%20Oclean")
+    }
+
+    /// The link has only the title. GitHub gets the other data when the user pastes it there.
+    @Test(arguments: [
+        ("Philips Sonicare", "HX991X", "Toothbrush: Philips Sonicare HX991X"),
+        // These model numbers have a number of the brush in them.
+        ("Philips Sonicare", "HX991X-SECRETID", "Toothbrush: Philips Sonicare HX991X"),
+        ("Oral-B Toothbrush", "IO-SECRETID", "Toothbrush: Oral-B"),
+        ("LFTB01-P-1DEE", "LFTB01-P-1DEE", "Toothbrush: Laifen"),
+        ("Brush of Alex", nil, "Toothbrush: unknown model"),
+        (nil, nil, "Toothbrush: unknown model")
+    ])
+    func namesOnlyTheBrandAndTheModelInTheTitle(name: String?, model: String?, title: String) {
+        let values = model.map { [CharacteristicID.modelNumber: Data($0.utf8)] } ?? [:]
+        let url = Report(about: BrushRecording(broadcasts: [Broadcast(name: name)], values: values), software: "").issueURL
+        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems
+        #expect(items?.first { $0.name == "title" }?.value == title)
     }
 }

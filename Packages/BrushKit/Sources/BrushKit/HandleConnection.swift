@@ -50,7 +50,8 @@ public protocol HandleConnection: AnyObject {
 
     func powerOn() async throws
     /// Collects the broadcasts of a handle, with repetitions. The result is empty when the handle sleeps or is connected.
-    func broadcasts(of identifier: UUID, for duration: Duration) async throws -> [Broadcast]
+    /// With `endsWithFirst`, it returns a moment after the first broadcast.
+    func broadcasts(of identifier: UUID, for duration: Duration, endsWithFirst: Bool) async throws -> [Broadcast]
     func find(_ identifier: UUID?, timeout: Duration?) async throws
     func connect(timeout: Duration?) async throws
     func disconnect()

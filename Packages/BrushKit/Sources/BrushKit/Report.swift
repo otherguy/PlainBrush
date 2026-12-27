@@ -12,6 +12,7 @@ public struct Report: Sendable {
     private let questions: String
     /// The form on GitHub, which asks the same questions.
     private let form: String
+    private let issueTitle: String
 
     /// The software names the app and the system, for example "Plain Brush 1.0.0 (12), iOS 26.4".
     public init(about head: BrushHead, on handle: HandleReading, software: String) {
@@ -34,6 +35,7 @@ public struct Report: Sendable {
         (A photo of the front of the brush head helps a lot.)
         """
         form = "brush-head"
+        issueTitle = "Brush head: \(head.ringID.map { "ring ID \($0)" } ?? "unknown ring ID")"
     }
 
     public init(about recording: BrushRecording, software: String) {
@@ -47,6 +49,7 @@ public struct Report: Sendable {
         What does not work, if Plain Brush can already show this toothbrush:
         """
         form = "brush"
+        issueTitle = "Toothbrush: \(recording.brandAndModel ?? "unknown model")"
     }
 
     public var mail: String {
@@ -79,7 +82,10 @@ public struct Report: Sendable {
         return parts.url!
     }
 
-    /// The form for a new issue, without the data. GitHub gets the data only when the user pastes it, and a long report does
+    /// The form for a new issue with a title. GitHub gets the other data only when the user pastes it, and a long report does
     /// not fit in a link.
-    public var issueURL: URL { URL(string: "https://github.com/otherguy/PlainBrush/issues/new?template=\(form).yml")! }
+    public var issueURL: URL {
+        URL(string: "https://github.com/otherguy/PlainBrush/issues/new")!
+            .appending(queryItems: [URLQueryItem(name: "template", value: "\(form).yml"), URLQueryItem(name: "title", value: issueTitle)])
+    }
 }

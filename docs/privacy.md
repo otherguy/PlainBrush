@@ -58,8 +58,9 @@ You can read each report before you send it, and only you can send it:
 
 - **Email:** the app opens a draft in your mail app. The developer gets the email and your address, and uses them only to
   answer you and to support your toothbrush or brush head.
-- **GitHub:** the app copies the report and opens a form on GitHub in your browser. GitHub gets the report only when you
-  paste it there. An issue on GitHub is public and shows the name of your GitHub account.
+- **GitHub:** the app copies the report and opens a form on GitHub in your browser. The link to the form has only a title:
+  the brand and the model number of the toothbrush, or the number of the kind of brush head. GitHub gets the report only
+  when you paste it there. An issue on GitHub is public and shows the name of your GitHub account.
 
 ## Contact
 

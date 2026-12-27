@@ -20,6 +20,8 @@ public struct BrushRecording: Sendable {
     /// The values that the app asked for. The brush does not answer all requests.
     private var asked: Set<CharacteristicID> = []
     private var endedEarly = false
+    /// Why the brush did not connect.
+    private var failure: String?
 
     /// The firmware channels of Sonicare and Oral-B, and a value of Sonicare without a known meaning.
     private static let unwanted = ["A651", "A0F0FF8", "4140"]
@@ -33,12 +35,17 @@ public struct BrushRecording: Sendable {
         defer { link.disconnect() }
         onStage(.searching)
         try await link.powerOn()
-        // An Oral-B sends its data this way, and a brush sends nothing this way while it is connected.
-        recording.broadcasts = try await link.broadcasts(of: handle, for: .seconds(8))
+        // An Oral-B sends its data this way, and a brush sends nothing this way while it is connected. A Sonicare that nobody
+        // moves can be asleep 8 seconds after its last connection, so connect as soon as it was heard.
+        recording.broadcasts = try await link.broadcasts(of: handle, for: .seconds(8), endsWithFirst: true)
         do {
             try await link.find(handle, timeout: .seconds(10))
             try await link.connect(timeout: .seconds(30))
         } catch where !recording.broadcasts.isEmpty && !(error is CancellationError) {
+            recording.failure = "\(error)"
+            link.disconnect()
+            onStage(.listening)
+            recording.broadcasts += try await link.broadcasts(of: handle, for: listening, endsWithFirst: false)
             return recording
         }
         onStage(.reading)
@@ -65,19 +72,33 @@ public struct BrushRecording: Sendable {
             recording.asked.insert(id)
             recording.values[id] = try await link.read(id)
         }
+        try Task.checkCancellation()
         onStage(.listening)
         let end = ContinuousClock.now + listening
         while link.isConnected, end > .now { try await Task.sleep(for: min(listening, .milliseconds(250))) }
         if !link.isConnected {
             recording.endedEarly = true
             // An Oral-B can end the connection when the brushing starts. It then sends its live data in broadcasts.
-            recording.broadcasts += await (try? link.broadcasts(of: handle, for: max(.zero, ContinuousClock.now.duration(to: end)))) ?? []
+            recording.broadcasts += try await link.broadcasts(of: handle, for: max(.zero, ContinuousClock.now.duration(to: end)), endsWithFirst: false)
         }
         try Task.checkCancellation()
         return recording
     }
 
     // MARK: Text
+
+    /// A part of the Bluetooth name of a brush, and its brand.
+    private static let brands = [("Sonicare", "Philips Sonicare"), ("Oral-B", "Oral-B"), ("Oclean", "Oclean"), ("LFTB", "Laifen")]
+
+    /// Nil when both are unknown. The whole Bluetooth name or model text can identify the user or the brush, so this has only
+    /// the brand, and the model number of a Sonicare.
+    var brandAndModel: String? {
+        let names = broadcasts.compactMap(\.name)
+        let brand = Self.brands.first { part, _ in names.contains { $0.localizedCaseInsensitiveContains(part) } }?.1
+        let model = values[.modelNumber]?.text.prefixMatch(of: /HX[0-9]{2}[0-9A-Z]{2}/).map { String($0.output) }
+        let parts = [brand, model].compactMap(\.self)
+        return parts.isEmpty ? nil : parts.joined(separator: " ")
+    }
 
     /// The recording as text. It leaves out the values that are known to identify the user or the brush, or to tell when the
     /// user brushed.
@@ -86,7 +107,7 @@ public struct BrushRecording: Sendable {
         for name in Set(broadcasts.compactMap(\.name)).sorted() { lines.append("Name: \(name.withoutNumber)") }
         if broadcasts.isEmpty { lines.append("No broadcast") }
         for broadcast in broadcasts.uniqued(by: \.content).prefix(10) { lines += describe(broadcast) }
-        if services.isEmpty { lines.append("No connection") }
+        if services.isEmpty { lines.append("No connection" + (failure.map { ": \($0)" } ?? "")) }
         if endedEarly { lines.append("The connection ended early") }
         for service in services {
             lines.append("Service \(service.id)")

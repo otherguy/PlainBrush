@@ -196,8 +196,9 @@ When the brush lists a new session depends on the end of the routine:
 
 - **Full routine (sessions 9 and 10):** `4082` changed to 3 and then, within 30 ms, to 0. The brush reported the new ID
   by itself 60 ms after that. So `4082` is already idle for a moment while the new session is still missing.
-- **Pause (sessions 7 and 8):** the session was not listed 6.8 s after the motor stopped, but was after 36 s. It is not
-  known whether the brush reports this ID by itself, so an app must read `40D0` again until the ID changes.
+- **Pause (sessions 7, 8 and 16):** the session was not listed 6.8 s after the motor stopped, but was after 36 s. After
+  30 s, `4082` changed to 4 and then to 0, and the brush reported the new ID by itself. A start within the 30 s continues
+  the session: about 1 minute, a short stop and 15 s more gave session 32 with 68 s.
 - **Change of the mode in a pause:** 8 s of Deep Clean+ and then a change to Clean gave no stored session. The head
   still counted the 8 s.
 
@@ -296,12 +297,12 @@ uses only these facts.
 The brush clock counts seconds. Before this test it did not hold a date. Sessions 1 to 7 use that old count,
 also session 7, which started before the clock was set and was listed after it.
 
-The clock can start again from 0. It did so 2 s, 110 s, 4 s and 13 s before sessions 20, 24, 26 and 28. The user had
-turned the brush off before session 28, which is the probable cause. The stored sessions stay. So a new session can also
-have a small stamp, and the stamps are not in the order of the IDs. An older session with a small stamp then looks like
-a new one. Plain Brush finds this when a session ends after the start of the next session or after now. For this session
-and all before it, only a stamp in Unix time gives a date. Without such an overlap, an older session can get a wrong
-date.
+The clock can start again from 0. It did so 2 s, 110 s, 4 s and 13 s before sessions 20, 24, 26 and 28. The cause is not
+known. A short press on the power button does not do it: it only pauses the brush. The stored sessions stay. So a new
+session can also have a small stamp, and the stamps are not in the order of the IDs. An older session with a small stamp
+then looks like a new one. Plain Brush finds this when a session ends after the start of the next session or after now.
+For this session and all before it, only a stamp in Unix time gives a date. Without such an overlap, an older session can
+get a wrong date.
 
 - Stamp below 1 500 000 000: Unix time = stamp + offset. The offset is different for each brush: it is the Unix time
   minus the brush clock, read at the same moment before the clock is set.
@@ -357,11 +358,13 @@ philips_sonicare_ble, [BrushAR][brushar] and [sonicare_ble][irakhlin]. A model w
 
 ## Reports about other brushes
 
-The app can make a report about a brush that it cannot show. `BrushRecording` collects the broadcasts for 8 seconds,
-connects, subscribes, reads each readable value and listens for 15 seconds. If the brush ends the connection, it
-collects the broadcasts again for the rest of this time. It writes nothing. Each new broadcast and each value that the
-brush sends by itself has the seconds since the start, so that a report shows what changes when the motor starts. The
-pairing sheet finds only brushes that the app describes in advance, each with a service or a company and one more value:
+The app can make a report about a brush that it cannot show. `BrushRecording` waits up to 8 seconds for a broadcast,
+connects, subscribes, reads each readable value and listens for 15 seconds. It connects as soon as it hears the brush,
+because a Sonicare that nobody moved did not answer any more 8 seconds after the app had disconnected. If the brush does
+not connect or ends the connection, it collects the broadcasts for the rest of the 15 seconds. It writes nothing. Each
+new broadcast and each value that the brush sends by itself has the seconds since the start, so that a report shows what
+changes when the motor starts. The pairing sheet finds only brushes that the app describes in advance, each with a
+service or a company and one more value:
 
 | Brush | Service or company | Other value | Source |
 | --- | --- | --- | --- |

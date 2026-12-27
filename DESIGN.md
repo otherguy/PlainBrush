@@ -566,8 +566,9 @@ warning. A session without a date has a row at its place in the order, but no pa
 - **Plain button:** teal text without a frame, at least 44 px high.
 - **Settings:** a system form with white rows on the page gradient. Headers and footers use secondary ink.
 - **Supported brushes:** the same form, opened from the start page and the settings, with one section for each state:
-  "Tested", "Should work" and "Not supported yet". The page to report a brush has the same form. The text of a report is
-  monospaced and can be selected.
+  "Tested", "Should work" and "Not supported yet". The page to report a brush has the same form. It has the
+  button "Find a Brush" first, then the section "Your Paired Brushes" with a button for each of them. The text of a report
+  is monospaced and can be selected.
 - **Reports:** "Write Email" and "Copy and Open GitHub" always stand together, and the text next to them says that an
   issue on GitHub is public. A brush that the app can only report has no page: "Remove Brush" is a swipe action in the
   list of the report page, and a button below the finished report.

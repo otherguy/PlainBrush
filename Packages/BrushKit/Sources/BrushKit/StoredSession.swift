@@ -124,9 +124,9 @@ extension StoredSession.HeadUse {
 }
 
 public extension [StoredSession] {
-    /// Gives the sessions of one load, the newest first, their dates. The clock of a handle that was turned off starts again
-    /// from 0. So a session that ends after the start of the next one, or after now, is from an earlier run of the clock, as are
-    /// all sessions before it. A run that shows no such overlap is not found.
+    /// Gives the sessions of one load, the newest first, their dates. The clock of a handle can start again from 0. So a
+    /// session that ends after the start of the next one, or after now, is from an earlier run of the clock, as are all sessions
+    /// before it. A run that shows no such overlap is not found.
     mutating func setDates(with clock: ClockReading) {
         // The start, the length and the clock are rounded, so a session can seem to end a moment after now.
         let tolerance = 5

@@ -103,6 +103,6 @@ struct BrushHeadTests {
         #expect(report.mailURL.absoluteString.hasPrefix("mailto:alex@otherguy.dev?subject=New%20brush%20head"))
         let body = URLComponents(url: report.mailURL, resolvingAgainstBaseURL: false)?.queryItems?.last?.value
         #expect(body?.replacing("\r\n", with: "\n") == report.mail)
-        #expect(report.issueURL.absoluteString.hasSuffix("/issues/new?template=brush-head.yml"))
+        #expect(report.issueURL.absoluteString.hasSuffix("/issues/new?template=brush-head.yml&title=Brush%20head:%20ring%20ID%2099"))
     }
 }

@@ -62,13 +62,18 @@ public final class BrushLink: NSObject, HandleConnection {
         try await perform("find", timeout: timeout) { central.scanForPeripherals(withServices: [Self.advertisedService]) }
     }
 
-    public func broadcasts(of identifier: UUID, for duration: Duration) async throws -> [Broadcast] {
+    public func broadcasts(of identifier: UUID, for duration: Duration, endsWithFirst: Bool) async throws -> [Broadcast] {
         guard let central else { throw BrushError.notConnected }
         collection = (identifier, [])
         defer { collection = nil }
         central.scanForPeripherals(withServices: nil, options: [CBCentralManagerScanOptionAllowDuplicatesKey: true])
         defer { central.stopScan() }
-        try await Task.sleep(for: duration)
+        let end = ContinuousClock.now + duration
+        while end > .now, !endsWithFirst || collection?.broadcasts.isEmpty == true {
+            try await Task.sleep(until: min(end, .now + .milliseconds(100)))
+        }
+        // A handle can send its name and its services in two parts, one directly after the other.
+        if endsWithFirst { try await Task.sleep(for: .milliseconds(250)) }
         return collection?.broadcasts ?? []
     }
 

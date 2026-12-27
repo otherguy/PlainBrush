@@ -23,6 +23,8 @@ final class SimulatedHandle: HandleConnection {
     var services: [HandleService] = []
     var broadcasts: [Broadcast] = []
     var refusesConnections = false
+    /// How long the handle still accepts a connection. Without a movement it falls asleep.
+    var awake = Duration.seconds(30)
     private(set) var subscriptions: Set<CharacteristicID> = []
     var onSubscribe: ((CharacteristicID) -> Void)?
     var onRead: ((CharacteristicID) -> Void)?
@@ -109,9 +111,16 @@ final class SimulatedHandle: HandleConnection {
 
     func powerOn() async throws {}
     func find(_: UUID?, timeout _: Duration?) async throws {}
-    func broadcasts(of _: UUID, for _: Duration) async throws -> [Broadcast] { broadcasts }
+    /// The time passes for the handle, but the test does not wait.
+    func broadcasts(of _: UUID, for duration: Duration, endsWithFirst: Bool) async throws -> [Broadcast] {
+        guard !isConnected, awake > .zero else { return [] }
+        if endsWithFirst, let first = broadcasts.first { return [first] }
+        awake -= duration
+        return broadcasts
+    }
+
     func connect(timeout _: Duration?) async throws {
-        if refusesConnections { throw BrushError.timedOut("connect") }
+        if refusesConnections || awake <= .zero { throw BrushError.timedOut("connect") }
         isConnected = true
     }
 

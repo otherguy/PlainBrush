@@ -248,7 +248,7 @@ public final class BrushMonitor {
             do {
                 // The live view has priority. The session after the brushing starts a new load.
                 guard let session = try await link.session(number, while: { !reading.isBrushing }) else {
-                    // A handle that was turned off can skip a number. Ten in a row are sessions that a full memory dropped.
+                    // A handle can skip a number. Ten in a row are sessions that a full memory dropped.
                     emptyNumbers += 1
                     if emptyNumbers == 10 { break }
                     continue
