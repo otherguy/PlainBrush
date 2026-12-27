@@ -4,6 +4,9 @@
 
 - A push to `main` is a test release: the Xcode Cloud workflow "Main → TestFlight" archives the app and gives it to the
   internal TestFlight group. Apple does not accept these builds for the App Store.
+- That workflow does not start when all files of a push are in `docs/`, `metadata/`, `probe/`, `Models3D/` or `.github/`,
+  or are `README.md`, `DESIGN.md`, `AGENTS.md` or `LICENSE.md`. It looks at all commits of the push. `NOTICES.md` is a part
+  of the app, so it starts a build. A new folder also does, until it is in the start condition of the workflow.
 - App Store Connect never adds a build of Xcode Cloud to a group by itself, also when the group has access to all builds.
   The post-action "TestFlight Internal Testing" of the workflow does it, and a run then has a second step with this name.
   Without that step, run `asc builds add-groups --build-id <build> --group <group>`. `READY_FOR_BETA_TESTING` means that
