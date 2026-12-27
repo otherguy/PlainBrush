@@ -1,5 +1,6 @@
 /// A characteristic of the brush, named by the last four digits of its UUID.
-/// Identifiers outside the Philips and Bluetooth SIG ranges keep their first eight digits.
+/// Identifiers outside the Philips and Bluetooth SIG ranges are the whole UUID, because other brands use UUIDs that differ
+/// only at the end.
 public struct CharacteristicID: RawRepresentable, Codable, Hashable, Sendable, ExpressibleByStringLiteral, CustomStringConvertible {
     static let philipsBase = "477EA600-A260-11E4-AE37-0002A5D5"
 

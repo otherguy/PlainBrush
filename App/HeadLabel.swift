@@ -2,23 +2,15 @@ import BrushKit
 import SwiftUI
 
 /// The letters, the name and the wear of a brush head.
-/// For a head that this version does not know, a button offers an e-mail to the developer.
+/// For a head that this version does not know, a button offers a report to the developer.
 struct HeadLabel: View {
     let head: BrushHead
     let handle: HandleReading
 
-    @Environment(\.openURL) private var openURL
-    @State private var asksForMail = false
+    @State private var asksForReport = false
     @State private var hasNoMailApp = false
 
-    private var mail: UnknownHeadMail {
-        let info = Bundle.main.infoDictionary ?? [:]
-        let version = ["CFBundleShortVersionString", "CFBundleVersion"].map { info[$0] as? String ?? "" }
-        return UnknownHeadMail(
-            head: head, on: handle, appVersion: "\(version[0]) (\(version[1]))",
-            system: "\(UIDevice.current.systemName) \(UIDevice.current.systemVersion)"
-        )
-    }
+    private var report: Report { Report(about: head, on: handle, software: Report.software) }
 
     var body: some View {
         HStack(spacing: 10) {
@@ -43,7 +35,7 @@ struct HeadLabel: View {
             }
             .accessibilityElement(children: .combine)
             if head.isUnknown {
-                Button { asksForMail = true } label: {
+                Button { asksForReport = true } label: {
                     Label("Send data about this brush head", systemImage: "info.circle")
                         .labelStyle(.iconOnly)
                         .font(.title3)
@@ -54,22 +46,13 @@ struct HeadLabel: View {
             }
         }
         .foregroundStyle(.ink)
-        .alert("Help Add This Brush Head?", isPresented: $asksForMail) {
-            Button("Write Email") {
-                openURL(mail.url) { isOpen in hasNoMailApp = !isOpen }
-            }
-            .keyboardShortcut(.defaultAction)
+        .alert("Help Add This Brush Head?", isPresented: $asksForReport) {
+            ReportButtons(report: report, hasNoMailApp: $hasNoMailApp)
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Send the data of this head to the developer, so that a later version knows it. You can read and change the email before you send it. It has no serial number.")
+            Text("Send the data of this head to the developer, so that a later version knows it. It has no serial number. An issue on GitHub is public: paste the copied data into the form there.")
         }
-        .alert("No Mail App", isPresented: $hasNoMailApp) {
-            Button("Copy Text") { UIPasteboard.general.string = mail.copy }
-                .keyboardShortcut(.defaultAction)
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Copy the text and send it to \(UnknownHeadMail.address).")
-        }
+        .noMailAppAlert(for: report, isPresented: $hasNoMailApp)
     }
 
     private var name: Text {

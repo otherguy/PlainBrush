@@ -5,6 +5,7 @@ import SwiftUI
 struct StartPage: View {
     let addBrush: () -> Void
     let showDemo: () -> Void
+    let showSupportedBrushes: () -> Void
 
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.horizontalSizeClass) private var widthClass
@@ -65,11 +66,16 @@ struct StartPage: View {
     private var buttons: some View {
         VStack(spacing: 8) {
             AddBrushButton(action: addBrush)
-            Button(action: showDemo) {
-                Text("Try a Demo Brush")
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .contentShape(.rect)
-            }
+            plainButton("Try a Demo Brush", action: showDemo)
+            plainButton("Supported Brushes", action: showSupportedBrushes)
+        }
+    }
+
+    private func plainButton(_ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(.rect)
         }
     }
 }
@@ -87,4 +93,4 @@ struct AddBrushButton: View {
     }
 }
 
-#Preview { StartPage {} showDemo: {} }
+#Preview { StartPage {} showDemo: {} showSupportedBrushes: {} }

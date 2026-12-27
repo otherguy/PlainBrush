@@ -19,6 +19,14 @@ final class SimulatedHandle: HandleConnection {
     var silent: Set<RecordType> = []
     /// The routine records of these sessions arrive damaged.
     var damaged: Set<Int> = []
+    /// What the handle lists after a connection and sends without one, for a report about it.
+    var services: [HandleService] = []
+    var broadcasts: [Broadcast] = []
+    var refusesConnections = false
+    private(set) var subscriptions: Set<CharacteristicID> = []
+    var onSubscribe: ((CharacteristicID) -> Void)?
+    var onRead: ((CharacteristicID) -> Void)?
+    private(set) var writes = 0
     private(set) var clockWrites = 0
     private(set) var requests = 0
     private(set) var reads: [CharacteristicID: Int] = [:]
@@ -97,7 +105,11 @@ final class SimulatedHandle: HandleConnection {
 
     func powerOn() async throws {}
     func find(_: UUID?, timeout _: Duration?) async throws {}
-    func connect(timeout _: Duration?) async throws { isConnected = true }
+    func broadcasts(of _: UUID, for _: Duration) async throws -> [Broadcast] { broadcasts }
+    func connect(timeout _: Duration?) async throws {
+        if refusesConnections { throw BrushError.timedOut("connect") }
+        isConnected = true
+    }
 
     func disconnect() {
         isConnected = false
@@ -105,11 +117,16 @@ final class SimulatedHandle: HandleConnection {
     }
 
     func has(_ id: CharacteristicID) -> Bool { !missing.contains(id) }
-    func subscribe(_ id: CharacteristicID) async throws { try await wait(for: id) }
+    func subscribe(_ id: CharacteristicID) async throws {
+        try await wait(for: id)
+        subscriptions.insert(id)
+        onSubscribe?(id)
+    }
 
     func read(_ id: CharacteristicID) async throws -> Data {
         try await wait(for: id)
         reads[id, default: 0] += 1
+        defer { onRead?(id) }
         if refused.contains(id) { throw BrushError.timedOut("read \(id)") }
         if id == .clock { return .littleEndian(clock, bytes: 4) }
         // Both values belong to the selected type, and the handle can keep fewer pressure records than sessions.
@@ -118,6 +135,7 @@ final class SimulatedHandle: HandleConnection {
     }
 
     func write(_ value: Data, to id: CharacteristicID) async throws {
+        writes += 1
         guard CharacteristicID.writable.contains(id) else { throw BrushError.notWritable(id) }
         try await wait(for: id)
         switch id {

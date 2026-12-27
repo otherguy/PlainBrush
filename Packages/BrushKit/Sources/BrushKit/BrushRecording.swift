@@ -1,0 +1,173 @@
+import Foundation
+
+/// What a brush says over Bluetooth, also one that this version cannot show. The recording writes no value to the brush.
+public struct BrushRecording: Sendable {
+    public enum Stage: Sendable { case searching, reading, listening }
+
+    /// A value that the brush sent by itself.
+    struct Sent {
+        var time = ContinuousClock.now
+        let value: Data
+    }
+
+    var start = ContinuousClock.now
+    var broadcasts: [Broadcast] = []
+    /// Empty when the brush did not connect.
+    var services: [HandleService] = []
+    var values: [CharacteristicID: Data] = [:]
+    /// What the brush sent by itself during the recording, without repetitions.
+    var sent: [CharacteristicID: [Sent]] = [:]
+    /// The values that the app asked for. The brush does not answer all requests.
+    private var asked: Set<CharacteristicID> = []
+    private var endedEarly = false
+
+    /// The firmware channels of Sonicare and Oral-B, and a value of Sonicare without a known meaning.
+    private static let unwanted = ["A651", "A0F0FF8", "4140"]
+
+    /// Gives the brush less than a minute to wake up. The user can cancel the task at any time.
+    @MainActor
+    public static func record(
+        _ handle: UUID, over link: any HandleConnection, listening: Duration = .seconds(15), onStage: (Stage) -> Void
+    ) async throws -> Self {
+        var recording = Self()
+        defer { link.disconnect() }
+        onStage(.searching)
+        try await link.powerOn()
+        // An Oral-B sends its data this way, and a brush sends nothing this way while it is connected.
+        recording.broadcasts = try await link.broadcasts(of: handle, for: .seconds(8))
+        do {
+            try await link.find(handle, timeout: .seconds(10))
+            try await link.connect(timeout: .seconds(30))
+        } catch where !recording.broadcasts.isEmpty && !(error is CancellationError) {
+            return recording
+        }
+        onStage(.reading)
+        recording.services = link.services
+
+        let listener = link.addListener { id, value in
+            if recording.sent[id]?.contains(where: { $0.value == value }) != true { recording.sent[id, default: []].append(Sent(value: value)) }
+        }
+        defer { link.removeListener(listener) }
+        @MainActor func forEach(_ properties: Set<HandleCharacteristic.Property>, _ body: (CharacteristicID) async throws -> Void) async {
+            // A brush can leave each request without an answer.
+            let limit = ContinuousClock.now + .seconds(60)
+            for item in recording.services.flatMap(\.characteristics) where !item.properties.isDisjoint(with: properties) {
+                guard link.isConnected, limit > .now, !Task.isCancelled else { return }
+                // A brush can refuse some values. The report then says that there is no answer.
+                try? await body(item.id)
+            }
+        }
+        // A Sonicare ends a connection without a subscription after a few seconds, so subscribe first.
+        await forEach([.notify, .indicate]) { id in
+            if !unwanted.contains(where: id.rawValue.hasPrefix) { try await link.subscribe(id) }
+        }
+        await forEach([.read]) { id in
+            recording.asked.insert(id)
+            recording.values[id] = try await link.read(id)
+        }
+        onStage(.listening)
+        let end = ContinuousClock.now + listening
+        while link.isConnected, end > .now { try await Task.sleep(for: min(listening, .milliseconds(250))) }
+        if !link.isConnected {
+            recording.endedEarly = true
+            // An Oral-B can end the connection when the brushing starts. It then sends its live data in broadcasts.
+            recording.broadcasts += await (try? link.broadcasts(of: handle, for: max(.zero, ContinuousClock.now.duration(to: end)))) ?? []
+        }
+        try Task.checkCancellation()
+        return recording
+    }
+
+    // MARK: Text
+
+    /// The recording as text. It leaves out the values that are known to identify the user or the brush, or to tell when the
+    /// user brushed.
+    func text(software: String) -> String {
+        var lines = ["App: \(software)"]
+        for name in Set(broadcasts.compactMap(\.name)).sorted() { lines.append("Name: \(name.withoutNumber)") }
+        if broadcasts.isEmpty { lines.append("No broadcast") }
+        for broadcast in broadcasts.uniqued(by: \.content).prefix(10) { lines += describe(broadcast) }
+        if services.isEmpty { lines.append("No connection") }
+        if endedEarly { lines.append("The connection ended early") }
+        for service in services {
+            lines.append("Service \(service.id)")
+            for item in service.characteristics {
+                let properties = HandleCharacteristic.Property.allCases.filter(item.properties.contains).map(\.rawValue)
+                let answer = values[item.id].map { show($0, of: item.id) } ?? (asked.contains(item.id) ? "no answer" : "not read")
+                let value = item.properties.contains(.read) ? ": \(answer)" : ""
+                lines.append("  \(item.id) (\(properties.joined(separator: ", ")))\(value)")
+                lines += (sent[item.id] ?? []).prefix(10).map { "    sent after \(seconds($0.time)): \(show($0.value, of: item.id))" }
+            }
+        }
+        return lines.joined(separator: "\n") + "\n"
+    }
+
+    private func describe(_ broadcast: Broadcast) -> [String] {
+        var lines = ["Broadcast after \(seconds(broadcast.time))"]
+        if !broadcast.services.isEmpty { lines.append("  services: \(broadcast.services.map(\.rawValue).joined(separator: ", "))") }
+        let data = broadcast.manufacturerData
+        if !data.isEmpty { lines.append("  manufacturer data: \(broadcast.hasHiddenData ? Self.hidden(data) : data.hex)") }
+        for (id, data) in broadcast.serviceData.sorted(by: { $0.key.rawValue < $1.key.rawValue }) {
+            lines.append("  service data \(id): \(Self.hidden(data))")
+        }
+        return lines
+    }
+
+    private func seconds(_ time: ContinuousClock.Instant) -> String { String(format: "%.1f s", start.duration(to: time) / .seconds(1)) }
+
+    // MARK: Privacy
+
+    /// Serial number, Bluetooth address, chip ID, clock, and the brushings that the brush has sent or saved. The values with
+    /// a whole UUID are of Oral-B and Oclean.
+    private static let personal: Set<CharacteristicID> = Set([
+        .serialNumber, "2A23", "2A0F", "2A2B", .clock, .headChip, .selectedSession, .sessionData
+    ] + ["FF01", "FF03", "FF22", "FF23", "FF29", "FF2E"].map {
+        CharacteristicID(rawValue: "A0F0\($0)-5047-4D53-8208-4F72616C2D42")
+    } + [
+        "5F78DF94-798C-46F5-990A-855B673FBB86", "5F78DF94-798C-46F5-990A-855B673FBB90", "6C290D2E-1C03-ACA1-AB48-A9B908BAE79E"
+    ])
+
+    /// Values that identify the brush, to find them inside other values.
+    private var secrets: [Data] {
+        var secrets = Self.personal.compactMap { values[$0] } + Self.personal.flatMap { sent[$0] ?? [] }.map(\.value)
+        for broadcast in broadcasts {
+            secrets += (broadcast.hasHiddenData ? [broadcast.manufacturerData] : []) + broadcast.serviceData.values
+            if let number = broadcast.name?.number { secrets.append(Data(number.utf8)) }
+        }
+        // A system ID is the Bluetooth address with two more bytes in the middle.
+        if let system = values["2A23"], system.count == 8 { secrets.append(system.prefix(3) + system.suffix(3)) }
+        return secrets.map(\.trimmingZeros).filter { $0.count >= 4 }.flatMap { [$0, Data($0.reversed())] }
+    }
+
+    private func show(_ value: Data, of id: CharacteristicID) -> String {
+        guard !Self.personal.contains(id), !secrets.contains(where: { value.firstRange(of: $0) != nil }) else { return Self.hidden(value) }
+        let isText = value.count > 3 && value.allSatisfy { (0x20 ... 0x7E).contains($0) }
+        return isText ? "\(value.hex) \"\(value.text)\"" : value.hex
+    }
+
+    private static func hidden(_ value: Data) -> String { "hidden, \(value.count) bytes" }
+}
+
+private extension String {
+    /// The names of some brands end with a part of the Bluetooth address, for example "LFTB01-P-1DEE".
+    var number: Substring? { firstMatch(of: /[-_ ]([0-9A-Fa-f]{4,12})$/)?.output.1 }
+    var withoutNumber: String { number.map { dropLast($0.count) + "…" } ?? self }
+}
+
+private extension Broadcast {
+    /// The data of an Oral-B is its live data. Other brands, such as Oclean, send their Bluetooth address there.
+    var hasHiddenData: Bool { !manufacturerData.starts(with: [0xDC, 0x00]) }
+
+    /// Everything but the name and the time.
+    var content: [AnyHashable] { [services, manufacturerData, serviceData] }
+}
+
+private extension Data {
+    var trimmingZeros: Data { Data(drop { $0 == 0 }.reversed().drop { $0 == 0 }.reversed()) }
+}
+
+private extension Sequence {
+    func uniqued(by key: (Element) -> some Hashable) -> [Element] {
+        var seen: Set<AnyHashable> = []
+        return filter { seen.insert(key($0)).inserted }
+    }
+}

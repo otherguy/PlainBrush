@@ -12,6 +12,7 @@ The app stores these data on your device only:
 - The brush heads: the number of the chip, the kind and the wear
 - Your brushing sessions: number, date, the difference to UTC, length, target time, mode, intensity and pressure, and how
   many of them the app wrote to Apple Health
+- The Bluetooth identifier of a toothbrush that you picked only for a report, until you remove this toothbrush
 
 The app needs the serial number to know your toothbrush again when your device gives it another identifier. If your
 device makes backups, these data are a part of them. "Remove Brush" in the settings deletes the data of one toothbrush.
@@ -33,16 +34,32 @@ you delete the app. You can delete it in the Health app.
 ## Bluetooth
 
 The app uses Bluetooth only to connect to your toothbrush: on the iPhone to the one that you choose, on the Apple Watch
-to the one that is switched on near it. It reads the values above. The iPhone app also sets the clock of the toothbrush,
-so that your sessions get the correct date. The app does not ask for your location.
+to the one that is switched on near it. It reads the values above, and more values only for a report. The iPhone app also
+sets the clock of the toothbrush, so that your sessions get the correct date. The app does not ask for your location.
 
 ## Internet
 
 The app has no server and sends nothing over the internet. The links in the app open in your browser.
 
-If the app does not know your brush head, it can prepare an email with the data of the head, the model and firmware of
-your toothbrush, and the versions of the app and the system. It leaves out the number of the chip and the serial number.
-You read and change the email, and only you can send it.
+## Reports
+
+You can send a report about a toothbrush or a brush head that the app does not know. The app makes a report only when you
+ask for it.
+
+- **Toothbrush:** the app connects to the toothbrush that you choose, reads what it sends over Bluetooth, and changes
+  nothing on it. The report has these values, how many seconds after the start they came, the Bluetooth name, and the
+  versions of the app and the system. It has no date and no time of day. The app leaves out the serial number, the
+  Bluetooth address, the number of the chip in the brush head, the clock and your brushing sessions. It can miss one of
+  them on a toothbrush of a new kind, so read the report before you send it.
+- **Brush head:** the report has the data of the head, the model and firmware of your toothbrush, and the versions of the
+  app and the system. It leaves out the serial number and the number of the chip.
+
+You can read each report before you send it, and only you can send it:
+
+- **Email:** the app opens a draft in your mail app. The developer gets the email and your address, and uses them only to
+  answer you and to support your toothbrush or brush head.
+- **GitHub:** the app copies the report and opens a form on GitHub in your browser. GitHub gets the report only when you
+  paste it there. An issue on GitHub is public and shows the name of your GitHub account.
 
 ## Contact
 

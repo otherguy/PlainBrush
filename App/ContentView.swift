@@ -9,6 +9,7 @@ struct ContentView: View {
     @State private var selection: UUID?
     @State private var showsDemo = false
     @State private var showsSettings = false
+    @State private var showsSupportedBrushes = false
     @State private var cannotSave = false
     @AppStorage("savesToHealth") private var savesToHealth = false
     @Environment(\.scenePhase) private var scenePhase
@@ -16,11 +17,13 @@ struct ContentView: View {
     /// The page on the screen. At the start this is the first handle that the app can connect to.
     private var shown: UUID? {
         let ids = library.handles.map(\.id)
-        return ids.first { $0 == selection } ?? ids.first(where: isAllowed) ?? ids.first
+        return ids.first { $0 == selection } ?? ids.first(where: accessories.allows) ?? ids.first
     }
 
-    /// The handle to connect to. The app is not connected in the background.
-    private var wanted: UUID? { scenePhase == .background ? nil : shown.flatMap { isAllowed($0) ? $0 : nil } }
+    /// The handle to connect to. The app is not connected in the background, and a report needs the connection for itself.
+    private var wanted: UUID? {
+        scenePhase == .background || accessories.isReporting ? nil : shown.flatMap { accessories.allows($0) ? $0 : nil }
+    }
 
     /// Changes when there are sessions to write to Apple Health. An app in the foreground can always write there.
     private var healthWork: [Int] {
@@ -28,7 +31,7 @@ struct ContentView: View {
     }
 
     /// The screen stays on during these, because the background ends the connection.
-    private var isBusy: Bool { monitor.reading.isBrushing || monitor.loadingProgress != nil }
+    private var isBusy: Bool { monitor.reading.isBrushing || monitor.loadingProgress != nil || accessories.isReporting }
 
     var body: some View {
         @Bindable var accessories = accessories
@@ -64,6 +67,15 @@ struct ContentView: View {
             if let handle = library[id] { ColorChoice(handle: handle) { try? library.setColor($0, of: id) } }
         }
         .sheet(isPresented: $showsSettings) { SettingsPage(library: library, accessories: accessories) }
+        .sheet(isPresented: $showsSupportedBrushes) {
+            NavigationStack {
+                SupportedBrushesPage(library: library, accessories: accessories)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) { Button("Done", role: .confirm) { showsSupportedBrushes = false } }
+                    }
+            }
+            .tint(.fresh)
+        }
         .alert("The Brush Was Not Added", isPresented: $accessories.hasFailed) {} message: {
             Text("Pick up your brush or turn it on, hold it near this device and try again.")
         }
@@ -80,11 +92,9 @@ struct ContentView: View {
         } else if showsDemo {
             BrushPage(DemoBrush(), addBrush: accessories.showPicker)
         } else {
-            StartPage(addBrush: accessories.showPicker) { showsDemo = true }
+            StartPage(addBrush: accessories.showPicker) { showsDemo = true } showSupportedBrushes: { showsSupportedBrushes = true }
         }
     }
-
-    private func isAllowed(_ handle: UUID) -> Bool { accessories.allowed?.contains(handle) == true }
 
     private func page(_ handle: SavedHandle) -> BrushPage {
         let isConnected = handle.id == monitor.handle && monitor.status == .connected

@@ -139,6 +139,7 @@
   .collect tbody th { width: 30%; font-weight: 400; color: var(--ink-2); }
   .collect td:nth-child(2) { width: 42%; }
   .collect td:last-child, .collect thead th:last-child { color: var(--fresh); font-weight: 600; padding-right: 0; }
+  .collect tr.later td:last-child { color: var(--ink-2); font-weight: 400; }
 
   .reasons { margin-top: 48px; display: grid; gap: 40px; }
   .reasons > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 12px 40px; }
@@ -305,12 +306,33 @@
   <p class="note">The pictures show invented sessions.</p>
 </section>
 
+<section class="wrap" id="toothbrushes">
+  <h2>Which toothbrushes work</h2>
+  <p>Plain Brush is made for Philips Sonicare toothbrushes with Bluetooth, but it does not work with all models yet. More toothbrushes are planned, also of other brands. The model number is on the bottom of the handle.</p>
+  <table class="collect" role="table">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Toothbrush</th><th role="columnheader" scope="col">Models</th><th role="columnheader" scope="col">Status</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><th role="rowheader" scope="row">DiamondClean 9000</th><td role="cell" data-app="Models">HX991X</td><td role="cell" data-app="Status">Tested</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">DiamondClean Smart</th><td role="cell" data-app="Models">HX992X, HX993X</td><td role="cell" data-app="Status">Should work</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">ExpertClean</th><td role="cell" data-app="Models">HX960X, HX961X, HX962X, HX969X, HX97XX</td><td role="cell" data-app="Status">Should work</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">Prestige 9900</th><td role="cell" data-app="Models">HX999X</td><td role="cell" data-app="Status">Should work</td></tr>
+      <tr role="row"><th role="rowheader" scope="row">Sonicare for Kids</th><td role="cell" data-app="Models">HX63XX</td><td role="cell" data-app="Status">Should work, battery and timer only</td></tr>
+      <tr class="later" role="row"><th role="rowheader" scope="row">Sonicare 6500, 7100</th><td role="cell" data-app="Models">HX74XX</td><td role="cell" data-app="Status">Not supported yet</td></tr>
+      <tr class="later" role="row"><th role="rowheader" scope="row">Sonicare for Kids</th><td role="cell" data-app="Models">HX66XX</td><td role="cell" data-app="Status">Not supported yet</td></tr>
+      <tr class="later" role="row"><th role="rowheader" scope="row">Next-Generation Prestige</th><td role="cell" data-app="Models">HX98XX</td><td role="cell" data-app="Status">Not supported yet</td></tr>
+      <tr class="later" role="row"><th role="rowheader" scope="row">Oral-B, Oclean, Laifen</th><td role="cell" data-app="Models">With Bluetooth</td><td role="cell" data-app="Status">Not supported yet</td></tr>
+    </tbody>
+  </table>
+  <p class="note">"Should work" means that public notes about these models say or suggest that they send the same data, but nobody has tested them with this app.</p>
+  <p class="note">Is your toothbrush not supported, or not tested? The app can read what it sends and make a report. Your report helps us to support it. You choose if you send the report as an email or as a public issue on GitHub.</p>
+</section>
+
 <section class="wrap">
   <h2>You can check all of this</h2>
   <div class="check">
     <p>The <a href="https://github.com/otherguy/PlainBrush">source code</a> is public under the GPL&#8209;3.0 license. The app has no code that opens a network connection, and no code for ads or analytics. The <a href="privacy">privacy policy</a> says which data the app stores on your device.</p>
-    <p>If the app does not know your brush head, it can prepare an email with the data of the head, the model and firmware of your toothbrush, and the versions of the app and the system. You read and change the email, and only you can send it. If your device makes backups, your sessions are a part of them. If you turn it on, the app also writes the start and the end of each brushing to Apple Health. You can export your sessions as a file, which goes only where you send it.</p>
-    <p>Plain Brush is confirmed on one model, the DiamondClean 9000. It does not update the firmware of the brush, and it has no map of your mouth.</p>
+    <p>If you want to report a toothbrush or a brush head, the app writes a text with what it read from the toothbrush and the versions of the app and the system. The app leaves out the serial number and the sessions that it recognizes. You can read the text before you send it, and only you can send it. If your device makes backups, your sessions are a part of them. If you turn it on, the app also writes the start and the end of each brushing to Apple Health. You can export your sessions as a file, which goes only where you send it.</p>
+    <p>We use Plain Brush with one model, the DiamondClean 9000. It does not update the firmware of the brush, and it has no map of your mouth.</p>
     <p>What we know about the Bluetooth connection is in the <a href="https://github.com/otherguy/PlainBrush/blob/main/docs/PROTOCOL.md">protocol notes</a>. If something is wrong or missing, <a href="https://github.com/otherguy/PlainBrush/issues">open an issue</a>.</p>
   </div>
 </section>
@@ -327,7 +349,7 @@
       <li><a href="https://www.philips.com/a-w/sonicare-app.html">Philips Sonicare App Privacy Notice</a>, version of October 2025</li>
     </ul>
     <div class="small">
-      <p>Plain Brush is an independent project. It is not affiliated with Philips. Philips and Sonicare are trademarks of Koninklijke Philips N.V.</p>
+      <p>Plain Brush is an independent project. It is not affiliated with Philips. Philips and Sonicare are trademarks of Koninklijke Philips N.V. The names of other brands belong to their owners.</p>
       <p>GitHub hosts this page and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages">logs the IP addresses</a> of its visitors. The page itself has no scripts, no cookies and no trackers, and it loads nothing from other sites.</p>
     </div>
   </div>

@@ -11,6 +11,7 @@ struct Probe {
       dump      read every value and the sessions     --wait 60 --sessions 10
       monitor   follow the brush as the app does      --seconds 300 --sessions 2
                 This also sets the clock of the brush, as the app does.
+      report    print the report of the app about it  --wait 60
     """
 
     static func main() async {
@@ -23,7 +24,7 @@ struct Probe {
         }
         func option(_ name: String, default fallback: Int) -> Int { option(name).flatMap(Int.init) ?? fallback }
 
-        guard let command = arguments.first, ["scan", "dump", "monitor"].contains(command) else {
+        guard let command = arguments.first, ["scan", "dump", "monitor", "report"].contains(command) else {
             print(usage)
             exit(64)
         }
@@ -44,6 +45,10 @@ struct Probe {
                 try await dump(link, capture: capture, sessions: option("sessions", default: 10))
                 link.disconnect()
                 try await Task.sleep(for: .milliseconds(500))
+            }
+            if command == "report", let handle = link.identifier {
+                let recording = try await BrushRecording.record(handle, over: link) { print("Stage: \($0)") }
+                print(Report(about: recording, software: "sonicare-probe").data)
             }
             exit(0)
         } catch {
@@ -111,16 +116,16 @@ struct Probe {
 
     /// Reads every characteristic, also those that BrushKit does not use, for handles that nobody has tested.
     static func dump(_ link: BrushLink, capture: Capture, sessions count: Int) async throws {
-        let items = link.services.flatMap { service in (service.characteristics ?? []).map { (service, $0) } }
+        let items = link.services.flatMap { service in service.characteristics.map { (service, $0) } }
         // An active subscription keeps the link open. A651… is the firmware channel and 4140 has no known meaning.
         for (_, item) in items where !item.properties.isDisjoint(with: [.notify, .indicate]) {
-            let id = CharacteristicID(item.uuid)
+            let id = item.id
             guard !id.rawValue.hasPrefix("A651"), id != "4140", id != .sensorData else { continue }
             do { try await link.subscribe(id) } catch { print("Subscribe \(id) failed: \(error)") }
         }
         for (service, item) in items where item.properties.contains(.read) {
-            let id = CharacteristicID(item.uuid)
-            let label = "  \(CharacteristicID(service.uuid)) \(id) \(characteristicNames[id] ?? "?")"
+            let id = item.id
+            let label = "  \(service.id) \(id) \(characteristicNames[id] ?? "?")"
             do {
                 let data = try await link.read(id)
                 print("\(label): \(data.hex)  \(describe(id, data))")

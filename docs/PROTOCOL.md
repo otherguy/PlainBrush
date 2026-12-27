@@ -313,6 +313,8 @@ There is no known way to read it, so the user selects it in the app.
   `4330` is empty here. The unknown values from `4250` to `42A6` are in the service of the brush head.
 - **Serial number:** its first part could name the variant. Only handles of the same model in other colors can show
   this.
+- **Reports can show more.** They have the unknown values, and they ask for the full model number and the color of the
+  handle. They do not have the serial number.
 
 ## Other models
 
@@ -326,7 +328,7 @@ philips_sonicare_ble, [BrushAR][brushar] and [sonicare_ble][irakhlin]. A model w
 | HX992X, HX993X (DiamondClean Smart) | Should work: same services and same records |
 | HX960X, HX962X (ExpertClean) | Should work, after a pairing. Not confirmed: the end of the load when the memory is full |
 | HX999X, HX9996 (Prestige 9900) | Should work, after a pairing. The mode comes from `4022`, and a change of it is not reported |
-| HX961X, HX969X, HX97XX (ExpertClean), other HX99XX (DiamondClean Smart), HX9120 | In the table of the app, but without a report from a user |
+| HX961X, HX969X, HX97XX (ExpertClean), other HX99XX (DiamondClean Smart), HX9120 | Probably work: they belong to the same families, but there is no report from a user |
 | HX63XX (Sonicare for Kids) | Should work: battery, state, timer and 4 parts. No sessions, see below |
 | HX74XX (6500, 7100), HX66XX (Kids), HX98XX (Next-Generation Prestige) | Not found: another protocol |
 
@@ -338,6 +340,29 @@ philips_sonicare_ble, [BrushAR][brushar] and [sonicare_ble][irakhlin]. A model w
   does not read them. There is no `40D5`, `4110`, `4082`, sensor or head service.
 - **Another protocol:** the newer models advertise the service `e50ba3c0-af04-4564-92ad-fef019489de6` and exchange JSON
   over a transport with frames. philips_sonicare_ble calls it Condor.
+
+## Reports about other brushes
+
+The app can make a report about a brush that it cannot show. `BrushRecording` collects the broadcasts for 8 seconds,
+connects, subscribes, reads each readable value and listens for 15 seconds. If the brush ends the connection, it
+collects the broadcasts again for the rest of this time. It writes nothing. Each new broadcast and each value that the
+brush sends by itself has the seconds since the start, so that a report shows what changes when the motor starts. The
+pairing sheet finds only brushes that the app describes in advance, each with a service or a company and one more value:
+
+| Brush | Service or company | Other value | Source |
+| --- | --- | --- | --- |
+| Newer Sonicare | Service `e50ba3c0-af04-4564-92ad-fef019489de6` | Name with "Sonicare" | philips_sonicare_ble |
+| Oral-B | Company `00DC` | The first byte of its data is 0 to 15, for the version of the protocol | [oralb-ble][oralb] |
+| Oclean | Service `8082caa8-41a6-4021-91c6-56f9b954cc18` | Name with "Oclean" | [ha-oclean-integration][oclean] |
+| Laifen | Service `ff01` | Name with "LFTB" | [Laifen notes of Bürstli][laifen] |
+
+None of these four was tested with a real brush. Xiaomi is left out, because most of its brushes encrypt their data with
+a key from the account of the user. A [report about a Xiaomi brush][xiaomi] shows what this means: without the key, it had
+no useful data.
+
+A report hides the serial number, the system ID, the chip ID, the clock and the sessions of the brands in this table, and
+each value that contains one of them. It also hides the data in a broadcast, except for Oral-B, because Oclean sends its
+Bluetooth address there. A personal value that the notes of these projects do not describe can still be in a report.
 
 ## Do not write without a decision
 
@@ -355,7 +380,7 @@ The probe refuses to write to all of these.
 - What the record types 1, 2, 3, 6, 7, 9 and 10 hold on this brush.
 - What the official app shows as settings for this model. A screenshot of its settings page answers this.
 - Whether `4420` changes a function on this model.
-- Whether other ring IDs exist. The app asks the user to report an unknown one by e-mail.
+- Whether other ring IDs exist. The app asks the user to report an unknown one by email or on GitHub.
 
 ## Probe
 
@@ -369,7 +394,8 @@ Build once, then run a command. Each run writes a capture to `captures/`, which 
 ./probe/run.sh dump --wait 120
 ```
 
-Other commands: `scan`, and `monitor`, which follows the brush with the code of the app. `monitor` also sets the clock of
+Other commands: `scan`, `report`, which prints the report of the app, and `monitor`, which follows the brush with the
+code of the app. `monitor` also sets the clock of
 the brush.
 
 ## Other sources
@@ -377,6 +403,10 @@ the brush.
 - [philips_sonicare_ble](https://github.com/mtheli/philips_sonicare_ble) (MIT), which lists HX991A as tested
 
 [brushar]: https://github.com/flarb/BrushAR
+[oralb]: https://github.com/Bluetooth-Devices/oralb-ble
+[oclean]: https://github.com/deniskie/ha-oclean-integration
+[xiaomi]: https://github.com/damnms/buerstli/issues/17
+[laifen]: https://github.com/damnms/buerstli/blob/main/docs/LAIFEN.md
 [irakhlin]: https://github.com/irakhlin/sonicare_ble
 [kids]: https://www.philips.com.au/c-m-pe/sonicare-for-kids
 [modes]: https://github.com/damnms/buerstli/blob/main/docs/SONICARE.md

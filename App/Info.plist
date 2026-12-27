@@ -24,13 +24,22 @@
 	<false/>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.healthcare-fitness</string>
+	<key>NSAccessorySetupBluetoothCompanyIdentifiers</key>
+	<array>
+		<string>00DC</string>
+	</array>
 	<key>NSAccessorySetupBluetoothNames</key>
 	<array>
 		<string>Sonicare</string>
+		<string>Oclean</string>
+		<string>LFTB</string>
 	</array>
 	<key>NSAccessorySetupBluetoothServices</key>
 	<array>
 		<string>477EA600-A260-11E4-AE37-0002A5D50001</string>
+		<string>E50BA3C0-AF04-4564-92AD-FEF019489DE6</string>
+		<string>8082CAA8-41A6-4021-91C6-56F9B954CC18</string>
+		<string>FF01</string>
 	</array>
 	<key>NSAccessorySetupKitSupports</key>
 	<array>

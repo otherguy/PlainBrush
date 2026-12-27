@@ -1,0 +1,35 @@
+---
+name: Report a brush head
+description: Plain Brush shows "Unknown brush head" for your head.
+title: "Brush head: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        In the app, tap the info button next to "Unknown brush head". "Copy and Open GitHub" copies the data and opens this page.
+
+        This issue is public. The app leaves out the serial number and the number of the chip.
+  - type: textarea
+    id: report
+    attributes:
+      label: Data from the app
+      description: Paste the copied text here.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: letters
+    attributes:
+      label: Letters on the neck
+      placeholder: C3
+  - type: input
+    id: name
+    attributes:
+      label: Name on the package
+    validations:
+      required: true
+  - type: textarea
+    id: colors
+    attributes:
+      label: Colors of the neck and the bristles
+      description: A photo of the front of the head helps a lot. Drag it into this field.

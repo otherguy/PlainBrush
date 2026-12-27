@@ -37,8 +37,8 @@
   of the design, correct it and run `npx @google/design.md lint DESIGN.md`, which must show no warnings.
 - The App Store page says that the app supports VoiceOver, Voice Control (iPhone), Larger Text, Differentiate Without Color
   Alone, Sufficient Contrast and Reduced Motion. Check a new or changed view against each of them.
-- Real toothbrush: `probe/build.sh`, then `probe/run.sh dump` or `probe/run.sh monitor`. `monitor` runs the code of the
-  app.
+- Real toothbrush: `probe/build.sh`, then `probe/run.sh dump`, `probe/run.sh monitor` or `probe/run.sh report`. The last
+  two run the code of the app.
 
 ## Limits
 
@@ -50,6 +50,12 @@
 - Texts of the app and the privacy text say "this device", not "iPhone".
 - Czech and Slovak texts speak to the user in the informal form ("tvůj kartáček", "tvoja kefka"), as the German ones do
   with "du". This applies to the app, the watch app, `metadata/` and the App Store pictures.
-- No Philips logo, product picture or brand name in the app name, icon or store texts.
+- No Philips logo or product picture. No name of a toothbrush brand in the app name, the subtitle, the keywords, the icon
+  or the App Store pictures. The App Store description can name Philips Sonicare, but only to say which models work, and
+  with the sentence that the app is independent.
+- The App Store texts say "for Kids" only as a part of the model name "Sonicare for Kids" in the list of models. App Review
+  guideline 5.1.4 forbids words that make children the main audience of an app outside the Kids category.
+- `App/SupportedBrushesPage.swift`, `README.md` and `docs/index.html` have the same list of brushes, and
+  `docs/PROTOCOL.md` has the reasons. `metadata/` has a shorter one, without brushes that do not work.
 - Code from other projects must have a licence that lets the copyright holder publish the app in the App Store. Record
   it in `NOTICES.md`.

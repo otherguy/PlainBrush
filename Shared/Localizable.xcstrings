@@ -1541,6 +1541,47 @@
         }
       }
     },
+    "Battery and timer only" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur Batterie und Timer"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batterie et minuteur uniquement"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo batería y temporizador"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Len batéria a časovač"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jen baterie a časovač"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo batteria e timer"
+          }
+        }
+      }
+    },
     "Blue" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1869,6 +1910,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connesso"
+          }
+        }
+      }
+    },
+    "Copy and Open GitHub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopieren und GitHub öffnen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copier et ouvrir GitHub"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar y abrir GitHub"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopírovať a otvoriť GitHub"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopírovat a otevřít GitHub"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia e apri GitHub"
           }
         }
       }
@@ -2246,6 +2328,47 @@
         }
       }
     },
+    "Find a Brush" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zahnbürste suchen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher une brosse"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar un cepillo"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nájsť kefku"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najít kartáček"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerca uno spazzolino"
+          }
+        }
+      }
+    },
     "Free some storage on this device, then open the app again." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2410,6 +2533,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cronologia"
+          }
+        }
+      }
+    },
+    "Hold the brush near this device. This takes about a minute." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halte die Zahnbürste in die Nähe dieses Geräts. Das dauert etwa eine Minute."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gardez la brosse près de cet appareil. Cela prend environ une minute."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén el cepillo cerca de este dispositivo. Tarda alrededor de un minuto."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drž kefku pri tomto zariadení. Trvá to asi minútu."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drž kartáček u tohoto zařízení. Trvá to asi minutu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tieni lo spazzolino vicino a questo dispositivo. Ci vuole circa un minuto."
+          }
+        }
+      }
+    },
+    "The app leaves out the serial number, the Bluetooth address and the brushing sessions that it recognizes. Read the text before you send it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App lässt die Seriennummer, die Bluetooth-Adresse und die Putzvorgänge weg, die sie erkennt. Lies den Text, bevor du ihn sendest."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app retire le numéro de série, l’adresse Bluetooth et les brossages qu’elle reconnaît. Lisez le texte avant de l’envoyer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app omite el número de serie, la dirección Bluetooth y los cepillados que reconoce. Lee el texto antes de enviarlo."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apka vynechá sériové číslo, adresu Bluetooth a čistenia, ktoré rozpozná. Pred odoslaním si text prečítaj."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikace vynechá sériové číslo, adresu Bluetooth a čištění, která rozpozná. Před odesláním si text přečti."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app omette il numero di serie, l’indirizzo Bluetooth e gli spazzolamenti che riconosce. Leggi il testo prima di inviarlo."
           }
         }
       }
@@ -2742,6 +2947,47 @@
         }
       }
     },
+    "More brushes are planned. A report from your brush helps to add it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weitere Zahnbürsten sind geplant. Ein Bericht über deine Zahnbürste hilft, sie hinzuzufügen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D’autres brosses sont prévues. Un rapport sur la vôtre aide à l’ajouter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habrá más cepillos. Un informe del tuyo ayuda a añadirlo."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plánujeme ďalšie kefky. Správa o tvojej kefke pomôže pridať ju."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plánujeme další kartáčky. Zpráva o tvém kartáčku pomůže ho přidat."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sono previsti altri spazzolini. Un rapporto sul tuo aiuta ad aggiungerlo."
+          }
+        }
+      }
+    },
     "Morning and evening" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2947,6 +3193,47 @@
         }
       }
     },
+    "Nobody has tested these brushes with the app yet. Tell the developer if yours works." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Zahnbürsten hat noch niemand mit der App getestet. Sag dem Entwickler, ob deine funktioniert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personne n’a encore testé ces brosses avec l’app. Dites au développeur si la vôtre fonctionne."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadie ha probado aún estos cepillos con la app. Dile al desarrollador si el tuyo funciona."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tieto kefky s apkou ešte nikto nevyskúšal. Napíš vývojárovi, či tá tvoja funguje."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tyto kartáčky s aplikací ještě nikdo nevyzkoušel. Napiš vývojáři, jestli ten tvůj funguje."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuno ha ancora provato questi spazzolini con l’app. Fai sapere allo sviluppatore se il tuo funziona."
+          }
+        }
+      }
+    },
     "Not loaded yet" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2984,6 +3271,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non ancora caricato"
+          }
+        }
+      }
+    },
+    "Not supported yet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nicht unterstützt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore compatibles"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no compatibles"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatiaľ nepodporované"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatím nepodporované"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ancora compatibili"
           }
         }
       }
@@ -3066,6 +3394,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Solo la mattina"
+          }
+        }
+      }
+    },
+    "Only the developer gets the email. An issue on GitHub is public: paste the copied report into the form there." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die E-Mail bekommt nur der Entwickler. Ein Issue auf GitHub ist öffentlich: Setze den kopierten Bericht dort in das Formular ein."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seul le développeur reçoit l’e-mail. Un ticket sur GitHub est public : collez-y le rapport copié dans le formulaire."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo el desarrollador recibe el correo. Una incidencia en GitHub es pública: pega el informe copiado en el formulario."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-mail dostane len vývojár. Hlásenie na GitHube je verejné: skopírovanú správu tam vlož do formulára."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-mail dostane jen vývojář. Hlášení na GitHubu je veřejné: zkopírovanou zprávu tam vlož do formuláře."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’email arriva solo allo sviluppatore. Una segnalazione su GitHub è pubblica: incolla il rapporto copiato nel modulo."
           }
         }
       }
@@ -3480,6 +3849,47 @@
         }
       }
     },
+    "Reading the brush" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zahnbürste wird gelesen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecture de la brosse"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leyendo el cepillo"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Číta sa kefka"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Čte se kartáček"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lettura dello spazzolino"
+          }
+        }
+      }
+    },
     "Remove Brush" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3562,6 +3972,129 @@
         }
       }
     },
+    "Report" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bericht"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rapport"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informe"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Správa"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zpráva"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rapporto"
+          }
+        }
+      }
+    },
+    "Report a Brush" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zahnbürste melden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signaler une brosse"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informar de un cepillo"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nahlásiť kefku"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nahlásit kartáček"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segnala uno spazzolino"
+          }
+        }
+      }
+    },
+    "Report Another Brush" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weitere Zahnbürste melden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signaler une autre brosse"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informar de otro cepillo"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nahlásiť ďalšiu kefku"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nahlásit další kartáček"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segnala un altro spazzolino"
+          }
+        }
+      }
+    },
     "Save Sessions" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3599,6 +4132,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salva spazzolamenti"
+          }
+        }
+      }
+    },
+    "Searching for the brush" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zahnbürste wird gesucht"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recherche de la brosse"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscando el cepillo"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hľadá sa kefka"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hledá se kartáček"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricerca dello spazzolino"
           }
         }
       }
@@ -3644,43 +4218,43 @@
         }
       }
     },
-    "Send the data of this head to the developer, so that a later version knows it. You can read and change the email before you send it. It has no serial number." : {
+    "Send the data of this head to the developer, so that a later version knows it. It has no serial number. An issue on GitHub is public: paste the copied data into the form there." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sende die Daten dieses Bürstenkopfs an den Entwickler, damit eine spätere Version ihn kennt. Du kannst die E-Mail vor dem Senden lesen und ändern. Sie enthält keine Seriennummer."
+            "value" : "Sende die Daten dieses Bürstenkopfs an den Entwickler, damit eine spätere Version ihn kennt. Sie enthalten keine Seriennummer. Ein Issue auf GitHub ist öffentlich: Setze die kopierten Daten dort in das Formular ein."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Envoyez les données de cette tête au développeur pour qu’une prochaine version la reconnaisse. Vous pouvez lire et modifier l’e-mail avant de l’envoyer. Il ne contient aucun numéro de série."
+            "value" : "Envoyez les données de cette tête au développeur pour qu’une prochaine version la reconnaisse. Elles ne contiennent aucun numéro de série. Un ticket sur GitHub est public : collez-y les données copiées dans le formulaire."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Envía los datos de este cabezal al desarrollador para que una versión futura lo reconozca. Puedes leer y cambiar el correo antes de enviarlo. No contiene ningún número de serie."
+            "value" : "Envía los datos de este cabezal al desarrollador para que una versión futura lo reconozca. No contienen ningún número de serie. Una incidencia en GitHub es pública: pega los datos copiados en el formulario."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pošli údaje o tejto hlavici vývojárovi, aby ju ďalšia verzia poznala. E-mail si môžeš pred odoslaním prečítať a upraviť. Neobsahuje sériové číslo."
+            "value" : "Pošli údaje o tejto hlavici vývojárovi, aby ju ďalšia verzia poznala. Neobsahujú sériové číslo. Hlásenie na GitHube je verejné: skopírované údaje tam vlož do formulára."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pošli údaje o této hlavici vývojáři, aby ji další verze znala. E-mail si můžeš před odesláním přečíst a upravit. Neobsahuje sériové číslo."
+            "value" : "Pošli údaje o této hlavici vývojáři, aby ji další verze znala. Neobsahují sériové číslo. Hlášení na GitHubu je veřejné: zkopírované údaje tam vlož do formuláře."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Invia i dati di questa testina allo sviluppatore, così una versione futura la riconoscerà. Puoi leggere e modificare l’email prima di inviarla. Non contiene il numero di serie."
+            "value" : "Invia i dati di questa testina allo sviluppatore, così una versione futura la riconoscerà. Non contengono il numero di serie. Una segnalazione su GitHub è pubblica: incolla i dati copiati nel modulo."
           }
         }
       }
@@ -3726,6 +4300,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impostazioni"
+          }
+        }
+      }
+    },
+    "Should work" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sollten funktionieren"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devraient fonctionner"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deberían funcionar"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mali by fungovať"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Měly by fungovat"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dovrebbero funzionare"
           }
         }
       }
@@ -3812,6 +4427,47 @@
         }
       }
     },
+    "Supported Brushes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unterstützte Zahnbürsten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brosses compatibles"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cepillos compatibles"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podporované kefky"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podporované kartáčky"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spazzolini compatibili"
+          }
+        }
+      }
+    },
     "System" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3853,6 +4509,88 @@
         }
       }
     },
+    "Tested" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getestet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testées"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probados"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyskúšané"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyzkoušené"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Provati"
+          }
+        }
+      }
+    },
+    "The app reads what your brush sends over Bluetooth, and changes nothing on it. Then you read the text and choose how to send it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App liest, was deine Zahnbürste über Bluetooth sendet, und ändert nichts an ihr. Dann liest du den Text und wählst, wie du ihn sendest."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app lit ce que votre brosse envoie par Bluetooth et n’y change rien. Ensuite, vous lisez le texte et choisissez comment l’envoyer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app lee lo que tu cepillo envía por Bluetooth y no cambia nada en él. Después lees el texto y eliges cómo enviarlo."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apka prečíta, čo kefka posiela cez Bluetooth, a nič na nej nezmení. Potom si text prečítaš a vyberieš, ako ho pošleš."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikace přečte, co kartáček posílá přes Bluetooth, a nic na něm nezmění. Pak si text přečteš a vybereš, jak ho pošleš."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app legge ciò che lo spazzolino invia via Bluetooth e non modifica nulla. Poi leggi il testo e scegli come inviarlo."
+          }
+        }
+      }
+    },
     "The Brush Cannot Be Saved" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3890,6 +4628,88 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossibile salvare lo spazzolino"
+          }
+        }
+      }
+    },
+    "The Brush Did Not Answer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Zahnbürste hat nicht geantwortet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La brosse n’a pas répondu"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El cepillo no ha respondido"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kefka neodpovedala"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartáček neodpověděl"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo spazzolino non ha risposto"
+          }
+        }
+      }
+    },
+    "The report is ready" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Bericht ist fertig"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le rapport est prêt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El informe está listo"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Správa je hotová"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zpráva je hotová"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il rapporto è pronto"
           }
         }
       }
@@ -4099,6 +4919,47 @@
         }
       }
     },
+    "The model number is on the bottom of the brush." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Modellnummer steht unten auf der Zahnbürste."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le numéro de modèle se trouve sous la brosse."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El número de modelo está en la base del cepillo."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Číslo modelu je na spodnej strane kefky."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Číslo modelu je na spodní straně kartáčku."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il numero di modello è sul fondo dello spazzolino."
+          }
+        }
+      }
+    },
     "This deletes its sessions from this device. The brush itself keeps its newest sessions." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4177,6 +5038,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Questo dispositivo non ha il Bluetooth"
+          }
+        }
+      }
+    },
+    "This finds brushes of Philips Sonicare, Oral-B, Oclean and Laifen. Turn the brush on or pick it up, and hold it near this device. Close the app of its brand first." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das findet Zahnbürsten von Philips Sonicare, Oral-B, Oclean und Laifen. Schalte die Zahnbürste ein oder nimm sie in die Hand, und halte sie in die Nähe dieses Geräts. Schließe vorher die App ihrer Marke."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recherche trouve les brosses Philips Sonicare, Oral-B, Oclean et Laifen. Allumez la brosse ou prenez-la en main, puis approchez-la de cet appareil. Fermez d’abord l’app de sa marque."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encuentra cepillos de Philips Sonicare, Oral-B, Oclean y Laifen. Enciende el cepillo o tómalo, y acércalo a este dispositivo. Cierra antes la app de su marca."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nájde kefky značiek Philips Sonicare, Oral-B, Oclean a Laifen. Zapni kefku alebo ju vezmi do ruky a podrž ju pri tomto zariadení. Najprv zatvor apku jej značky."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najde kartáčky značek Philips Sonicare, Oral-B, Oclean a Laifen. Zapni kartáček nebo ho vezmi do ruky a podrž ho u tohoto zařízení. Nejdřív zavři aplikaci jeho značky."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trova gli spazzolini Philips Sonicare, Oral-B, Oclean e Laifen. Accendi lo spazzolino o prendilo in mano e avvicinalo a questo dispositivo. Chiudi prima l’app della sua marca."
           }
         }
       }
@@ -4386,6 +5288,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Attiva il Bluetooth per connettere lo spazzolino"
+          }
+        }
+      }
+    },
+    "Turn the brush on for a few seconds" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schalte die Zahnbürste ein paar Sekunden ein"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allumez la brosse quelques secondes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enciende el cepillo unos segundos"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapni kefku na pár sekúnd"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapni kartáček na pár sekund"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accendi lo spazzolino per qualche secondo"
           }
         }
       }

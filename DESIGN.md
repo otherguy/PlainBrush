@@ -224,8 +224,9 @@ spacing:
   touch-target: 44px
 ```
 
-**One page per brush.** The app has no tab bar and no menu. The only other places are sheets: the settings, the color of
-a new brush, and all sessions. With several brushes, the pages are side by side, with dots at the bottom.
+**One page per brush.** The app has no tab bar and no menu. The only other places are sheets: the settings, the
+supported brushes, the color of a new brush, and all sessions. With several brushes, the pages are side by side, with dots
+at the bottom.
 
 **The first screen** is a composition and not the start of a list:
 
@@ -563,6 +564,12 @@ warning.
 - **Main button:** full width, prominent glass, large, tinted with `fresh`. At most one on a page.
 - **Plain button:** teal text without a frame, at least 44 px high.
 - **Settings:** a system form with white rows on the page gradient. Headers and footers use secondary ink.
+- **Supported brushes:** the same form, opened from the start page and the settings, with one section for each state:
+  "Tested", "Should work" and "Not supported yet". The page to report a brush has the same form. The text of a report is
+  monospaced and can be selected.
+- **Reports:** "Write Email" and "Copy and Open GitHub" always stand together, and the text next to them says that an
+  issue on GitHub is public. A brush that the app can only report has no page: "Remove Brush" is a swipe action in the
+  list of the report page, and a button below the finished report.
 - **Color buttons:** circles of 32 px in the color of the brush. The chosen one has a teal ring of 2.5 px.
 
 ## Symbols
@@ -672,6 +679,7 @@ The App Store page names six features. Each new view must support them:
 - **Don't** use orange for decoration, or red for a bad result.
 - **Don't** add points, awards or notifications. The streak is a count and not a game, and the star is the same after each
   complete brushing.
-- **Don't** use a Philips logo, a product picture or a brand name in the app name, the icon or the store texts.
+- **Don't** use a Philips logo or a product picture, or a brand name in the app name, the icon, the subtitle or the App
+  Store pictures. The App Store description can name Philips Sonicare to say which models work.
 - **Don't** load a font, a script or a picture from another host. The website says that it does not, and the app has no
   network access.

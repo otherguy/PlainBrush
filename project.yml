@@ -58,8 +58,14 @@ targets:
         LSApplicationCategoryType: public.app-category.healthcare-fitness
         # The pairing sheet finds a handle by its Bluetooth service and a part of its Bluetooth name.
         NSAccessorySetupKitSupports: [Bluetooth]
-        NSAccessorySetupBluetoothNames: [Sonicare]
-        NSAccessorySetupBluetoothServices: [477EA600-A260-11E4-AE37-0002A5D50001]
+        # Reports about brushes that the app cannot show yet need the values other than the first service, see `Accessories.others`.
+        NSAccessorySetupBluetoothCompanyIdentifiers: ["00DC"]
+        NSAccessorySetupBluetoothNames: [Sonicare, Oclean, LFTB]
+        NSAccessorySetupBluetoothServices:
+          - 477EA600-A260-11E4-AE37-0002A5D50001
+          - E50BA3C0-AF04-4564-92AD-FEF019489DE6
+          - 8082CAA8-41A6-4021-91C6-56F9B954CC18
+          - "FF01"
         NSBluetoothAlwaysUsageDescription: >-
           Plain Brush connects to your toothbrush to show your brushing and the wear of the brush head.
         # App Store Connect can ask for this text from each app with HealthKit, also from one that reads nothing.

@@ -19,11 +19,20 @@ public final class BrushLink: NSObject, HandleConnection {
     private var characteristics: [CharacteristicID: CBCharacteristic] = [:]
     private var waiting: [String: CheckedContinuation<Data, any Error>] = [:]
     private var listeners: [UUID: (CharacteristicID, Data) -> Void] = [:]
+    /// The handle whose broadcasts to collect, and the ones so far.
+    private var collection: (handle: UUID, broadcasts: [Broadcast])?
 
     public var isConnected: Bool { peripheral?.state == .connected }
+    /// The selected handle.
+    public var identifier: UUID? { peripheral?.identifier }
 
-    /// The services with their characteristics, in the order that the handle lists them.
-    public var services: [CBService] { peripheral?.services ?? [] }
+    public var services: [HandleService] {
+        (peripheral?.services ?? []).map { service in
+            HandleService(id: CharacteristicID(service.uuid), characteristics: (service.characteristics ?? []).map {
+                HandleCharacteristic(id: CharacteristicID($0.uuid), properties: $0.properties.names)
+            })
+        }
+    }
 
     // MARK: Connection
 
@@ -53,6 +62,16 @@ public final class BrushLink: NSObject, HandleConnection {
         try await perform("find", timeout: timeout) { central.scanForPeripherals(withServices: [Self.advertisedService]) }
     }
 
+    public func broadcasts(of identifier: UUID, for duration: Duration) async throws -> [Broadcast] {
+        guard let central else { throw BrushError.notConnected }
+        collection = (identifier, [])
+        defer { collection = nil }
+        central.scanForPeripherals(withServices: nil, options: [CBCentralManagerScanOptionAllowDuplicatesKey: true])
+        defer { central.stopScan() }
+        try await Task.sleep(for: duration)
+        return collection?.broadcasts ?? []
+    }
+
     /// Connects and lists all characteristics. Without a timeout it waits until the handle wakes up.
     public func connect(timeout: Duration?) async throws {
         guard let central, let peripheral else { throw BrushError.notConnected }
@@ -61,7 +80,7 @@ public final class BrushLink: NSObject, HandleConnection {
         try await perform("connect", timeout: timeout) { central.connect(peripheral) }
         onEvent?(.connected(name: peripheral.name ?? ""))
         try await perform("services", timeout: .seconds(20)) { peripheral.discoverServices(nil) }
-        for service in services {
+        for service in peripheral.services ?? [] {
             try await perform("characteristics \(service.uuid)", timeout: .seconds(20)) {
                 peripheral.discoverCharacteristics(nil, for: service)
             }
@@ -167,6 +186,10 @@ extension BrushLink: @preconcurrency CBCentralManagerDelegate {
     public func centralManager(
         _: CBCentralManager, didDiscover found: CBPeripheral, advertisementData data: [String: Any], rssi: NSNumber
     ) {
+        if let handle = collection?.handle {
+            if handle == found.identifier { collection?.broadcasts.append(Broadcast(data)) }
+            return
+        }
         guard peripheral == nil, wanted == nil || wanted == found.identifier else { return }
         peripheral = found
         onEvent?(.found(
@@ -229,11 +252,25 @@ extension BrushLink: @preconcurrency CBPeripheralDelegate {
 public extension CharacteristicID {
     init(_ uuid: CBUUID) {
         let text = uuid.uuidString.uppercased()
-        if text.hasPrefix(Self.philipsBase) {
-            rawValue = String(text.suffix(4))
-        } else {
-            rawValue = text.count == 4 ? text : String(text.prefix(8))
-        }
+        rawValue = text.hasPrefix(Self.philipsBase) ? String(text.suffix(4)) : text
+    }
+}
+
+private extension Broadcast {
+    init(_ data: [String: Any]) {
+        name = data[CBAdvertisementDataLocalNameKey] as? String
+        services = (data[CBAdvertisementDataServiceUUIDsKey] as? [CBUUID] ?? []).map { CharacteristicID($0) }
+        manufacturerData = data[CBAdvertisementDataManufacturerDataKey] as? Data ?? Data()
+        for (id, value) in data[CBAdvertisementDataServiceDataKey] as? [CBUUID: Data] ?? [:] { serviceData[CharacteristicID(id)] = value }
+    }
+}
+
+private extension CBCharacteristicProperties {
+    var names: Set<HandleCharacteristic.Property> {
+        let pairs: [(CBCharacteristicProperties, HandleCharacteristic.Property)] = [
+            (.read, .read), (.write, .write), (.writeWithoutResponse, .quickWrite), (.notify, .notify), (.indicate, .indicate)
+        ]
+        return Set(pairs.filter { contains($0.0) }.map(\.1))
     }
 }
 #endif

@@ -87,21 +87,22 @@ struct BrushHeadTests {
         #expect(HeadProduct.byRingID[17] == HeadProduct(.premiumAllInOne, black: true))
     }
 
-    @Test func writesAMailAboutAnUnknownHead() throws {
+    @Test func reportsAnUnknownHead() throws {
         let head = try #require(BrushHead(
             chipID: Data(hex: "04aabbccddeeff"), kind: .gums, ringID: 99, useSeconds: 1527, limitSeconds: 21600
         ))
         let handle = HandleReading.diamondClean9000([.firmware: "312e372e33", .serialNumber: "5345435245544944"])
-        let mail = UnknownHeadMail(head: head, on: handle, appVersion: "1.0.0 (12)", system: "iOS 26.4")
+        let report = Report(about: head, on: handle, software: "Plain Brush 1.0.0 (12), iOS 26.4")
         for part in ["Hi Alex", "Ring ID: 99", "Kind: 2 (gums)", "Limit: not known", "Used: 1527 s", "HX991X, firmware 1.7.3", "1.0.0 (12), iOS 26.4"] {
-            #expect(mail.text.contains(part))
+            #expect(report.mail.contains(part))
         }
         let limited = HandleReading.diamondClean9000([.headLimit: "30750000"])
-        #expect(UnknownHeadMail(head: head, on: limited, appVersion: "", system: "").text.contains("Limit: 30000 s"))
-        #expect(!mail.text.contains("SECRETID"))
-        #expect(!mail.text.localizedCaseInsensitiveContains("aabbcc"))
-        #expect(mail.url.absoluteString.hasPrefix("mailto:alex@otherguy.dev?subject=New%20brush%20head"))
-        let body = URLComponents(url: mail.url, resolvingAgainstBaseURL: false)?.queryItems?.last?.value
-        #expect(body?.replacing("\r\n", with: "\n") == mail.text)
+        #expect(Report(about: head, on: limited, software: "").data.contains("Limit: 30000 s"))
+        #expect(!report.mail.contains("SECRETID"))
+        #expect(!report.mail.localizedCaseInsensitiveContains("aabbcc"))
+        #expect(report.mailURL.absoluteString.hasPrefix("mailto:alex@otherguy.dev?subject=New%20brush%20head"))
+        let body = URLComponents(url: report.mailURL, resolvingAgainstBaseURL: false)?.queryItems?.last?.value
+        #expect(body?.replacing("\r\n", with: "\n") == report.mail)
+        #expect(report.issueURL.absoluteString.hasSuffix("/issues/new?template=brush-head.yml"))
     }
 }

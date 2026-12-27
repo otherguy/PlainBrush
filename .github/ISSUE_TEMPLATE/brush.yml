@@ -1,0 +1,52 @@
+---
+name: Report a toothbrush
+description: Plain Brush does not support your toothbrush yet, or you can say if a brush that nobody has tested works.
+title: "Toothbrush: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        In the app, open **Settings > Supported Brushes > Report a Brush**. "Copy and Open GitHub" copies the report and opens this page.
+
+        This issue is public. The app leaves out the serial number, the Bluetooth address and the brushing sessions that it recognizes. Read the report before you submit it.
+  - type: input
+    id: model
+    attributes:
+      label: Brand and full model number
+      description: They are on the package or on the bottom of the handle. The report shows only a part of the number.
+      placeholder: Philips Sonicare DiamondClean 9000, HX991W
+    validations:
+      required: true
+  - type: input
+    id: color
+    attributes:
+      label: Color of the handle
+      description: The app cannot read the color yet. This helps to find out if the toothbrush sends it.
+  - type: textarea
+    id: report
+    attributes:
+      label: Report from the app
+      description: Paste the copied text here.
+      render: text
+    validations:
+      required: true
+  - type: dropdown
+    id: paired
+    attributes:
+      label: Is the toothbrush set up in the app of its brand?
+      description: Some toothbrushes answer other apps only after that, or no longer.
+      options:
+        - "Yes"
+        - "No"
+        - I don't know
+  - type: textarea
+    id: result
+    attributes:
+      label: What works and what does not work
+      description: Only if the app can already show your toothbrush.
+  - type: checkboxes
+    id: tester
+    attributes:
+      label: Test
+      options:
+        - label: I can try a test version with this toothbrush.

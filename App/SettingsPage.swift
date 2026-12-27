@@ -22,6 +22,7 @@ struct SettingsPage: View {
                         dismiss()
                         accessories.showPicker()
                     }
+                    NavigationLink("Supported Brushes") { SupportedBrushesPage(library: library, accessories: accessories) }
                 }
                 if !library.handles.isEmpty { health }
                 Section { LanguagePicker() }

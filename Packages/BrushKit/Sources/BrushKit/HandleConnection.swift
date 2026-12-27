@@ -10,6 +10,31 @@ public enum ConnectionEvent {
     case transferred(session: Int, type: Int, header: Data, pieces: [Data], status: Int?)
 }
 
+/// What a device sends to everyone while it is not connected.
+public struct Broadcast: Sendable {
+    public var name: String?
+    public var services: [CharacteristicID] = []
+    /// Starts with the two bytes of the company.
+    public var manufacturerData = Data()
+    public var serviceData: [CharacteristicID: Data] = [:]
+    public var time = ContinuousClock.now
+}
+
+public struct HandleService: Sendable {
+    public let id: CharacteristicID
+    public let characteristics: [HandleCharacteristic]
+}
+
+public struct HandleCharacteristic: Sendable {
+    public enum Property: String, CaseIterable, Sendable {
+        case read, write, notify, indicate
+        case quickWrite = "write without response"
+    }
+
+    public let id: CharacteristicID
+    public let properties: Set<Property>
+}
+
 /// One connection to a handle, with async reads, writes and subscriptions. `BrushLink` is the one over Bluetooth.
 @MainActor
 public protocol HandleConnection: AnyObject {
@@ -18,10 +43,14 @@ public protocol HandleConnection: AnyObject {
     /// Called when a connection ends, also when Bluetooth is switched off.
     var onDisconnect: (() -> Void)? { get set }
     var isConnected: Bool { get }
+    /// The services with their characteristics, in the order that the handle lists them.
+    var services: [HandleService] { get }
     /// How long the handle gets to send a record from its memory.
     var recordTimeout: Duration { get }
 
     func powerOn() async throws
+    /// Collects the broadcasts of a handle, with repetitions. The result is empty when the handle sleeps or is connected.
+    func broadcasts(of identifier: UUID, for duration: Duration) async throws -> [Broadcast]
     func find(_ identifier: UUID?, timeout: Duration?) async throws
     func connect(timeout: Duration?) async throws
     func disconnect()

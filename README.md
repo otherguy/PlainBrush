@@ -48,9 +48,38 @@ From the [App Store label](https://apps.apple.com/us/app/philips-sonicare/id1047
 | Use of the app, advertising identifier | Collected for analytics, if you agree | Not collected |
 | Your insurer or dentist | Can get data in some countries, if you join a program | No such function |
 
+## Supported toothbrushes
+
+The app is made for Philips Sonicare toothbrushes with Bluetooth, but it does not work with all models yet. We plan to
+support more toothbrushes, also of other brands. The model number is on the bottom of the handle.
+
+| Toothbrush | Model numbers | Status | What you see |
+| --- | --- | --- | --- |
+| DiamondClean 9000 | HX991X | Tested | Everything |
+| DiamondClean Smart | HX992X, HX993X | Should work | Everything |
+| ExpertClean | HX960X, HX961X, HX962X, HX969X, HX97XX | Should work | Everything |
+| Prestige 9900 | HX999X | Should work | Everything |
+| Sonicare for Kids | HX63XX | Should work | Battery and timer |
+| Sonicare 6500, 7100 | HX74XX | Not supported yet | |
+| Sonicare for Kids | HX66XX | Not supported yet | |
+| Next-Generation Prestige | HX98XX | Not supported yet | |
+| Oral-B, Oclean, Laifen | With Bluetooth | Not supported yet | |
+
+- **Tested:** we use the app with this toothbrush.
+- **Should work:** public notes about these models say or suggest that they send the same data, but nobody has tested them
+  with this app.
+- **Not supported yet:** the app cannot show these toothbrushes, but it can make a report about them.
+
+**You can help.** Open Settings > Supported Brushes > Report a Brush in the app. The app reads what your toothbrush sends
+and changes nothing on it. You read the report, then you send it as an email or as an
+[issue](https://github.com/otherguy/PlainBrush/issues/new/choose). A report about a model that "should work" helps too.
+
+The names of the brands belong to their owners. They only say which toothbrushes we mean. The
+[protocol notes](docs/PROTOCOL.md) have the details of each model.
+
 ## Status
 
-In development, and not in the App Store yet. The Bluetooth code is confirmed on a DiamondClean 9000 (HX991X).
+In development, and not in the App Store yet.
 
 ## Folders
 
