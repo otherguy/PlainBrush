@@ -134,7 +134,9 @@ enum BrushEntity {
         _ name: String, of look: HandleLook, surface: PhysicallyBasedMaterial
     ) -> PhysicallyBasedMaterial {
         switch name {
-        case "body", "buttons": surface
+        case "body": surface
+        case "buttons": look.buttons.map { material($0, metallic: 0.15, roughness: 0.4, clearcoat: 0.3) } ?? surface
+        case "panel" where look.family == .kids: material(look.panel, metallic: 0, roughness: 0.3, clearcoat: 0.4)
         case "panel": material(look.panel, metallic: 0.55, roughness: 0.4)
         // The clear foot of a DiamondClean Smart.
         case "ring": material(.hex(0xE8E3EE), metallic: 0, roughness: 0.12, clearcoat: 1)

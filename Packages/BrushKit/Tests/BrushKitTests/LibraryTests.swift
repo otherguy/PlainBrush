@@ -133,14 +133,19 @@ struct LibraryTests {
         #expect(Library(file: file)[id]?.title == title)
     }
 
-    @Test func offersTheColorsOfTheModel() async throws {
+    @Test(arguments: [
+        ("HX999X", [HandleColor.champagne, .blue, .pink, .black]), ("HX960X", [.white, .black, .pink, .whiteGold]),
+        ("HX6340   ", [.aqua, .pink, .green, .purple]),
+        ("HX9120", [.purple, .blue, .pink, .white, .black, .champagne])
+    ])
+    func offersTheColorsOfTheModel(number: String, colors: [HandleColor]) async throws {
         let library = Library(file: file), handle = SimulatedHandle(sessions: 1)
-        handle.notify(.modelNumber, Data("HX999X".utf8))
+        handle.notify(.modelNumber, Data(number.utf8))
         try library.add(id)
         #expect(library[id]?.colors == HandleColor.allCases)
         try await connect(handle, as: id, in: library) { handle.clockWrites > 0 }
-        #expect(library[id]?.colors == [.champagne, .blue, .pink])
-        #expect(library[id]?.color == .champagne)
+        #expect(library[id]?.colors == colors)
+        #expect(library[id]?.color == colors.first)
     }
 
     @Test func offersAColorThatTheUserPickedBeforeTheModelWasKnown() async throws {
@@ -149,10 +154,10 @@ struct LibraryTests {
         try library.add(id)
         try library.setColor(.purple, of: id)
         try await connect(handle, as: id, in: library) { handle.clockWrites > 0 }
-        #expect(library[id]?.colors == [.white, .black, .pink, .purple])
+        #expect(library[id]?.colors == [.white, .black, .pink, .whiteGold, .purple])
         #expect(library[id]?.color == .purple)
         try library.setColor(.black, of: id)
-        #expect(library[id]?.colors == [.white, .black, .pink])
+        #expect(library[id]?.colors == [.white, .black, .pink, .whiteGold])
     }
 
     @Test func listsEachSessionThatHealthDoesNotHave() async throws {

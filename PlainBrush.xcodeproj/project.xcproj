@@ -33,7 +33,9 @@
           "children": [
             { "path": "handle-diamondclean-9000.usdz", "target-membership": [ "PlainBrush/resources" ] },
             { "path": "handle-diamondclean-smart.usdz", "target-membership": [ "PlainBrush/resources" ] },
+            { "path": "handle-expertclean-7300.usdz", "target-membership": [ "PlainBrush/resources" ] },
             { "path": "handle-expertclean.usdz", "target-membership": [ "PlainBrush/resources" ] },
+            { "path": "handle-kids.usdz", "target-membership": [ "PlainBrush/resources" ] },
             { "path": "handle-plain.usdz", "target-membership": [ "PlainBrush/resources" ] },
             { "path": "handle-prestige.usdz", "target-membership": [ "PlainBrush/resources" ] },
             { "path": "head-all-in-one.usdz", "target-membership": [ "PlainBrush/resources" ] },

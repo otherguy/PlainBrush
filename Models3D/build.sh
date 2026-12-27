@@ -12,12 +12,14 @@ build() {
   python3 -I glb_to_usda.py "$work/$1.glb" "$work/$1.usda"
   usdcat "$work/$1.usda" --out "$work/$1.usdc"
   (cd "$work" && usdzip "$1.usdz" "$1.usdc" > /dev/null)
-  mv "$work/$1.usdz" ../App/Models/
+  # The file has the time of the build in it, so a model without a change keeps its old file.
+  unzip -p "../App/Models/$1.usdz" 2> /dev/null | cmp -s - "$work/$1.usdc" || mv "$work/$1.usdz" ../App/Models/
 }
 
-for handle in diamondclean-9000 diamondclean-smart expertclean plain prestige; do
+for handle in diamondclean-9000 diamondclean-smart expertclean kids plain prestige; do
   cat handles/signs.sculta "handles/$handle.sculta" | build "handle-$handle"
 done
+cat handles/signs.sculta handles/expertclean.sculta handles/expertclean-7300.sculta | build handle-expertclean-7300
 for head in all-in-one diamond gum inter optimal premium round sensitive tongue; do
   cat heads/neck.sculta "heads/$head.sculta" | build "head-$head"
 done

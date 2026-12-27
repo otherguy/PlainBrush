@@ -34,7 +34,7 @@ public struct BrushModel: Equatable, Sendable {
 
     public let family: Family
     /// The meaning of the mode number in `4080`, which counts through the modes of the model.
-    let modes: [BrushingMode]
+    public let modes: [BrushingMode]
     /// Nil when the number of parts depends on the mode.
     var segmentCount: Int? { family == .kids ? 4 : nil }
     /// Prestige handles report the selected mode as an ID in `4022`. Their number in `4080` is always 0.

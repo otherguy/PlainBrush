@@ -148,3 +148,20 @@ enum BrushPose {
     FloatingBrush(color: .purple, reading: DemoBrush().reading)
         .background(.page)
 }
+
+// Several models, in each of their colors.
+#Preview("Handles") {
+    let readings = ["HX960X", "HX962X", "HX999X", "HX6340"].map { number in
+        var reading = DemoBrush(ringID: nil).reading
+        reading.modelNumber = number
+        return reading
+    }
+    Grid {
+        ForEach(readings, id: \.modelNumber) { reading in
+            GridRow {
+                ForEach(reading.model?.family.colors ?? [], id: \.self) { FloatingBrush(color: $0, reading: reading) }
+            }
+        }
+    }
+    .background(.page)
+}

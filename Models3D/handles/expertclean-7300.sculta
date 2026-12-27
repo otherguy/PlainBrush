@@ -1,0 +1,4 @@
+# The panel of the ExpertClean 7300, after the script of the ExpertClean: it has no White+ mode, so it has three names.
+del("mode2")
+mode3 = label("gum health", 59.7) | intersect(_lit)
+mode4 = deep_clean(51.1) | intersect(_lit)

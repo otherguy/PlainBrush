@@ -3,7 +3,9 @@ import Observation
 
 /// The colours of the handles. The brush does not report its colour, so the user picks it.
 public enum HandleColor: String, CaseIterable, Codable, Sendable {
-    case purple, blue, pink, white, black, champagne
+    case purple, blue, pink, white, black, champagne, aqua, green
+    /// White with a gold panel.
+    case whiteGold
 }
 
 public extension BrushModel.Family {
@@ -12,9 +14,11 @@ public extension BrushModel.Family {
         switch self {
         case .diamondClean9000: [.purple, .blue, .pink, .white, .black]
         case .diamondCleanSmart: [.white, .black, .pink, .blue]
-        case .prestige: [.champagne, .blue, .pink]
-        case .expertClean: [.white, .black, .pink]
-        case .kids, .other: HandleColor.allCases
+        case .prestige: [.champagne, .blue, .pink, .black]
+        case .expertClean: [.white, .black, .pink, .whiteGold]
+        case .kids: [.aqua, .pink, .green, .purple]
+        // The other colours belong to the front of one family, and the plain handle of an unknown model has no such front.
+        case .other: [.purple, .blue, .pink, .white, .black, .champagne]
         }
     }
 }

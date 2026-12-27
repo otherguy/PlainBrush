@@ -1,0 +1,18 @@
+# Handle of the Sonicare for Kids: 177 mm, wide at the foot and at the shoulder, with two raised oval buttons on a white front.
+# It has no metal collar, so it ends at 184 mm. The front has no sticker, because the stickers show drawings of Philips.
+del("collar")
+_outline = [(0, 7), (16.4, 7), (17.2, 7.7), (17.5, 9), (17.5, 13), (17.1, 20), (16.5, 27), (15.7, 37), (15, 49), (14.5, 61), (14.2, 74), (13.95, 92), (13.7, 110), (13.3, 128), (13.05, 143), (13, 155), (13.1, 162), (13.4, 168), (13.9, 173.5), (14.4, 177.6), (14.5, 178.6), (14.3, 179.5), (13.6, 180.6), (9.8, 183.7), (9.2, 184), (0, 184)]
+# A shape seen from the front, cut out of the front half of the handle.
+def seen(outline) = extrude2d(outline, 2, 24) | rot(90, 0, 0)
+def oval(w, h, z) = seen([(w * cos(i * pi / 32), z + h * sin(i * pi / 32)) for i in range(64)])
+def front(z) = 0 - 14
+_solid = revolve(_outline, segs=128)
+_right = seen([(0, 12), (8, 12.2), (13.5, 12.6), (15.4, 12.9), (16, 13.5), (14.4, 37), (13.4, 61), (12.9, 92), (12.4, 128), (12.2, 150), (11.9, 154.4), (10.8, 156), (8, 157), (4, 157.7), (0, 158)])
+_window = _right | mirror(x)
+_holes = union([oval(6.9, 9.8, 120), oval(7.7, 6.7, 45.5)])
+_rims = union([oval(8.7, 11.7, 120), oval(9.4, 8.4, 45.5)])
+
+body = _solid
+panel = _window | intersect(raised(_outline, 0.3)) | add(_rims | intersect(raised(_outline, 0.7))) | cut(_holes)
+buttons = union([oval(6.7, 9.6, 120), oval(7.5, 6.5, 45.5)]) | intersect(raised(_outline, 0.9)) | cut(power(119) | cut(raised(_outline, 0.6)))
+battery = oval(2, 1, 126) | intersect(raised(_outline, 0.95))

@@ -592,7 +592,8 @@ warning. A session without a date has a row at its place in the order, but no pa
 - **Reports:** "Write Email" and "Copy and Open GitHub" always stand together, and the text next to them says that an
   issue on GitHub is public. A brush that the app can only report has no page: "Remove Brush" is a swipe action in the
   list of the report page, and a button below the finished report.
-- **Color buttons:** circles of 32 px in the color of the brush. The chosen one has a teal ring of 2.5 px.
+- **Color buttons:** circles of 32 px in the color of the brush, and half in gold for white and gold. The chosen one has
+  a teal ring of 2.5 px. Colors that do not fit in one row stand in two rows, with five in the first one.
 
 ## Symbols
 
@@ -620,8 +621,12 @@ button has a label for VoiceOver.
 - **Materials:** a satin handle with a vertical gradient, a glossy neck, a metal ring, and matte bristles that are
   visible one by one.
 - **State:** the lights of the mode, the intensity and the battery are the ones of the real brush. They are white, light
-  blue on a blue DiamondClean 9000, and dark on a pink, white or champagne handle. The battery light is yellow below 20%
-  and amber below 10%. On the charger, only the battery light is on, and it pulses.
+  blue on a blue DiamondClean 9000, green on a Sonicare for Kids, and dark on any other pink, white or champagne handle.
+  The battery light is yellow below 20% and amber below 10%. On the charger, only the battery light is on, and it pulses.
+- **Front:** an HX960X has three names of modes on its panel, and the other ExpertClean handles have four. A Sonicare for
+  Kids has a white front without a sticker, because the stickers show drawings of Philips.
+- **Unknown model:** before the first connection, a handle has the shape of the DiamondClean 9000. Aqua and green have the
+  shape of the Sonicare for Kids, and white and gold has the shape of the ExpertClean, because only they have these colors.
 - **Default:** the purple DiamondClean 9000 stands for the app on the start page, on the website and in the store. The
   pairing sheet of iOS shows it too, as a flat picture without a background.
 

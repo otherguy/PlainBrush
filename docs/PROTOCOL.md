@@ -334,6 +334,8 @@ There is no known way to read it, so the user selects it in the app.
   `4330` is empty here. The unknown values from `4250` to `42A6` are in the service of the brush head.
 - **Serial number:** its first part could name the variant. Only handles of the same model in other colors can show
   this.
+- **Colors to choose from:** `Family.colors` in BrushKit has the ones on the product pages of Philips for each family.
+  There is no such page for an HX97XX, so it has the colors of the other ExpertClean handles.
 - **Reports can show more.** They have the unknown values, and they ask for the full model number and the color of the
   handle. They do not have the serial number.
 
@@ -353,6 +355,10 @@ philips_sonicare_ble, [BrushAR][brushar] and [sonicare_ble][irakhlin]. A model w
 | HX63XX (Sonicare for Kids) | Should work: battery, state, timer and 4 parts. No sessions, see below |
 | HX74XX (6500, 7100), HX66XX (Kids), HX98XX (Next-Generation Prestige) | Not found: another protocol |
 
+- **Modes of the HX961X:** not confirmed. philips_sonicare_ble lists Clean, White+ and Deep Clean+, but its captures are
+  from an HX960X, an HX992X and an HX999X. The pictures of the boxes HX9610 and HX9611 show Clean, Gum Health and Deep
+  Clean+, as on the HX960X, but the number of a box can be different from the one that the handle sends. Until a report
+  shows it, the 3D handle of an HX961X has all four names.
 - **Sonicare for Kids:** Plain Brush shows no mode and no intensity. Philips gives the brush [2 modes][kids], but nobody
   has confirmed their values: a public capture has `4080` = 0 and `40B0` = 1, which can also be the higher of two. The
   brush sends no brush head and no state of the routine, so the ring of bristles stays empty and no star comes after a

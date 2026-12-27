@@ -1,5 +1,6 @@
-# Parts of all handles in millimetres. Z is up and the buttons face -Y. Each handle ends at 182 mm, where the head begins,
-# so a short handle starts above 0. The app sets the colours by part name, so that one model serves every handle colour.
+# Parts of all handles in millimetres. Z is up and the buttons face -Y. The head begins at 182 mm, where each handle ends
+# except the one for kids, so a short handle starts above 0. The app sets the colours by part name, so that one model serves
+# every handle colour.
 units("mm")
 def button(r, z) = cyl(r, 16, segs=64, axis=y, at=(0, front(z), z))
 def bar(w, l, x, z) = box(w, 16, l, at=(x, front(z), z + l / 2))

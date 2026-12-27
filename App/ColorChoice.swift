@@ -21,8 +21,13 @@ struct ColorChoice: View {
                     .accessibilityAddTraits(.isHeader)
                 FloatingBrush(color: handle.color, reading: handle.history.reading)
                 VStack(spacing: 8) {
-                    HandleColorPicker(handle: handle, pick: pick)
-                    Text(handle.color.name).font(.headline).foregroundStyle(.ink)
+                    HandleColorPicker(handle: handle, pick: pick).padding(.horizontal)
+                    Text(handle.color.name)
+                        .font(.headline)
+                        .foregroundStyle(.ink)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal)
                 }
             }
             .padding(.bottom, 24)
@@ -43,14 +48,27 @@ struct HandleColorPicker: View {
     let pick: (HandleColor) -> Void
 
     var body: some View {
+        // Before the model is known there are more colors than fit in one row of a small iPhone.
+        ViewThatFits(in: .horizontal) {
+            row(handle.colors[...])
+            VStack(alignment: .leading, spacing: 0) {
+                row(handle.colors.prefix(Self.colorsInRow))
+                row(handle.colors.dropFirst(Self.colorsInRow))
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text("\(handle.shownTitle), \(Text("Color"))"))
+    }
+
+    private static let colorsInRow = 5
+
+    private func row(_ colors: ArraySlice<HandleColor>) -> some View {
         HStack(spacing: 0) {
-            ForEach(handle.colors, id: \.self) { choice in
-                let gradient = HandleLook(handle.history.reading, color: choice).gradient, isChosen = choice == handle.color
+            ForEach(colors, id: \.self) { choice in
+                let swatch = HandleLook(handle.history.reading, color: choice).swatch, isChosen = choice == handle.color
                 Button { pick(choice) } label: {
                     Circle()
-                        .fill(LinearGradient(
-                            colors: gradient.map { Color(cgColor: $0.color) }, startPoint: .bottom, endPoint: .top
-                        ))
+                        .fill(LinearGradient(colors: swatch.map(Color.init(cgColor:)), startPoint: .bottom, endPoint: .top))
                         .accessibilityIgnoresInvertColors()
                         .overlay { Circle().stroke(.secondaryInk.opacity(0.4)) }
                         .frame(width: 32, height: 32)
@@ -64,8 +82,6 @@ struct HandleColorPicker: View {
                 .accessibilityAddTraits(isChosen ? .isSelected : [])
             }
         }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text("\(handle.shownTitle), \(Text("Color"))"))
     }
 }
 
@@ -78,6 +94,9 @@ extension HandleColor {
         case .white: "White"
         case .black: "Black"
         case .champagne: "Champagne"
+        case .aqua: "Aqua"
+        case .green: "Green"
+        case .whiteGold: "White and Gold"
         }
     }
 }
