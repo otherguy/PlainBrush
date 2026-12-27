@@ -8,15 +8,17 @@ extension View {
 
 private struct ChosenLanguage: ViewModifier {
     @AppStorage(LanguagePicker.key) private var language = ""
+    @Environment(\.locale) private var systemLocale
 
-    func body(content: Content) -> some View {
-        content.transformEnvironment(\.locale) { locale in
-            guard !language.isEmpty else { return }
-            var chosen = Locale.Components(languageCode: .init(language), languageRegion: locale.region)
-            // The user sets 12 or 24 hours in iOS, for all languages.
-            chosen.hourCycle = locale.hourCycle
-            locale = Locale(components: chosen)
-        }
+    /// Not with `transformEnvironment`, because an open sheet then shows only the first new language.
+    func body(content: Content) -> some View { content.environment(\.locale, locale) }
+
+    private var locale: Locale {
+        guard !language.isEmpty else { return systemLocale }
+        var chosen = Locale.Components(languageCode: .init(language), languageRegion: systemLocale.region)
+        // The user sets 12 or 24 hours in iOS, for all languages.
+        chosen.hourCycle = systemLocale.hourCycle
+        return Locale(components: chosen)
     }
 }
 

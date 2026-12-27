@@ -10,6 +10,7 @@ struct SettingsPage: View {
     @State private var isHealthDenied = false
     @ScaledMetric private var iconSize = 22
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.locale) private var locale
 
     var body: some View {
         NavigationStack {
@@ -32,7 +33,8 @@ struct SettingsPage: View {
             .labelIconToTitleSpacing(10)
             .scrollContentBackground(.hidden)
             .background(.page)
-            .navigationTitle("Settings")
+            // As a string, because a title from a key keeps its language when the user picks another one on this page.
+            .navigationTitle(LocalizedStringResource("Settings").string(in: locale))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done", role: .confirm) { dismiss() } }
