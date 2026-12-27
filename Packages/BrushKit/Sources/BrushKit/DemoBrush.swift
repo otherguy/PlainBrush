@@ -2,12 +2,14 @@ import Foundation
 
 /// A handle with a brush head and sessions that exist only in the app, for people without a brush and for previews.
 public struct DemoBrush: Sendable {
+    /// The length of a brushing in White+, the mode of the demo.
+    public static let brushingSeconds = 160
     public let reading: HandleReading
     /// The newest session first, one in the evening and one in the morning of each day.
     public let sessions: [StoredSession]
 
-    /// Without a ring ID, no head is attached. With a number of elapsed seconds, a brushing is in progress, and from 120 on it is
-    /// complete.
+    /// Without a ring ID, no head is attached. With a number of elapsed seconds, a brushing is in progress until
+    /// `brushingSeconds`, and then it is complete.
     public init(
         ringID: Int? = 10, battery: Int = 82, sessionCount: Int = 26, elapsed: Int? = nil, hasTooMuchPressure: Bool = false,
         now: Date = .now
@@ -39,12 +41,12 @@ public struct DemoBrush: Sendable {
         ] as [(CharacteristicID, Data)] {
             reading.apply(value, from: id)
         }
-        if let elapsed, elapsed >= 120 {
+        if let elapsed, elapsed >= Self.brushingSeconds {
             reading.apply(Data([UInt8(RoutineState.complete.rawValue)]), from: .routineState)
         } else if let elapsed {
             reading.state = .running
             reading.elapsed = elapsed
-            reading.target = 120
+            reading.target = Self.brushingSeconds
             reading.pressure = Pressure(value: 0, isTooHigh: hasTooMuchPressure)
         }
         self.reading = reading

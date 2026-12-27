@@ -73,6 +73,14 @@ struct BrushHeadTests {
         #expect(head.isUnknown == isUnknown)
     }
 
+    @Test func aDemoBrushingIsAsLongAsItsMode() {
+        let running = DemoBrush(elapsed: 159).reading
+        #expect(running.mode == .whitePlus)
+        #expect(running.target == 160)
+        #expect(running.state == .running)
+        #expect(DemoBrush(elapsed: 160).reading.routineState == .complete)
+    }
+
     @Test func theDemoBrushShowsAllValuesOfAHead() throws {
         let demo = DemoBrush(now: now)
         let head = try #require(demo.reading.head)

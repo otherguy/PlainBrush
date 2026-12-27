@@ -37,7 +37,7 @@ struct WatchPage: View {
         }
         .task(id: demoStart) {
             // The brushing of the demo, and then half a minute with the other values.
-            try? await Task.sleep(for: .seconds(150))
+            try? await Task.sleep(for: .seconds(DemoBrush.brushingSeconds + 30))
             if !Task.isCancelled { demoStart = nil }
         }
     }
@@ -78,7 +78,7 @@ private struct LiveValues: View {
     }
 }
 
-/// A brushing of two minutes without a handle.
+/// A complete brushing without a handle.
 private struct DemoValues: View {
     let start: Date
 
