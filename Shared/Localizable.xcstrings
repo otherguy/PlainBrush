@@ -2537,6 +2537,47 @@
         }
       }
     },
+    "Help with the brush head" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hilfe zum Bürstenkopf"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aide sur la tête de brosse"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayuda con el cabezal"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomoc s hlavicou"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nápověda k hlavici"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aiuto per la testina"
+          }
+        }
+      }
+    },
     "History" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2574,6 +2615,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cronologia"
+          }
+        }
+      }
+    },
+    "If a head is on, take it off and push it on again. The brush cannot detect a head without a chip." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn ein Bürstenkopf aufgesteckt ist, nimm ihn ab und stecke ihn wieder auf. Die Zahnbürste erkennt keinen Bürstenkopf ohne Chip."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si une tête est en place, retirez-la et remettez-la. La brosse ne détecte pas une tête sans puce."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si hay un cabezal puesto, quítalo y vuelve a ponerlo. El cepillo no detecta un cabezal sin chip."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ak je hlavica nasadená, zlož ju a znova ju nasaď. Kefka nerozpozná hlavicu bez čipu."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokud je hlavice nasazená, sundej ji a znovu ji nasaď. Kartáček nerozpozná hlavici bez čipu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se una testina è inserita, toglila e inseriscila di nuovo. Lo spazzolino non rileva una testina senza chip."
           }
         }
       }
@@ -4874,47 +4956,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’app scrive l’ora di ogni spazzolamento in Salute e non legge nulla."
-          }
-        }
-      }
-    },
-    "The brush cannot detect a head without a chip." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Zahnbürste erkennt keinen Bürstenkopf ohne Chip."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La brosse ne détecte pas une tête sans puce."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El cepillo no detecta un cabezal sin chip."
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kefka nerozpozná hlavicu bez čipu."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kartáček nerozpozná hlavici bez čipu."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lo spazzolino non rileva una testina senza chip."
           }
         }
       }

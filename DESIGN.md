@@ -509,7 +509,8 @@ Most views have a `#Preview` with their states. Look at it before you change a v
 - The middle has the number of sessions left, and the time that is left.
 
 Never replace the ring with a percent bar or with a filled arc. Without a head, the ring is a grey band with the holes
-of the bristles (`EmptyRing`).
+of the bristles (`EmptyRing`). The middle says "No brush head attached". Below it is a button with `info.circle`. It
+opens a small text, because the brush can miss a head that is on: "If a head is on, take it off and push it on again."
 
 ### Timer
 
@@ -585,6 +586,7 @@ button has a label for VoiceOver.
 | Needs attention | `exclamationmark.triangle.fill` |
 | Searching for the brush | `antenna.radiowaves.left.and.right` |
 | Demo | `sparkles` |
+| More about the brush head | `info.circle` |
 | Battery, mode, last brushing | `battery.75percent` and its other steps, `battery.100percent.bolt` on the charger, `dial.medium`, `clock` |
 | Brush head on the watch | `circle.dotted` |
 | Morning, evening | `sun.max.fill`, `moon.fill` |

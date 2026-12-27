@@ -148,6 +148,10 @@ All numbers are little-endian. Philips characteristics use the base `477ea600-a2
   repeats the chip ID at the end of a routine. In a test with quick changes of the head it sent 46 reports, and one read
   per second found no change without a report. philips_sonicare_ble says that a brush does not report each head, for
   example one that was attached while it slept, so the app reads the head every 5 s.
+- **An attached head can read as zeros:** this happened here with the original head on, and all other head values were
+  zeros too. Reads for two minutes, a wake-up and a run of the motor did not correct it. The chip ID came when the head
+  was taken off and pushed on again. The cause is not known. The head values do not tell this state from a removed
+  head, so the app shows "No brush head attached", with a button that says what to do.
 - **Reads do not keep the brush awake:** with one read of all head values per second, the state `4010` still changed to
   7 after 30 s.
 - **Mode after a change of the head:** the brush changes the mode within 60 ms of the chip report. In the test with

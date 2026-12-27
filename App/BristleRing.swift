@@ -127,38 +127,62 @@ struct EmptyRing: View {
     /// False when the handle has not said yet which head it has.
     let hasNoHead: Bool
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var showsHelp = false
+
     var body: some View {
-        VStack(spacing: 12) {
-            Canvas { context, size in
-                let radius = min(size.width, size.height) / 2, center = CGPoint(x: size.width / 2, y: size.height / 2)
-                context.stroke(.circle(at: center, radius: radius * 0.81), with: .color(.used.opacity(0.18)), lineWidth: radius * 0.18)
-                for (row, distance) in [0.76, 0.81, 0.86].enumerated() {
-                    for index in 0 ..< 48 {
-                        let angle = 2 * Double.pi * (Double(index) + (row == 1 ? 0.5 : 0)) / 48
-                        let hole = CGPoint(x: center.x + sin(angle) * distance * radius, y: center.y - cos(angle) * distance * radius)
-                        context.fill(.circle(at: hole, radius: radius * 0.011), with: .color(.used.opacity(0.45)))
-                    }
+        Canvas { context, size in
+            let radius = min(size.width, size.height) / 2, center = CGPoint(x: size.width / 2, y: size.height / 2)
+            context.stroke(.circle(at: center, radius: radius * 0.81), with: .color(.used.opacity(0.18)), lineWidth: radius * 0.18)
+            for (row, distance) in [0.76, 0.81, 0.86].enumerated() {
+                for index in 0 ..< 48 {
+                    let angle = 2 * Double.pi * (Double(index) + (row == 1 ? 0.5 : 0)) / 48
+                    let hole = CGPoint(x: center.x + sin(angle) * distance * radius, y: center.y - cos(angle) * distance * radius)
+                    context.fill(.circle(at: hole, radius: radius * 0.011), with: .color(.used.opacity(0.45)))
                 }
             }
-            .aspectRatio(1, contentMode: .fit)
-            .overlay {
-                if hasNoHead {
+        }
+        .aspectRatio(1, contentMode: .fit)
+        .accessibilityHidden(true)
+        .overlay {
+            if hasNoHead {
+                VStack(spacing: 0) {
                     Text("No brush head attached")
                         .font(.system(.headline, design: .rounded))
                         .multilineTextAlignment(.center)
                         .minimumScaleFactor(0.5)
-                        .padding(46)
+                        .foregroundStyle(.secondaryInk)
+                    helpButton
                 }
-            }
-            if hasNoHead {
-                Text("The brush cannot detect a head without a chip.")
-                    .font(.footnote)
-                    .multilineTextAlignment(.center)
+                .padding(46)
             }
         }
-        .foregroundStyle(.secondaryInk)
-        .accessibilityElement(children: .combine)
-        .accessibilityHidden(!hasNoHead)
+    }
+
+    /// The handle can miss a head that is on, and it does not tell this from a removed head.
+    private var helpButton: some View {
+        Button { showsHelp = true } label: {
+            Label("Help with the brush head", systemImage: "info.circle")
+                .labelStyle(.iconOnly)
+                .font(.title3)
+                .frame(width: 44, height: 44)
+                .contentShape(.rect)
+        }
+        .foregroundStyle(.fresh)
+        // With the arrow at its top, the popover does not cover the text of the ring.
+        .popover(isPresented: $showsHelp, arrowEdge: .top) {
+            ScrollView {
+                Text("If a head is on, take it off and push it on again. The brush cannot detect a head without a chip.")
+                    .font(.subheadline)
+                    .foregroundStyle(.ink)
+                    .frame(idealWidth: 280, maxWidth: .infinity, alignment: .leading)
+                    .padding()
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .presentationDetents([.medium, .large])
+            // A popover cuts off the largest texts.
+            .presentationCompactAdaptation(typeSize.isAccessibilitySize ? .sheet : .popover)
+        }
     }
 }
 
