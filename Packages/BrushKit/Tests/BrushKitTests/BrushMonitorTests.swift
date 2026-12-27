@@ -321,4 +321,48 @@ struct BrushMonitorTests {
         try await connect(to: handle, until: { store.sessions.count == 3 })
         #expect(store.hasDates(for: 1 ... 3))
     }
+
+    /// The missing values are those of a public capture of an HX6340, which stores its sessions in another way.
+    private static let missingOnKids: Set<CharacteristicID> = [
+        .routineIDs, .routineState, .sessionCount, .recordType, .sessionControl, .sensorMask, .sensorData, .headKind, .headChip,
+        .headRing, .headLimit, .headUse
+    ]
+
+    @Test func followsABrushingOnAKidsHandle() async throws {
+        let handle = SimulatedHandle(sessions: 3), monitor = BrushMonitor(link: handle, searchInterval: .milliseconds(5))
+        handle.missing = Self.missingOnKids
+        handle.notify(.modelNumber, Data("HX6340   ".utf8))
+        handle.notify(.target, .littleEndian(120, bytes: 2))
+        let run = Task { await monitor.run(handle: nil, store: store.closures) }
+        try await wait { monitor.status == .connected }
+        handle.notify(.handleState, Data([2]))
+        handle.notify(.elapsed, .littleEndian(45, bytes: 2))
+        #expect(monitor.reading.isBrushing)
+        #expect(monitor.reading.segment == 2)
+        handle.notify(.handleState, Data([1]))
+        // The end of the search for a new session.
+        try await wait { handle.reads[.newestSession, default: 0] >= 13 }
+        #expect(monitor.status == .connected)
+        #expect(handle.requests == 0)
+        #expect(handle.clockWrites == 0)
+        run.cancel()
+        await run.value
+    }
+
+    /// The watch connects to each handle that is awake.
+    @Test func showsNoHeadOfTheHandleBefore() async throws {
+        let handle = SimulatedHandle(sessions: 1), monitor = BrushMonitor(link: handle)
+        handle.setHead(ringID: 10, use: 240)
+        let run = Task { await monitor.run(handle: nil, store: nil) }
+        try await wait { monitor.status == .connected && monitor.reading.head != nil }
+        handle.missing = Self.missingOnKids
+        handle.notify(.modelNumber, Data("HX6340   ".utf8))
+        handle.disconnect()
+        try await wait { monitor.status == .searching }
+        try await wait { monitor.status == .connected }
+        #expect(monitor.reading.model?.family == .kids)
+        #expect(monitor.reading.head == nil)
+        run.cancel()
+        await run.value
+    }
 }

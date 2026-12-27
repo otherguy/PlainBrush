@@ -135,13 +135,31 @@ struct HandleReadingTests {
     }
 
     @Test func readsTheModeFromTheRoutineIDOnPrestige() {
-        let reading = HandleReading.reading([.modelNumber: Data("HX999X".utf8).hex, .mode: "00", .routineIDs: "04"])
-        #expect(reading.mode == .deepCleanPlus)
+        #expect(HandleReading.model("HX999X", [.mode: "00", .routineIDs: "04"]).mode == .deepCleanPlus)
+        #expect(HandleReading.model("HX999X", [.mode: "00"]).mode == nil)
         #expect(HandleReading.diamondClean9000([.mode: "03", .routineIDs: "00010204"]).mode == .deepCleanPlus)
     }
 
+    @Test(arguments: [
+        ("HX991X", BrushModel.Family.diamondClean9000), ("HX992X", .diamondCleanSmart), ("HX995X", .diamondCleanSmart),
+        ("HX999X", .prestige), ("HX9996", .prestige), ("HX960X", .expertClean), ("HX962X", .expertClean),
+        ("HX97XX", .expertClean), ("HX9120", .other), ("HX6340   ", .kids), ("HX0000", .other)
+    ])
+    func findsTheFamilyOfAModel(number: String, family: BrushModel.Family) {
+        #expect(HandleReading.model(number).model?.family == family)
+    }
+
+    @Test(arguments: [(0, 1), (29, 1), (30, 2), (60, 3), (119, 4), (125, 4)])
+    func countsFourSegmentsOnAKidsHandle(elapsed: Int, segment: Int) {
+        var reading = HandleReading.model("HX6340   ", [.mode: "00", .target: "7800"])
+        reading.apply(.littleEndian(elapsed, bytes: 2), from: .elapsed)
+        #expect(reading.segmentCount == 4)
+        #expect(reading.segment == segment)
+        #expect(reading.mode == nil)
+    }
+
     @Test func keepsWorkingWithAnUnknownModel() {
-        let reading = HandleReading.reading([.modelNumber: Data("HX0000".utf8).hex, .mode: "09", .battery: "50"])
+        let reading = HandleReading.model("HX0000", [.mode: "09", .battery: "50"])
         #expect(reading.model?.family == .other)
         #expect(reading.mode == nil)
         #expect(reading.battery == 80)

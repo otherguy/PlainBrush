@@ -92,7 +92,8 @@ public final class BrushMonitor {
                 }
             }
             link.disconnect()
-            reading.endConnection()
+            // Without an identifier, the next connection can be to another handle, which does not replace each value.
+            if identifier == nil { reading = HandleReading() } else { reading.endConnection() }
             if status == .connected { status = .searching }
             try? await Task.sleep(for: .seconds(1))
         }

@@ -96,7 +96,7 @@ public struct HandleReading: Codable, Equatable, Sendable {
         return min(segmentCount, elapsed * segmentCount / length + 1)
     }
 
-    public var segmentCount: Int { mode?.segmentCount ?? 6 }
+    public var segmentCount: Int { model?.segmentCount ?? mode?.segmentCount ?? 6 }
 
     /// The real length of the routine in seconds. The handle gives 120 for each Deep Clean+, but without an app it goes on for 180.
     public var length: Int? { isLongDeepClean == true ? 180 : target }

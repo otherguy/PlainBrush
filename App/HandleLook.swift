@@ -18,7 +18,7 @@ struct HandleLook: Hashable {
         case .diamondCleanSmart: "handle-diamondclean-smart"
         case .prestige: "handle-prestige"
         case .expertClean: "handle-expertclean"
-        case .other: "handle-plain"
+        case .kids, .other: "handle-plain"
         }
     }
 

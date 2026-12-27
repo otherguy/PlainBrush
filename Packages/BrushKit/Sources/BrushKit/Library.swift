@@ -7,14 +7,14 @@ public enum HandleColor: String, CaseIterable, Codable, Sendable {
 }
 
 public extension BrushModel.Family {
-    /// The colours that Philips shows for these handles.
+    /// The colours that Philips shows for these handles, or all when they are not known.
     var colors: [HandleColor] {
         switch self {
         case .diamondClean9000: [.purple, .blue, .pink, .white, .black]
         case .diamondCleanSmart: [.white, .black, .pink, .blue]
         case .prestige: [.champagne, .blue, .pink]
         case .expertClean: [.white, .black, .pink]
-        case .other: HandleColor.allCases
+        case .kids, .other: HandleColor.allCases
         }
     }
 }
@@ -30,8 +30,13 @@ public struct SavedHandle: Codable, Identifiable, Sendable {
     /// Nil until the user picks a colour.
     var chosenColor: HandleColor?
     public var color: HandleColor { chosenColor ?? colors[0] }
-    /// The colours to choose from. Before the first connection, the model is not known.
-    public var colors: [HandleColor] { history.reading.model?.family.colors ?? HandleColor.allCases }
+    /// The colours to choose from. Before the first connection, the model is not known, so the user can pick any colour.
+    public var colors: [HandleColor] {
+        let usual = history.reading.model?.family.colors ?? HandleColor.allCases
+        guard let chosenColor, !usual.contains(chosenColor) else { return usual }
+        return usual + [chosenColor]
+    }
+
     public internal(set) var history = HandleHistory()
     /// How many of the oldest sessions Apple Health has.
     var savedToHealth: Int?

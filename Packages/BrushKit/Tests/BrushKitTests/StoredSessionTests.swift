@@ -48,7 +48,7 @@ struct StoredSessionTests {
         let longRecord = try #require(StoredSession(routine: Captured.whitePlus + Data([4, 0])))
         #expect(longRecord.mode(on: .numbered("HX999X")) == .deepCleanPlus)
         #expect(longRecord.mode(on: .numbered("HX991X")) == .whitePlus)
-        #expect(try #require(StoredSession(routine: Captured.whitePlus)).mode(on: .numbered("HX999X")) == .whitePlus)
+        #expect(try #require(StoredSession(routine: Captured.whitePlus)).mode(on: .numbered("HX999X")) == nil)
     }
 
     @Test func rejectsARecordThatIsTooShort() { #expect(StoredSession(routine: Captured.whitePlus.dropLast()) == nil) }

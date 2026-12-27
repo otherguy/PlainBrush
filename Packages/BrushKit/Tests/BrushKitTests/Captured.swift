@@ -27,8 +27,10 @@ enum Captured {
 }
 
 extension HandleReading {
-    static func diamondClean9000(_ values: [CharacteristicID: String] = [:]) -> HandleReading {
-        reading(values.merging([.modelNumber: Data("HX991X".utf8).hex]) { given, _ in given })
+    static func diamondClean9000(_ values: [CharacteristicID: String] = [:]) -> HandleReading { model("HX991X", values) }
+
+    static func model(_ number: String, _ values: [CharacteristicID: String] = [:]) -> HandleReading {
+        reading(values.merging([.modelNumber: Data(number.utf8).hex]) { given, _ in given })
     }
 
     static func reading(_ values: [CharacteristicID: String]) -> HandleReading {

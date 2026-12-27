@@ -13,6 +13,8 @@ final class SimulatedHandle: HandleConnection {
     var onRequest: ((Int) -> Void)?
     /// Reads of these values fail while the connection stays.
     var refused: Set<CharacteristicID> = []
+    /// The model does not have these values.
+    var missing: Set<CharacteristicID> = []
     /// Requests for records of these types get no answer.
     var silent: Set<RecordType> = []
     /// The routine records of these sessions arrive damaged.
@@ -102,11 +104,11 @@ final class SimulatedHandle: HandleConnection {
         onDisconnect?()
     }
 
-    func has(_: CharacteristicID) -> Bool { true }
-    func subscribe(_: CharacteristicID) async throws { try await wait() }
+    func has(_ id: CharacteristicID) -> Bool { !missing.contains(id) }
+    func subscribe(_ id: CharacteristicID) async throws { try await wait(for: id) }
 
     func read(_ id: CharacteristicID) async throws -> Data {
-        try await wait()
+        try await wait(for: id)
         reads[id, default: 0] += 1
         if refused.contains(id) { throw BrushError.timedOut("read \(id)") }
         if id == .clock { return .littleEndian(clock, bytes: 4) }
@@ -117,7 +119,7 @@ final class SimulatedHandle: HandleConnection {
 
     func write(_ value: Data, to id: CharacteristicID) async throws {
         guard CharacteristicID.writable.contains(id) else { throw BrushError.notWritable(id) }
-        try await wait()
+        try await wait(for: id)
         switch id {
         case .clock:
             clockWrites += 1
@@ -143,8 +145,9 @@ final class SimulatedHandle: HandleConnection {
 
     func removeListener(_ token: UUID) { listeners[token] = nil }
 
-    private func wait() async throws {
+    private func wait(for id: CharacteristicID) async throws {
         guard isConnected else { throw BrushError.notConnected }
+        guard has(id) else { throw BrushError.missing(id) }
         try await Task.sleep(for: .milliseconds(1))
     }
 

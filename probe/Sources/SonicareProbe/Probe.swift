@@ -130,7 +130,7 @@ struct Probe {
                 capture.record("read-error", ["id": id.rawValue, "error": "\(error)"])
             }
         }
-        guard count > 0, let newest = try await link.read(.newestSession).littleEndian(0 ..< 2) else { return }
+        guard count > 0, link.has(.recordType), let newest = try await link.read(.newestSession).littleEndian(0 ..< 2) else { return }
         let model = await BrushModel.numbered(try link.read(.modelNumber).text)
         let clock = try await link.readClock()
         try await link.subscribeToMemory()

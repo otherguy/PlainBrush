@@ -80,6 +80,8 @@ public final class BrushLink: NSObject, HandleConnection {
 
     public func subscribe(_ id: CharacteristicID) async throws {
         let item = try characteristic(id)
+        // A Kids handle lists its newest session, but does not report a new one.
+        guard !item.properties.isDisjoint(with: [.notify, .indicate]) else { throw BrushError.missing(id) }
         try await perform("subscribe \(id)", timeout: .seconds(15)) { peripheral?.setNotifyValue(true, for: item) }
     }
 

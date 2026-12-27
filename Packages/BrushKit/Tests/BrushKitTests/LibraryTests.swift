@@ -143,6 +143,18 @@ struct LibraryTests {
         #expect(library[id]?.color == .champagne)
     }
 
+    @Test func offersAColorThatTheUserPickedBeforeTheModelWasKnown() async throws {
+        let library = Library(file: file), handle = SimulatedHandle(sessions: 1)
+        handle.notify(.modelNumber, Data("HX97XX".utf8))
+        try library.add(id)
+        try library.setColor(.purple, of: id)
+        try await connect(handle, as: id, in: library) { handle.clockWrites > 0 }
+        #expect(library[id]?.colors == [.white, .black, .pink, .purple])
+        #expect(library[id]?.color == .purple)
+        try library.setColor(.black, of: id)
+        #expect(library[id]?.colors == [.white, .black, .pink])
+    }
+
     @Test func listsEachSessionThatHealthDoesNotHave() async throws {
         let library = Library(file: file), handle = SimulatedHandle(sessions: 3), other = UUID()
         try library.add(id)

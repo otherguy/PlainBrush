@@ -133,7 +133,12 @@ All numbers are little-endian. Philips characteristics use the base `477ea600-a2
 - **Routine state `4082`:** 0 idle, 1 running, 2 paused, 3 complete, 4 ended early. Seen: all. The Android notes also
   give 5 for a routine that failed. Plain Brush does not know this value, and then it does not set the clock.
 - **Mode `4080`:** 0 Clean (120 s), 1 White+ (160 s), 2 Gum Health (200 s), 3 Deep Clean+ (180 s, or 120 s with an
-  app). Seen live and in sessions: all. The IDs in `4022` use other numbers: there, Deep Clean+ is 4.
+  app). Seen live and in sessions: all. The numbers depend on the model. The official app has shorter lists for HX960X,
+  HX961X and HX9120. For all other models with this protocol, except the Prestige, it uses this one, with 4 Tongue Care
+  and 5 Sensitive ([Android notes][modes]).
+- **Modes `4022`:** 0 Clean, 1 White+, 2 Gum Health, 3 Tongue Care, 4 Deep Clean+, 5 Sensitive. It is `00 01 02 04` here
+  and in an HX992X, and `00 02 04` in an HX960X. A Prestige gives only the ID of the selected mode, and its `4080` was 0
+  in all public captures.
 - **Intensity `40B0`:** 0 low, 1 medium, 2 high. Seen live: all. It changes while the motor runs.
 - **Chip of the head `4230`:** the brush reports a removed head as zeros, and an attached head with its chip ID. It also
   repeats the chip ID at the end of a routine. In a test with quick changes of the head it sent 46 reports, and one read
@@ -321,13 +326,16 @@ philips_sonicare_ble, [BrushAR][brushar] and [sonicare_ble][irakhlin]. A model w
 | HX992X, HX993X (DiamondClean Smart) | Should work: same services and same records |
 | HX960X, HX962X (ExpertClean) | Should work, after a pairing. Not confirmed: the end of the load when the memory is full |
 | HX999X, HX9996 (Prestige 9900) | Should work, after a pairing. The mode comes from `4022`, and a change of it is not reported |
-| HX990X, HX961X, HX969X, HX9120 | In the table of the app, but without a report from a user |
-| HX97XX (ExpertClean), other HX99XX (DiamondClean Smart) | Connect as an unknown model. They need a row in `BrushModel` |
-| HX63XX (Sonicare for Kids) | Connects as an unknown model, with live values but without sessions. See below |
+| HX961X, HX969X, HX97XX (ExpertClean), other HX99XX (DiamondClean Smart), HX9120 | In the table of the app, but without a report from a user |
+| HX63XX (Sonicare for Kids) | Should work: battery, state, timer and 4 parts. No sessions, see below |
 | HX74XX (6500, 7100), HX66XX (Kids), HX98XX (Next-Generation Prestige) | Not found: another protocol |
 
-- **Sonicare for Kids:** a routine has 4 parts, and Plain Brush shows 6. Sessions are in service `…0003`: write the ID
-  to `40E0`, then read `4100`. There is no `40D5`, `4110`, `4082`, sensor or head service.
+- **Sonicare for Kids:** Plain Brush shows no mode and no intensity. Philips gives the brush [2 modes][kids], but nobody
+  has confirmed their values: a public capture has `4080` = 0 and `40B0` = 1, which can also be the higher of two. The
+  brush sends no brush head and no state of the routine, so the ring of bristles stays empty and no star comes after a
+  brushing.
+- **Sessions of Sonicare for Kids:** they are in service `…0003`: write the ID to `40E0`, then read `4100`. Plain Brush
+  does not read them. There is no `40D5`, `4110`, `4082`, sensor or head service.
 - **Another protocol:** the newer models advertise the service `e50ba3c0-af04-4564-92ad-fef019489de6` and exchange JSON
   over a transport with frames. philips_sonicare_ble calls it Condor.
 
@@ -370,6 +378,8 @@ the brush.
 
 [brushar]: https://github.com/flarb/BrushAR
 [irakhlin]: https://github.com/irakhlin/sonicare_ble
+[kids]: https://www.philips.com.au/c-m-pe/sonicare-for-kids
+[modes]: https://github.com/damnms/buerstli/blob/main/docs/SONICARE.md
 [linux]: https://github.com/torvalds/linux/blob/master/drivers/mtd/spi-nor/macronix.c
 [flashrom]: https://github.com/flashrom/flashrom/blob/main/include/flashchips.h
 [flipper]: https://github.com/cristyanul/flipper-sonicare
