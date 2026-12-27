@@ -14,8 +14,10 @@ extension BrushMonitor {
         /// True until the first visit after a brushing. The handle can store a session some time after the brushing.
         var expectsSession = true
         var hasFailedVisit = false
-        /// The last brushing of this contact. An older one says nothing about a new session, because the app can miss a brushing.
+        // What an earlier contact knew says nothing about a new session, because the app can miss a brushing.
         var brushing: Brushing?
+        /// The last session on the handle at the last visit.
+        var lastSession: StoredSession?
 
         var silence: Duration { time.duration(to: .now) }
         var isAtRest: Bool { [.idle, .charging, .result].contains(broadcast.state) }
@@ -49,7 +51,6 @@ extension BrushMonitor {
     /// Publishes the values until the task is cancelled or Bluetooth is off.
     private func followBroadcasts(of identifier: UUID, _ store: Store?) async throws {
         var contact: Contact?
-        var lastSession: StoredSession?
         var visit: Task<StoredSession?, any Error>?
         // Broadcasts get lost, also many in a row. In a recording of a real handle, 27 seconds were missing during a brushing.
         let longestSilence = searchInterval * 6
@@ -64,7 +65,7 @@ extension BrushMonitor {
             new.time = .now
             new.restsSince = new.isAtRest ? new.restsSince ?? .now : nil
             if broadcast.state == .brushing {
-                new.brushing = Brushing(end: .now, seconds: broadcast.elapsed, sessionBefore: lastSession?.id)
+                new.brushing = Brushing(end: .now, seconds: broadcast.elapsed, sessionBefore: new.lastSession?.id)
                 new.nextVisit = .now
                 new.expectsSession = true
                 new.hasFailedVisit = false
@@ -112,8 +113,9 @@ extension BrushMonitor {
                 continue
             }
             // The handle can change its last session for a while, so look again until nothing changes.
-            let isSettled = !current.expectsSession && session?.id == lastSession?.id && session?.duration == lastSession?.duration
-            lastSession = session
+            let last = current.lastSession
+            let isSettled = !current.expectsSession && session?.id == last?.id && session?.duration == last?.duration
+            contact?.lastSession = session
             contact?.time = .now
             contact?.nextVisit = .now + searchInterval * (isSettled ? 120 : 12)
             contact?.expectsSession = false

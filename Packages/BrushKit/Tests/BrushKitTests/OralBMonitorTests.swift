@@ -154,6 +154,22 @@ struct OralBMonitorTests {
         }
     }
 
+    /// The handle has not stored the new brushing yet, so its last session is one that the app did not hear.
+    @Test func givesTheDateOfANewBrushingToNoEarlierSession() async throws {
+        handle.values[.oralBClock] = Data(count: 4)
+        handle.values[.oralBSession] = CapturedOralB.session(number: 12)
+        try await run { monitor in
+            handle.send(CapturedOralB.idle)
+            try await wait { handle.disconnects == 1 }
+            try await wait { monitor.status == .searching }
+
+            handle.values[.oralBSession] = CapturedOralB.session(number: 13, seconds: 51)
+            CapturedOralB.endedEarly.forEach(handle.send)
+            try await wait { sessions.count == 2 }
+            #expect(sessions.first?.startedAt == nil)
+        }
+    }
+
     /// The handle can fall asleep before a later visit, and the next brushing replaces its last session.
     @Test func triesAgainSoonAfterAFailedVisit() async throws {
         handle.isSilent = true
