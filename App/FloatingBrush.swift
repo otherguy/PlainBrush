@@ -91,7 +91,7 @@ private struct BrushScene: View, Animatable {
             brush = new
         }
         .onChange(of: [brush?.id, lights] as [AnyHashable]) {
-            if let brush { BrushEntity.setLights(lights, of: look, on: brush) }
+            if let brush { BrushEntity.setLights(lights, of: look, on: brush, isAnimated: !reduceMotion) }
         }
         .task(id: [brush?.id, head] as [AnyHashable]) {
             guard let brush, !Task.isCancelled else { return }

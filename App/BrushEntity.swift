@@ -9,10 +9,13 @@ struct HandleLights: Hashable {
     let intensity: Intensity?
     /// The charge in percent.
     let battery: Int?
+    /// On the charger, only the battery light is on.
+    let isCharging: Bool
 
     init(_ reading: HandleReading) {
-        mode = reading.mode
-        intensity = reading.intensity
+        isCharging = reading.state == .charging
+        mode = isCharging ? nil : reading.mode
+        intensity = isCharging ? nil : reading.intensity
         battery = reading.battery
     }
 }
@@ -40,8 +43,9 @@ enum BrushEntity {
         return brush
     }
 
-    /// Shows what the handle shows: the light of its mode, its intensity and its battery.
-    static func setLights(_ lights: HandleLights, of look: HandleLook, on brush: Entity) {
+    /// Shows what the handle shows: the light of its mode, its intensity and its battery. With an animation, the battery light
+    /// pulses on the charger.
+    static func setLights(_ lights: HandleLights, of look: HandleLook, on brush: Entity, isAnimated: Bool) {
         func sign(isLit: Bool) -> PhysicallyBasedMaterial {
             isLit ? glowing(look.light) : material(look.unlitSign, metallic: 0, roughness: 0.5)
         }
@@ -51,6 +55,18 @@ enum BrushEntity {
         let steps = lights.intensity.map { $0.rawValue + 1 } ?? 0
         for step in 1 ... 3 { brush.setMaterial(sign(isLit: step <= steps), ofPart: "intensity\(step)") }
         brush.setMaterial(glowing(look.batteryLight(level: lights.battery)), ofPart: "battery")
+        setPulse(lights.isCharging && isAnimated, ofPart: "battery", on: brush)
+    }
+
+    /// Only a part that pulses has an opacity component, so a second call does not start the pulse again.
+    private static func setPulse(_ isOn: Bool, ofPart name: String, on brush: Entity) {
+        guard let part = brush.findEntity(named: name), part.components.has(OpacityComponent.self) != isOn else { return }
+        part.stopAllAnimations()
+        part.components[OpacityComponent.self] = isOn ? OpacityComponent(opacity: 1) : nil
+        guard isOn, let pulse = try? AnimationResource.generate(with: FromToByAnimation<Float>(
+            from: 1, to: 0.1, duration: 1.2, timing: .easeInOut, bindTarget: .opacity, repeatMode: .autoReverse
+        )) else { return }
+        part.playAnimation(pulse)
     }
 
     /// Attaches a head in the place of the one before, or removes it. With an animation, a head comes off upwards.

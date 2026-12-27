@@ -301,6 +301,10 @@ motion:
     duration: 1500ms
     delay: 0ms
     timingFunction: ease-in-out
+  battery-pulse:
+    duration: 1200ms
+    delay: 0ms
+    timingFunction: ease-in-out
 ```
 
 The page is still, and only the brush floats.
@@ -309,6 +313,7 @@ The page is still, and only the brush floats.
   and then it goes back. The website does the same with 4 px.
 - **Drag.** A drag turns the brush by at most 16 degrees and resists more and more. After the drag it springs back (500
   ms, bounce 0.3). Its back never shows. The page still scrolls when the drag starts on the brush.
+- **Charger.** The battery light of the brush fades to 10% in `battery-pulse`, and then it comes back.
 - **New state.** The ring, the timer and the label of the connection change with `state-change`. A brush head comes off
   upwards, and the next one comes down onto the handle, in the same time.
 - **Timer.** The arc moves for the whole second, and the digits fade into the next ones for the same time.
@@ -317,8 +322,9 @@ The page is still, and only the brush floats.
 **Touch.** The iPhone gives a warning vibration when the pressure becomes too high, and the watch taps the wrist. The
 app has no other haptic feedback.
 
-**Reduce Motion.** The brush stands still, does not follow a drag, and changes its head without an animation. The brush
-on the website stands still too. When the wrist is down, the timer on the watch does not animate.
+**Reduce Motion.** The brush stands still, does not follow a drag, and changes its head without an animation. Its battery
+light is steady on the charger. The brush on the website stands still too. When the wrist is down, the timer on the watch
+does not animate.
 
 ## Voice & Content Strategy
 
@@ -560,7 +566,7 @@ button has a label for VoiceOver.
   visible one by one.
 - **State:** the lights of the mode, the intensity and the battery are the ones of the real brush. They are white, light
   blue on a blue DiamondClean 9000, and dark on a pink, white or champagne handle. The battery light is yellow below 20%
-  and amber below 10%.
+  and amber below 10%. On the charger, only the battery light is on, and it pulses.
 - **Default:** the purple DiamondClean 9000 stands for the app on the start page, on the website and in the store. The
   pairing sheet of iOS shows it too, as a flat picture without a background.
 
