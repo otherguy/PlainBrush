@@ -14,8 +14,10 @@ private struct ChosenLanguage: ViewModifier {
     func body(content: Content) -> some View { content.environment(\.locale, locale) }
 
     private var locale: Locale {
-        guard !language.isEmpty else { return systemLocale }
-        var chosen = Locale.Components(languageCode: .init(language), languageRegion: systemLocale.region)
+        guard !language.isEmpty, language != systemLocale.language.languageCode?.identifier else { return systemLocale }
+        var chosen = Locale.Components(languageCode: .init(language))
+        // Not a part of the language, because VoiceOver reads the numbers and dates of "Slovak in the USA" in the system voice.
+        chosen.region = systemLocale.region
         // The user sets 12 or 24 hours in iOS, for all languages.
         chosen.hourCycle = systemLocale.hourCycle
         return Locale(components: chosen)
