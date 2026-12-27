@@ -10,7 +10,14 @@ extension LocalizedStringResource {
 
     /// Lets VoiceOver say a change on the screen that the user did not ask for.
     func announce(in locale: Locale) {
-        AccessibilityNotification.Announcement(string(in: locale)).post()
+        var attributes: [NSAttributedString.Key: Any] = [:]
+        // Without a language, VoiceOver reads each text with the voice of the system language. A text in that language has none, so
+        // that VoiceOver keeps the voice that the user chose.
+        let systemLanguage = Locale.preferredLanguages.first.flatMap { Locale.Language(identifier: $0).languageCode }
+        if let language = locale.language.languageCode, language != systemLanguage {
+            attributes[.accessibilitySpeechLanguage] = language.identifier
+        }
+        AccessibilityNotification.Announcement(NSAttributedString(string: string(in: locale), attributes: attributes)).post()
     }
 }
 
