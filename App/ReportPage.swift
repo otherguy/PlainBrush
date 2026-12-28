@@ -142,6 +142,15 @@ struct ReportPage: View {
     }
 
     @ViewBuilder private func result(_ report: Report) -> some View {
+        if report.hasLastBrushing {
+            Section {
+                Toggle("Include Last Brushing", isOn: Binding { report.includesLastBrushing } set: { self.report?.includesLastBrushing = $0 })
+                    .tint(.freshFill)
+            } footer: {
+                Text("The email then also has the date and the details of your last brushing, and the clock of the brush. This helps to find errors. The copy for GitHub never has a date, because an issue there is public.")
+                    .foregroundStyle(.secondaryInk)
+            }
+        }
         Section {
             ReportButtons(report: report, hasNoMailApp: $hasNoMailApp)
         } footer: {
@@ -157,7 +166,12 @@ struct ReportPage: View {
         } header: {
             Text("Report").foregroundStyle(.secondaryInk)
         } footer: {
-            Text("The app leaves out the serial number, the Bluetooth address and the brushing sessions that it recognizes. Read the text before you send it.").foregroundStyle(.secondaryInk)
+            Text(
+                report.hasLastBrushing && report.includesLastBrushing
+                    ? "The app leaves out the serial number and the Bluetooth address that it recognizes. Read the text before you send it."
+                    : "The app leaves out the serial number, the Bluetooth address and the brushing sessions that it recognizes. Read the text before you send it."
+            )
+            .foregroundStyle(.secondaryInk)
         }
         Section {
             Button("Report Another Brush") {

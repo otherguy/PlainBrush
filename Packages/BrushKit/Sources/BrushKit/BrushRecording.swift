@@ -101,8 +101,21 @@ public struct BrushRecording: Sendable {
     }
 
     /// The recording as text. It leaves out the values that are known to identify the user or the brush, or to tell when the
-    /// user brushed.
-    func text(software: String) -> String {
+    /// user brushed. `withLastBrushing` adds the values in `lastBrushing`.
+    func text(software: String, withLastBrushing: Bool = false) -> String {
+        let hidden = withLastBrushing ? Self.personal : Self.personal.union(Self.lastBrushing)
+        let secrets = secrets(in: hidden)
+        func show(_ value: Data, of id: CharacteristicID) -> String {
+            let isHidden = hidden.contains(id) || secrets.contains { value.firstRange(of: $0) != nil }
+            let isText = value.count > 3 && value.allSatisfy { (0x20 ... 0x7E).contains($0) }
+            let readable = isText ? "\(value.hex) \"\(value.text)\"" : value.hex
+            let content = isHidden ? Self.hidden(value) : readable
+            guard id == .oralBSession else { return content }
+            // Whether the app can read the last session of this Oral-B, also when the text leaves out the session.
+            let session = StoredSession(oralB: value, clock: ClockReading(oralB: Data(), at: .now))
+            return content + (session == nil ? ", no session" : ", a session")
+        }
+
         var lines = ["App: \(software)"]
         for name in Set(broadcasts.compactMap(\.name)).sorted() { lines.append("Name: \(name.withoutNumber)") }
         if broadcasts.isEmpty { lines.append("No broadcast") }
@@ -137,17 +150,23 @@ public struct BrushRecording: Sendable {
 
     // MARK: Privacy
 
-    /// Serial number, Bluetooth address, chip ID, clock, and the brushings that the brush has sent or saved. The values with
-    /// a whole UUID are of Oral-B and Oclean.
-    private static let personal: Set<CharacteristicID> = Set([
-        .serialNumber, "2A23", "2A0F", "2A2B", .clock, .headChip, .selectedSession, .sessionData
-    ] + ["FF01", "FF03", "FF22", "FF23", "FF29", "FF2E"].map(CharacteristicID.oralB) + [
+    /// Serial number, Bluetooth address, chip ID, clock, and the brushings that the brush has sent or saved. The clock and the
+    /// last session of an Oral-B are in `lastBrushing`. The values with a whole UUID are of Oclean.
+    private static let personal: Set<CharacteristicID> = [
+        .serialNumber, "2A23", "2A0F", "2A2B", .clock, .headChip, .selectedSession, .sessionData,
+        .oralBAddress, .oralB("FF03"), .oralB("FF2E"),
         "5F78DF94-798C-46F5-990A-855B673FBB86", "5F78DF94-798C-46F5-990A-855B673FBB90", "6C290D2E-1C03-ACA1-AB48-A9B908BAE79E"
-    ])
+    ]
 
-    /// Values that identify the brush, to find them inside other values.
-    private var secrets: [Data] {
-        var secrets = Self.personal.compactMap { values[$0] } + Self.personal.flatMap { sent[$0] ?? [] }.map(\.value)
+    /// The last session of an Oral-B, and its clock with the time zone, which gives the session a date.
+    private static let lastBrushing: Set<CharacteristicID> = [.oralBSession, .oralBClock, .oralB("FF23")]
+
+    /// No Sonicare has one, because it gives a session only after a write.
+    var hasLastBrushing: Bool { values[.oralBSession] != nil }
+
+    /// The content of the hidden values, to find it inside other values.
+    private func secrets(in hidden: Set<CharacteristicID>) -> [Data] {
+        var secrets = hidden.compactMap { values[$0] } + hidden.flatMap { sent[$0] ?? [] }.map(\.value)
         for broadcast in broadcasts {
             secrets += (broadcast.hasHiddenData ? [broadcast.manufacturerData] : []) + broadcast.serviceData.values
             if let number = broadcast.name?.number { secrets.append(Data(number.utf8)) }
@@ -155,17 +174,6 @@ public struct BrushRecording: Sendable {
         // A system ID is the Bluetooth address with two more bytes in the middle.
         if let system = values["2A23"], system.count == 8 { secrets.append(system.prefix(3) + system.suffix(3)) }
         return secrets.map(\.trimmingZeros).filter { $0.count >= 4 }.flatMap { [$0, Data($0.reversed())] }
-    }
-
-    private func show(_ value: Data, of id: CharacteristicID) -> String {
-        // Whether the app can read the last session of this Oral-B, without the session.
-        if id == .oralBSession {
-            let session = StoredSession(oralB: value, clock: ClockReading(oralB: Data(), at: .now))
-            return Self.hidden(value) + (session == nil ? ", no session" : ", a session")
-        }
-        guard !Self.personal.contains(id), !secrets.contains(where: { value.firstRange(of: $0) != nil }) else { return Self.hidden(value) }
-        let isText = value.count > 3 && value.allSatisfy { (0x20 ... 0x7E).contains($0) }
-        return isText ? "\(value.hex) \"\(value.text)\"" : value.hex
     }
 
     private static func hidden(_ value: Data) -> String { "hidden, \(value.count) bytes" }

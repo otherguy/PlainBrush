@@ -658,8 +658,9 @@ warning. A session without a date has a row at its place in the order, but no pa
   button "Find a Brush" first, then the section "Your Paired Brushes" with a button for each of them. The text of a report
   is monospaced and can be selected.
 - **Reports:** "Write Email" and "Copy and Open GitHub" always stand together, and the text next to them says that an
-  issue on GitHub is public. A brush that the app can only report has no page: "Remove Brush" is a swipe action in the
-  list of the report page, and a button below the finished report.
+  issue on GitHub is public. When the brush gave its last brushing, the switch "Include Last Brushing" stands above them.
+  It is on at first, and the text of the report changes with it. A brush that the app can only report has no page:
+  "Remove Brush" is a swipe action in the list of the report page, and a button below the finished report.
 - **Color buttons:** circles of 32 px in the color of the brush, and half in gold for white and gold. The chosen one has
   a teal ring of 2.5 px. Colors that do not fit in one row stand in two rows, with five in the first one.
 

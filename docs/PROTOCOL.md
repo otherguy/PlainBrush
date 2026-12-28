@@ -469,6 +469,11 @@ A report hides the serial number, the system ID, the chip ID, the clock and the 
 each value that contains one of them. It also hides the data in a broadcast, except for Oral-B, because Oclean sends its
 Bluetooth address there. A personal value that the notes of these projects do not describe can still be in a report.
 
+The last session of an Oral-B (`FF29`) and its clock (`FF22`, `FF23`) show why the app has no session or a wrong date.
+So the email has them, until the user turns "Include Last Brushing" off. The text for GitHub never has them, but the
+broadcast in it can still show the timer and the mode of the last brushing. A Sonicare gives a session only after a
+write, so its report has none.
+
 ## Do not write without a decision
 
 - **`4010`, `4082`:** writable, and they hold the running state. A write could start the motor.

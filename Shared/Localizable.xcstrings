@@ -2938,6 +2938,129 @@
         }
       }
     },
+    "Include Last Brushing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzten Putzvorgang mitsenden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inclure le dernier brossage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incluir el último cepillado"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zahrnúť posledné čistenie"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zahrnout poslední čištění"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Includi l’ultimo spazzolamento"
+          }
+        }
+      }
+    },
+    "The email then also has the date and the details of your last brushing, and the clock of the brush. This helps to find errors. The copy for GitHub never has a date, because an issue there is public." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die E-Mail enthält dann auch das Datum und die Einzelheiten deines letzten Putzvorgangs und die Uhrzeit der Zahnbürste. Das hilft, Fehler zu finden. Die Kopie für GitHub enthält nie ein Datum, weil ein Issue dort öffentlich ist."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’e-mail contient alors aussi la date et les détails de votre dernier brossage, ainsi que l’heure de la brosse. Cela aide à trouver les erreurs. La copie pour GitHub ne contient jamais de date, car un ticket y est public."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El correo incluye entonces también la fecha y los detalles de tu último cepillado, y la hora del cepillo. Esto ayuda a encontrar errores. La copia para GitHub nunca incluye una fecha, porque una incidencia allí es pública."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-mail potom obsahuje aj dátum a podrobnosti tvojho posledného čistenia a čas na hodinách kefky. Pomáha to nájsť chyby. Kópia pre GitHub nikdy neobsahuje dátum, lebo hlásenie je tam verejné."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-mail pak obsahuje i datum a podrobnosti tvého posledního čištění a čas na hodinách kartáčku. Pomáhá to najít chyby. Kopie pro GitHub nikdy neobsahuje datum, protože hlášení je tam veřejné."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’email contiene quindi anche la data e i dettagli del tuo ultimo spazzolamento, e l’ora dello spazzolino. Questo aiuta a trovare gli errori. La copia per GitHub non contiene mai una data, perché lì una segnalazione è pubblica."
+          }
+        }
+      }
+    },
+    "The app leaves out the serial number and the Bluetooth address that it recognizes. Read the text before you send it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App lässt die Seriennummer und die Bluetooth-Adresse weg, die sie erkennt. Lies den Text, bevor du ihn sendest."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app retire le numéro de série et l’adresse Bluetooth qu’elle reconnaît. Lisez le texte avant de l’envoyer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app omite el número de serie y la dirección Bluetooth que reconoce. Lee el texto antes de enviarlo."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apka vynechá sériové číslo a adresu Bluetooth, ktoré rozpozná. Pred odoslaním si text prečítaj."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikace vynechá sériové číslo a adresu Bluetooth, které rozpozná. Před odesláním si text přečti."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app omette il numero di serie e l’indirizzo Bluetooth che riconosce. Leggi il testo prima di inviarlo."
+          }
+        }
+      }
+    },
     "Language" : {
       "extractionState" : "manual",
       "localizations" : {

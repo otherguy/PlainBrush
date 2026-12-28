@@ -23,7 +23,7 @@ struct ReportButtons: View {
         }
         .keyboardShortcut(.defaultAction)
         Button("Copy and Open GitHub") {
-            UIPasteboard.general.string = report.data
+            UIPasteboard.general.string = report.publicData
             openURL(report.issueURL)
         }
     }

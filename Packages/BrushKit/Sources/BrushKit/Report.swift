@@ -5,8 +5,12 @@ import Foundation
 public struct Report: Sendable {
     public static let address = "alex@otherguy.dev"
 
-    /// What the app read. It does not identify the user, the handle or the head.
-    public let data: String
+    /// What the app read, for a page that everybody can read. It does not identify the user, the handle or the head.
+    public let publicData: String
+    /// The same with the last brushing, or nil when the brush gave none.
+    private let dataWithLastBrushing: String?
+    /// The user can leave out the last brushing.
+    public var includesLastBrushing = true
     private let subject: String
     private let problem: String
     private let questions: String
@@ -16,7 +20,8 @@ public struct Report: Sendable {
 
     /// The software names the app and the system, for example "Plain Brush 1.0.0 (12), iOS 26.4".
     public init(about head: BrushHead, on handle: HandleReading, software: String) {
-        data = """
+        dataWithLastBrushing = nil
+        publicData = """
         Ring ID: \(head.ringID.map(String.init) ?? "not known")
         Kind: \(head.kind.map { "\($0.rawValue) (\($0))" } ?? "not known")
         Limit: \(handle.headLimit.map { "\($0) s" } ?? "not known")
@@ -39,7 +44,8 @@ public struct Report: Sendable {
     }
 
     public init(about recording: BrushRecording, software: String) {
-        data = recording.text(software: software)
+        publicData = recording.text(software: software)
+        dataWithLastBrushing = recording.hasLastBrushing ? recording.text(software: software, withLastBrushing: true) : nil
         subject = "Report about a toothbrush for Plain Brush"
         problem = "This is a report about my toothbrush."
         questions = """
@@ -51,6 +57,11 @@ public struct Report: Sendable {
         form = "brush"
         issueTitle = "Toothbrush: \(recording.brandAndModel ?? "unknown model")"
     }
+
+    public var hasLastBrushing: Bool { dataWithLastBrushing != nil }
+
+    /// What the user reads and the email has.
+    public var data: String { (includesLastBrushing ? dataWithLastBrushing : nil) ?? publicData }
 
     public var mail: String {
         """

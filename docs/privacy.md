@@ -49,9 +49,15 @@ ask for it.
 
 - **Toothbrush:** the app connects to the toothbrush that you choose, reads what it sends over Bluetooth, and changes
   nothing on it. The report has these values, how many seconds after the start they came, the Bluetooth name, and the
-  versions of the app and the system. It has no date and no time of day. The app leaves out the serial number, the
-  Bluetooth address, the number of the chip in the brush head, the clock and your brushing sessions. It can miss one of
-  them on a toothbrush of a new kind, so read the report before you send it.
+  versions of the app and the system. The app leaves out the serial number, the Bluetooth address, the number of the chip
+  in the brush head, the clock and your brushing sessions. It can miss one of them on a toothbrush of a new kind, so read
+  the report before you send it.
+- **Last brushing:** an Oral-B can also give the record of its last brushing: the number, the start, the length, the
+  target time, the mode, the pressure, the battery level, the number of the user in the app of its brand, and values
+  without a known meaning. This helps to find errors, so the email has the record, together with the clock and the time
+  zone of the toothbrush. Turn "Include Last Brushing" off to leave them out.
+- **Copy for GitHub:** it never has this record, a date or a time of day. As each report, it can show the live values of
+  the toothbrush, such as the timer, the mode and the battery level.
 - **Brush head:** the report has the data of the head, the model and firmware of your toothbrush, and the versions of the
   app and the system. It leaves out the serial number and the number of the chip.
 

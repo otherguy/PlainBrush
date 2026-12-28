@@ -55,17 +55,22 @@ struct ReportTests {
         #expect(!text.contains(Data("SECRETID".utf8).hex))
     }
 
-    /// The hidden values of an Oral-B, and the replies and the sessions of an Oclean.
+    /// The hidden values of an Oral-B, and the replies and the sessions of an Oclean. Only those of the last brushing of an Oral-B
+    /// can be in a report.
     @Test(arguments: [
-        "A0F0FF01-5047-4D53-8208-4F72616C2D42", "A0F0FF03-5047-4D53-8208-4F72616C2D42", "A0F0FF22-5047-4D53-8208-4F72616C2D42",
-        "A0F0FF23-5047-4D53-8208-4F72616C2D42", "A0F0FF29-5047-4D53-8208-4F72616C2D42", "A0F0FF2E-5047-4D53-8208-4F72616C2D42",
-        "5F78DF94-798C-46F5-990A-855B673FBB86", "5F78DF94-798C-46F5-990A-855B673FBB90", "6C290D2E-1C03-ACA1-AB48-A9B908BAE79E"
+        ("A0F0FF01-5047-4D53-8208-4F72616C2D42", false), ("A0F0FF03-5047-4D53-8208-4F72616C2D42", false),
+        ("A0F0FF22-5047-4D53-8208-4F72616C2D42", true), ("A0F0FF23-5047-4D53-8208-4F72616C2D42", true),
+        ("A0F0FF29-5047-4D53-8208-4F72616C2D42", true), ("A0F0FF2E-5047-4D53-8208-4F72616C2D42", false),
+        ("5F78DF94-798C-46F5-990A-855B673FBB86", false), ("5F78DF94-798C-46F5-990A-855B673FBB90", false),
+        ("6C290D2E-1C03-ACA1-AB48-A9B908BAE79E", false)
     ])
-    func hidesPersonalValuesOfOtherBrands(id: String) {
+    func hidesPersonalValuesOfOtherBrands(id: String, isOfLastBrushing: Bool) {
         let id = CharacteristicID(rawValue: id), value = Data(hex: "1a0215102c1c")
-        let text = BrushRecording(services: [service(id)], values: [id: value], sent: [id: [.init(value: value)]]).text(software: "")
+        let recording = BrushRecording(services: [service(id)], values: [id: value], sent: [id: [.init(value: value)]])
+        let text = recording.text(software: "")
         #expect(text.contains("s: hidden, 6 bytes"))
         #expect(!text.contains(value.hex))
+        #expect(recording.text(software: "", withLastBrushing: true).contains(value.hex) == isOfLastBrushing)
     }
 
     /// The developer must know whether the app can read the last session, but not when the user brushed or for how long.
@@ -75,6 +80,56 @@ struct ReportTests {
     func tellsWhetherAnOralBHasASession(record: Data, answer: String) {
         let text = BrushRecording(services: [service(.oralBSession)], values: [.oralBSession: record]).text(software: "")
         #expect(text.contains("\(CharacteristicID.oralBSession) (read, notify): \(answer)\n"))
+    }
+
+    /// An iO that has a last session. One more value repeats its Bluetooth address.
+    private var oralB: BrushRecording {
+        let address = Data(hex: "0605040302b0"), other: CharacteristicID = "4330"
+        return BrushRecording(
+            broadcasts: [Broadcast(oralB: CapturedOralB.idle)], services: [service(.oralBAddress, .oralBClock, .oralBSession, other)],
+            values: [
+                .oralBAddress: address, .oralBClock: .littleEndian(800_000_400, bytes: 4), .oralBSession: CapturedOralB.session(), other: address
+            ]
+        )
+    }
+
+    /// The last brushing and the clock explain why the app shows a wrong date or no session. The address explains nothing.
+    @Test func hasTheLastBrushingButNotTheAddress() {
+        let report = Report(about: oralB, software: "")
+        #expect(report.hasLastBrushing)
+        for text in [report.data, report.mail, report.copy] {
+            #expect(text.contains("\(CapturedOralB.session().hex), a session\n"))
+            #expect(text.contains(Data.littleEndian(800_000_400, bytes: 4).hex))
+            #expect(!text.contains("0605040302b0"))
+        }
+    }
+
+    @Test func leavesOutTheLastBrushingWhenTheUserWantsIt() {
+        var report = Report(about: oralB, software: "")
+        report.includesLastBrushing = false
+        for text in [report.data, report.mail, report.copy] {
+            #expect(text.contains("hidden, 21 bytes, a session\n"))
+            #expect(!text.contains(CapturedOralB.session().hex))
+            #expect(!text.contains(Data.littleEndian(800_000_400, bytes: 4).hex))
+        }
+        #expect(report.hasLastBrushing)
+    }
+
+    /// Everybody can read an issue on GitHub.
+    @Test func neverHasTheLastBrushingInTheTextForGitHub() {
+        let report = Report(about: oralB, software: "")
+        #expect(report.includesLastBrushing)
+        #expect(report.publicData.contains("hidden, 21 bytes, a session\n"))
+        #expect(!report.publicData.contains(CapturedOralB.session().hex))
+    }
+
+    /// A Sonicare gives a session only after a write, and a recording writes nothing.
+    @Test func hasNoLastBrushingOfASonicare() {
+        let recording = BrushRecording(services: [service(.clock)], values: [.clock: .littleEndian(1_800_000_000, bytes: 4)])
+        let report = Report(about: recording, software: "")
+        #expect(!report.hasLastBrushing)
+        #expect(report.data == report.publicData)
+        #expect(report.data.contains("hidden, 4 bytes"))
     }
 
     /// The charger of an iO has the same company as the handle, and sends its Bluetooth address.
