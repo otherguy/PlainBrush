@@ -89,7 +89,19 @@ struct AddBrushButton: View {
         }
         .buttonStyle(.glassProminent)
         .controlSize(.large)
-        .tint(.fresh)
+        .tint(.freshFill)
+    }
+}
+
+/// The button that closes a sheet. Its label is white, so it has the fill color and not the tint of the sheet. Without its own
+/// button style, the toolbar gives it the tint of the sheet.
+struct DoneButton: ToolbarContent {
+    let action: () -> Void
+
+    var body: some ToolbarContent {
+        ToolbarItem(placement: .confirmationAction) {
+            Button("Done", role: .confirm, action: action).buttonStyle(.glassProminent).tint(.freshFill)
+        }
     }
 }
 

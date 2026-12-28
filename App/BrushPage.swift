@@ -83,7 +83,7 @@ struct BrushPage: View {
 
     private func column(@ViewBuilder content: () -> some View) -> some View {
         ScrollView {
-            VStack(spacing: Self.spacing, content: content)
+            VStack(spacing: Self.spacing) { content() }
                 .padding(.bottom)
                 // The label at the top has one to three lines.
                 .animation(.easeInOut(duration: 0.45), value: [connection, loadingProgress == nil] as [AnyHashable])
@@ -175,11 +175,11 @@ extension SavedHandle {
 }
 
 extension View {
-    /// A bright area for the content below the brush.
+    /// An area for the content below the brush.
     func card() -> some View {
         foregroundStyle(.ink)
             .padding(20)
-            .background(.white.opacity(0.65), in: .rect(cornerRadius: 28))
+            .background(.card, in: .rect(cornerRadius: 28))
     }
 }
 
@@ -259,13 +259,8 @@ private struct ConnectionLabel: View {
     }
 }
 
-extension BrushPage {
-    init(_ demo: DemoBrush, addBrush: @escaping () -> Void) {
-        self.init(color: .purple, reading: demo.reading, sessions: demo.sessions, connection: .demo, addBrush: addBrush)
-    }
-}
-
 #Preview("Demo") { BrushPage(DemoBrush()) {} }
+#Preview("Demo, dark") { BrushPage(DemoBrush()) {}.preferredColorScheme(.dark) }
 #Preview("No head") { BrushPage(DemoBrush(ringID: nil)) {} }
 #Preview("Unknown head, low battery") { BrushPage(DemoBrush(ringID: 99, battery: 15)) {} }
 #Preview("Brushing, too much pressure") {

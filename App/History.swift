@@ -23,7 +23,7 @@ struct History: View {
     /// Stripes for someone who cannot tell the colors apart.
     private nonisolated static let stripes = ImagePaint(image: Image(size: CGSize(width: 8, height: 8)) { context in
         context.fill(Path(CGRect(x: 0, y: 0, width: 8, height: 8)), with: .color(.pressure))
-        context.fill(Path(CGRect(x: 0, y: 2.75, width: 8, height: 2.5)), with: .color(.white))
+        context.fill(Path(CGRect(x: 0, y: 2.75, width: 8, height: 2.5)), with: .color(.onMark))
     })
 
     @Environment(\.locale) private var locale
@@ -190,7 +190,7 @@ struct AllSessions: View {
             .navigationTitle("All Sessions")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done", role: .confirm) { dismiss() } }
+                DoneButton { dismiss() }
             }
         }
         .tint(.fresh)

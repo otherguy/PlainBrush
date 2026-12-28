@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Plain Brush
-description: One bright page for one toothbrush. The brush floats in 3D, and its data is a ring of bristles.
+description: One calm page for one toothbrush. The brush floats in 3D, and its data is a ring of bristles.
 ---
 
 # Plain Brush design
@@ -14,8 +14,9 @@ In the app, 1 px in a token is 1 pt.
 
 ## Overview
 
-A toothbrush stands in clear water, below a bright morning sky. Everything comes from this picture: the sky and mint
-page, the brush that floats, the ring of bristles, and the waterline of the icon.
+A toothbrush stands in clear water, below a bright morning sky. In Dark Mode it is night: the sky is dark blue, and the
+water is deep. Everything comes from this picture: the page, the brush that floats, the ring of bristles, and the
+waterline of the icon.
 
 The app is for people who own a Sonicare toothbrush and want its data without an account and without ads. The main page
 answers the usual questions without a scroll: how long the brush head lasts, how full the battery is, and whether the
@@ -49,6 +50,20 @@ colors:
     used: "#627D86"
     complete: "#178A42"
     destructive: "#C8102E"
+  phone-dark:
+    night: "#0A1B2E"
+    deep-water: "#06332F"
+    card: "rgb(255 255 255 / 0.09)"
+    ink: "#F2F8F9"
+    secondary-ink: "#A9BDC4"
+    fresh: "#4FD8CB"
+    fresh-fill: "#008479"
+    warning: "#FFB27A"
+    pressure: "#FF8A1F"
+    used: "#8FA6AE"
+    complete: "#4FD87A"
+    on-mark: "#042938"
+    destructive: "#FF6B6B"
   watch:
     page: "#000000"
     ink: "#F2F8F9"
@@ -65,8 +80,8 @@ colors:
     bent-text: "#FFC979"
 ```
 
-The page is a vertical gradient from **sky** to **mint**. It fills the screen and does not scroll. The launch screen is
-`#BEEBEC`, the middle of this gradient.
+The page is a vertical gradient from **sky** to **mint**, and in Dark Mode from **night** to **deep water**. It fills the
+screen and does not scroll. The launch screen is the middle of this gradient: `#BEEBEC`, and `#08272F` in Dark Mode.
 
 Each color has one meaning:
 
@@ -79,22 +94,28 @@ Each color has one meaning:
 | Pressure | A session with too much pressure | Marks only |
 | Used | A used bristle, or an empty track | Marks only |
 | Complete | A day with a morning and an evening brushing | Marks only |
-| Destructive | A button that deletes data | Text on a white form row |
+| Destructive | A button that deletes data | Text on a form row |
+| Fresh fill, destructive fill | The same as fresh and destructive | An area behind white text |
+| On mark | A sign or a text on a mark | The check mark of a complete day, today, the stripes of a bar |
 
 The split between text and marks comes from the contrast:
 
 - **Text colors** have a contrast of at least 4.5 on each part of the page. The lowest is fresh on sky, with 4.8.
 - **Mark colors** have only about 3 on sky. Use them for bristles, arcs, bars and badges. Never set text in them.
 - **Orange** thus has two values. An orange text is `warning`, and an orange mark is `pressure`.
-- **Destructive** has 4.1 on sky, so it stays on white, where it has 5.9. The red of iOS has only 3.6 on white.
+- **Destructive** has 4.1 on sky, so it stays on a form row, where it has 5.9. The red of iOS has only 3.6 on white.
+- **In Dark Mode**, text has at least 5.4 on the page and on a card, and marks have at least 4.1. Destructive has 5.0 on
+  a form row.
+- **Fills** are darker than `fresh` in Dark Mode, because white text on `fresh` has only 1.7 there. On the fill, it has
+  4.6. The buttons "Add Your Brush" and "Done" and the switch in the settings use it.
 
 The colors have opacity in a few places: 0.3 for the track of the timer, 0.25 for an open half of a day, and 0.18 and
-0.45 for the band and the holes of the empty ring. A day in the future has an opacity of 0.6.
+0.45 for the band and the holes of the empty ring. A day in the future has an opacity of 0.6. The thin edges have 0.4
+around a color button, and 0.5 around a black badge in Dark Mode.
 
-**Modes.** The iPhone app and the website are always light. There is no dark mode. The watch app has a black page, as
-the system apps of the watch do, and brighter values of the same colors. `Palette.swift` selects the value for the
-platform, so a view names only the role. It also has watch values for `complete` (`#4FD87A`) and `destructive`
-(`#FF6B6B`), which no view of the watch uses.
+**Modes.** The iPhone app follows the appearance of iOS and has no setting of its own. The website is always light. The
+watch app has a black page, as the system apps of the watch do. Dark Mode and the watch have the same brighter values of
+the colors. `Palette.swift` selects the value, so a view names only the role.
 
 **Product colors.** The colors of the brush are the colors of the real products and not part of the palette. They are in
 `@App/HandleLook.swift` and `@App/HeadLook.swift`. Never use them for the interface.
@@ -259,8 +280,8 @@ at the top.
 The app is flat. It has three layers and no shadow of its own:
 
 1. The page gradient, which stands still.
-2. Cards of white with an opacity of 0.65. The gradient shines through, so a card is cooler at the top of the screen and
-   greener at the bottom.
+2. Cards of white with an opacity of 0.65, or 0.09 in Dark Mode. The gradient shines through, so a card is cooler at the
+   top of the screen and greener at the bottom.
 3. System controls. The settings button is Liquid Glass, as iOS draws it, and "Add Your Brush" has the prominent glass
    style.
 
@@ -469,6 +490,51 @@ components:
     textColor: "{colors.on-primary}"
     typography: "{typography.app.caption}"
     rounded: "{rounded.full}"
+  dark-page-top:
+    backgroundColor: "{colors.phone-dark.night}"
+    textColor: "{colors.phone-dark.ink}"
+    padding: "{spacing.page-margin}"
+  dark-page-bottom:
+    backgroundColor: "{colors.phone-dark.deep-water}"
+    textColor: "{colors.phone-dark.secondary-ink}"
+    padding: "{spacing.page-margin}"
+  dark-card:
+    backgroundColor: "{colors.phone-dark.card}"
+    rounded: "{rounded.card}"
+    padding: "{spacing.card-padding}"
+  dark-button-main:
+    backgroundColor: "{colors.phone-dark.fresh-fill}"
+    textColor: "{colors.on-primary}"
+    typography: "{typography.app.body}"
+    rounded: "{rounded.full}"
+  dark-button-plain:
+    backgroundColor: "{colors.phone-dark.night}"
+    textColor: "{colors.phone-dark.fresh}"
+    typography: "{typography.app.body}"
+    height: "{spacing.touch-target}"
+  dark-button-remove:
+    backgroundColor: "#2C2C2E"
+    textColor: "{colors.phone-dark.destructive}"
+    typography: "{typography.app.body}"
+  dark-ring-number-worn:
+    backgroundColor: "{colors.phone-dark.night}"
+    textColor: "{colors.phone-dark.warning}"
+    typography: "{typography.app.number-lg}"
+  dark-bristle-used:
+    backgroundColor: "{colors.phone-dark.used}"
+  dark-bar-pressure:
+    backgroundColor: "{colors.phone-dark.pressure}"
+    textColor: "{colors.phone-dark.on-mark}"
+  dark-day-today:
+    backgroundColor: "{colors.phone-dark.fresh}"
+    textColor: "{colors.phone-dark.on-mark}"
+    typography: "{typography.app.caption}"
+    rounded: "{rounded.full}"
+  dark-day-badge-complete:
+    backgroundColor: "{colors.phone-dark.complete}"
+    textColor: "{colors.phone-dark.on-mark}"
+    rounded: "{rounded.full}"
+    size: 40px
   watch-page:
     backgroundColor: "{colors.watch.page}"
     textColor: "{colors.watch.ink}"
@@ -556,8 +622,9 @@ watch, the list also has the brush head.
 
 ### Brush head label
 
-`@App/HeadLabel.swift`. A badge with the letters of the real head, white or black like the head itself. Next to it are
-the name and the wear in percent. An unknown head has a question mark and an info button.
+`@App/HeadLabel.swift`. A badge with the letters of the real head, white or black like the head itself. In Dark Mode, a
+black badge has a thin edge. Next to it are the name and the wear in percent. An unknown head has a question mark and an
+info button.
 
 ### Streak card
 
@@ -566,11 +633,11 @@ halves: the left one is the morning, and the right one is the evening.
 
 | Day | Badge |
 | --- | --- |
-| Morning and evening | Two green halves, and a white check mark on a green disc |
+| Morning and evening | Two green halves, and a check mark on a green disc, white or in Dark Mode dark |
 | Only one of them | One teal half, and a sun or a moon |
 | No brushing | Two pale halves |
 | Not loaded yet | A grey question mark |
-| Today | The weekday is white on a teal capsule |
+| Today | The weekday is on a teal capsule, white or in Dark Mode dark |
 
 A broken streak has no red color and no message.
 
@@ -583,9 +650,9 @@ warning. A session without a date has a row at its place in the order, but no pa
 
 ### Buttons and forms
 
-- **Main button:** full width, prominent glass, large, tinted with `fresh`. At most one on a page.
+- **Main button:** full width, prominent glass, large, tinted with `fresh-fill`. At most one on a page.
 - **Plain button:** teal text without a frame, at least 44 px high.
-- **Settings:** a system form with white rows on the page gradient. Headers and footers use secondary ink.
+- **Settings:** a system form with the rows of iOS on the page gradient. Headers and footers use secondary ink.
 - **Supported brushes:** the same form, opened from the start page and the settings, with one section for each state:
   "Tested", "Should work" and "Not supported yet". The page to report a brush has the same form. It has the
   button "Find a Brush" first, then the section "Your Paired Brushes" with a button for each of them. The text of a report
@@ -712,12 +779,12 @@ The App Store page names six features. Each new view must support them:
 
 ## Do's and Don'ts
 
-- **Do** use the names in `Palette.swift`. A new color needs a new meaning, and a value for the phone and for the watch.
+- **Do** use the names in `Palette.swift`. A new color needs a new meaning, a light value and a dark one.
 - **Do** keep the first screen as it is: the brush, the ring, the values and the streak. New content goes below the
   streak.
 - **Do** check a new view with the largest text, in each language, and with Differentiate Without Color.
 - **Do** say "this device" in the app, and never "iPhone".
-- **Don't** add a dark mode, a second accent color, a shadow or another gradient to the interface.
+- **Don't** add a setting for Dark Mode, a second accent color, a shadow or another gradient to the interface.
 - **Don't** set text in `pressure`, `used` or `complete`.
 - **Don't** use orange for decoration, or red for a bad result.
 - **Don't** add points, awards or notifications. The streak is a count and not a game, and the star is the same after each

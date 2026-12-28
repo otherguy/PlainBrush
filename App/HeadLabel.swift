@@ -7,6 +7,7 @@ struct HeadLabel: View {
     let head: BrushHead
     let handle: HandleReading
 
+    @Environment(\.colorScheme) private var scheme
     @State private var asksForReport = false
     @State private var hasNoMailApp = false
 
@@ -14,7 +15,7 @@ struct HeadLabel: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            let look = HeadLook(head)
+            let look = HeadLook(head), badge = RoundedRectangle(cornerRadius: 10)
             if !look.letters.isEmpty {
                 Text(verbatim: look.letters)
                     .font(.system(.headline, design: .rounded))
@@ -22,7 +23,9 @@ struct HeadLabel: View {
                     .frame(minWidth: 26, minHeight: 26)
                     .padding(6)
                     .foregroundStyle(look.isBlack ? .white : .black)
-                    .background(look.isBlack ? .black : .white, in: .rect(cornerRadius: 10))
+                    .background(look.isBlack ? .black : .white, in: badge)
+                    // A black badge needs an edge on the dark page.
+                    .overlay { if look.isBlack, scheme == .dark { badge.strokeBorder(.secondaryInk.opacity(0.5)) } }
                     // The name of the head is next to it.
                     .accessibilityHidden(true)
                     .accessibilityIgnoresInvertColors()

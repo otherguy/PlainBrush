@@ -35,7 +35,7 @@ struct ColorChoice: View {
             .background(.page)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done", role: .confirm) { dismiss() } }
+                DoneButton { dismiss() }
             }
         }
         .tint(.fresh)

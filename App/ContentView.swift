@@ -44,7 +44,6 @@ struct ContentView: View {
                     }
                 }
         }
-        .preferredColorScheme(.light)
         .task(id: wanted) {
             guard let wanted, let brand = accessories.allowed?[wanted] else { return }
             await monitor.run(handle: wanted, of: brand, store: library.store(for: wanted))
@@ -72,7 +71,7 @@ struct ContentView: View {
             NavigationStack {
                 SupportedBrushesPage(library: library, accessories: accessories)
                     .toolbar {
-                        ToolbarItem(placement: .confirmationAction) { Button("Done", role: .confirm) { showsSupportedBrushes = false } }
+                        DoneButton { showsSupportedBrushes = false }
                     }
             }
             .tint(.fresh)
@@ -118,6 +117,12 @@ struct ContentView: View {
         case .notAllowed: .notAllowed
         case .idle, .searching: .searching(handle.history.readAt)
         }
+    }
+}
+
+extension BrushPage {
+    init(_ demo: DemoBrush, addBrush: @escaping () -> Void) {
+        self.init(color: .purple, reading: demo.reading, sessions: demo.sessions, connection: .demo, addBrush: addBrush)
     }
 }
 

@@ -111,7 +111,7 @@ struct ReportPage: View {
                 }
                 ForEach(accessories.onlyForReports.sorted { $0.value < $1.value }, id: \.key) { id, name in
                     Button { brush = id } label: { Text(verbatim: name) }
-                        .swipeActions { Button("Remove Brush", role: .destructive) { remove(id) }.tint(.destructive) }
+                        .swipeActions { Button("Remove Brush", role: .destructive) { remove(id) }.tint(.destructiveFill) }
                 }
             } header: {
                 Text("Your Paired Brushes").foregroundStyle(.secondaryInk)

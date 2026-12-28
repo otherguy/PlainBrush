@@ -86,7 +86,7 @@ struct StreakCard: View {
             .font(.caption.weight(.semibold))
             .lineLimit(1)
             .minimumScaleFactor(0.5)
-            .foregroundStyle(isToday ? .white : .secondaryInk)
+            .foregroundStyle(isToday ? .onMark : .secondaryInk)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
             .background { if isToday { Capsule().fill(.fresh) } }
@@ -126,7 +126,7 @@ private struct DayBadge: View {
                     .padding(6)
                 Image(systemName: "checkmark")
                     .font(.system(size: symbolSize, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.onMark)
             } else if !day.isLoaded {
                 Image(systemName: "questionmark")
                     .font(.system(size: symbolSize, weight: .semibold))

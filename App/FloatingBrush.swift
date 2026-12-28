@@ -150,18 +150,24 @@ enum BrushPose {
 }
 
 // Several models, in each of their colors.
-#Preview("Handles") {
-    let readings = ["HX960X", "HX962X", "HX999X", "HX6340", "iO 9", "iO 10"].map { number in
+#Preview("Handles") { Handles() }
+#Preview("Handles, dark") { Handles().preferredColorScheme(.dark) }
+
+private struct Handles: View {
+    private let readings = ["HX960X", "HX962X", "HX999X", "HX6340", "iO 9", "iO 10"].map { number in
         var reading = DemoBrush(ringID: nil).reading
         reading.modelNumber = number
         return reading
     }
-    Grid {
-        ForEach(readings, id: \.modelNumber) { reading in
-            GridRow {
-                ForEach(reading.model?.family.colors ?? [], id: \.self) { FloatingBrush(color: $0, reading: reading) }
+
+    var body: some View {
+        Grid {
+            ForEach(readings, id: \.modelNumber) { reading in
+                GridRow {
+                    ForEach(reading.model?.family.colors ?? [], id: \.self) { FloatingBrush(color: $0, reading: reading) }
+                }
             }
         }
+        .background(.page)
     }
-    .background(.page)
 }

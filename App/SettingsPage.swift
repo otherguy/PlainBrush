@@ -38,7 +38,7 @@ struct SettingsPage: View {
             .navigationTitle(LocalizedStringResource("Settings").string(in: locale))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done", role: .confirm) { dismiss() } }
+                DoneButton { dismiss() }
             }
         }
         .tint(.fresh)
@@ -54,6 +54,7 @@ struct SettingsPage: View {
                     isHealthDenied = !savesToHealth
                 }
             })
+            .tint(.freshFill)
             // The user can take the permission back in the settings of iOS.
             .onAppear { if savesToHealth, !HealthLog.isAllowed { savesToHealth = false } }
             .alert("Apple Health Is Not Allowed", isPresented: $isHealthDenied) {} message: {
@@ -88,7 +89,8 @@ struct SettingsPage: View {
                     Image(.gitHub)
                         .resizable()
                         .frame(width: iconSize, height: iconSize)
-                        .foregroundStyle(.black)
+                        // Without the type, this is the tint of the link.
+                        .foregroundStyle(Color.primary)
                 }
             }
             Link("Licenses", destination: Self.project.appending(path: "blob/main/NOTICES.md"))

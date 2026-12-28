@@ -76,7 +76,6 @@ targets:
         UILaunchScreen:
           UIColorName: Launch
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        UIUserInterfaceStyle: Light
     entitlements:
       path: App/PlainBrush.entitlements
       properties:
