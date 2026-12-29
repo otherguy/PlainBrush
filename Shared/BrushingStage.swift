@@ -43,12 +43,17 @@ struct BrushingStage<Content: View>: View {
                 isStarOver = false
                 return
             }
-            guard await (try? Task.sleep(for: .seconds(3.5))) != nil else { return }
+            guard await (try? Task.sleep(for: .completionStar)) != nil else { return }
             isStarOver = true
         }
     }
 
     private var showsStar: Bool { reading.hasCompletedRoutine && !isStarOver }
+}
+
+extension Duration {
+    /// How long the star stands after a complete brushing.
+    static let completionStar = Duration.seconds(3.5)
 }
 
 /// The sign of a complete brushing. The ring of the timer closes and becomes a star, and then a check mark appears and loose

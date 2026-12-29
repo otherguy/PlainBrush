@@ -77,6 +77,13 @@ public final class Library {
 
     public subscript(id: UUID) -> SavedHandle? { handles.first { $0.id == id } }
 
+    /// The session that ended last on any handle. It has a date and at least one minute, because the user can switch the
+    /// motor on for a moment.
+    public var lastBrushing: StoredSession? {
+        handles.compactMap { $0.history.sessions.first { $0.startedAt != nil && $0.duration >= 60 } }
+            .max { ($0.endedAt ?? .distantPast) < ($1.endedAt ?? .distantPast) }
+    }
+
     public func add(_ id: UUID, of brand: HandleBrand = .sonicare) throws {
         guard self[id] == nil else { return }
         // An Oral-B says in its first broadcast of which series it is. Until then it is just an iO.

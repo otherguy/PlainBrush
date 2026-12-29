@@ -648,6 +648,14 @@ day with its sessions on top of each other, in teal, or in orange for too much p
 has about four grid lines. Below it is a legend. A row has the date and the length, and below them the mode and the
 warning. A session without a date has a row at its place in the order, but no part in the chart and in the summary.
 
+### Review request
+
+`@App/ReviewRequest.swift`. Only the system window of iOS, without a question or a button of the app before it. It
+comes at least 3 seconds after the star has gone, so the user can look at the new session first. When a sheet, an alert
+or a popover is open, it waits for the next brushing. The first one comes after the third brushing, the second one after
+14 more, and the next ones after 90 more. Only a brushing that the app gets within 5 minutes counts. iOS shows at most
+three requests in a year.
+
 ### Buttons and forms
 
 - **Main button:** full width, prominent glass, large, tinted with `fresh-fill`. At most one on a page.

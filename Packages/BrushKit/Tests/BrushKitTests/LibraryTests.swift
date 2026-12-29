@@ -195,6 +195,39 @@ struct LibraryTests {
         #expect(library[id]?.sessionsForHealth.count == 3)
     }
 
+    /// Saves one session of a handle, as a load does.
+    private func save(_ number: Int, endedAt end: Date?, seconds: Int = 120, on id: UUID, in library: Library) throws {
+        let head = StoredSession.HeadUse(chipID: Data(), kind: nil, ringID: 0, useSeconds: 0)
+        var session = StoredSession(number: number, startedAt: .now, duration: seconds, pressureSeconds: 0, head: head)
+        session.setStart(end.map { $0 - TimeInterval(seconds) })
+        try library.store(for: id).save([session])
+    }
+
+    @Test func findsTheLastBrushingOfAllHandles() throws {
+        let library = Library(file: file), other = UUID(), end = Date(timeIntervalSince1970: 1_800_000_000)
+        try library.add(id)
+        try library.add(other)
+        #expect(library.lastBrushing == nil)
+
+        try save(1, endedAt: end, on: id, in: library)
+        try save(2, endedAt: end - 3600, on: other, in: library)
+        #expect(library.lastBrushing?.number == 1)
+        #expect(library.lastBrushing?.endedAt == end)
+
+        try save(3, endedAt: end + 60, on: other, in: library)
+        #expect(library.lastBrushing?.number == 3)
+    }
+
+    /// The user can switch the motor on for a moment, and a handle whose clock was never set gives no date.
+    @Test func takesNoShortSessionAndNoneWithoutADateAsTheLastBrushing() throws {
+        let library = Library(file: file), end = Date(timeIntervalSince1970: 1_800_000_000)
+        try library.add(id)
+        try save(1, endedAt: end, seconds: 60, on: id, in: library)
+        try save(2, endedAt: end + 100, seconds: 59, on: id, in: library)
+        try save(3, endedAt: nil, on: id, in: library)
+        #expect(library.lastBrushing?.number == 1)
+    }
+
     @Test func writesATableOfAllSessions() async throws {
         let library = Library(file: file), handle = SimulatedHandle(sessions: 2)
         try library.add(id)

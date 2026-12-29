@@ -80,6 +80,7 @@
         { "path": "PlainBrushApp.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
         { "path": "ReportButtons.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
         { "path": "ReportPage.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
+        { "path": "ReviewRequest.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
         { "path": "SettingsPage.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
         { "path": "StartPage.swift", "target-membership": [ "PlainBrush/compile-sources" ] },
         { "path": "StreakCard.swift", "target-membership": [ "PlainBrush/compile-sources" ] },

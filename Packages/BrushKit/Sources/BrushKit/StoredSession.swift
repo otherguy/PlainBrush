@@ -61,6 +61,7 @@ public struct StoredSession: Codable, Equatable, Sendable {
     public var hadTooMuchPressure: Bool { (pressureSeconds ?? 0) > 0 }
     /// Nil when the session is from an earlier run of the clock of the handle that was not set.
     public internal(set) var startedAt: Date?
+    public var endedAt: Date? { startedAt.map { $0 + TimeInterval(duration) } }
     /// The seconds from UTC to the time on the clock where the app loaded the session.
     var utcOffset: Int?
 

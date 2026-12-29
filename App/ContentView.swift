@@ -53,6 +53,7 @@ struct ContentView: View {
             for handle in library.handles { await HealthLog.save(handle, in: library) }
         }
         .onChange(of: isBusy) { UIApplication.shared.isIdleTimerDisabled = isBusy }
+        .modifier(ReviewRequest(lastBrushing: library.lastBrushing, isQuiet: scenePhase == .active && !isBusy))
         // The pairing sheet does not offer a handle that iOS already allows, so each allowed handle gets its page.
         .onChange(of: accessories.allowed) { _, allowed in
             do {

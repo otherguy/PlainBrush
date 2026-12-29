@@ -13,6 +13,7 @@ The app stores these data on your device only:
 - Your brushing sessions: number, date, the difference to UTC, length, target time, mode, intensity and pressure, and how
   many of them the app wrote to Apple Health
 - The Bluetooth identifier of a toothbrush that you picked only for a report, until you remove this toothbrush
+- How many brushings are left until the app asks for a review, and if it has asked before
 
 The app needs the serial number to know your toothbrush again when your device gives it another identifier. If your
 device makes backups, these data are a part of them. "Remove Brush" in the settings deletes the data of one toothbrush.
@@ -41,6 +42,12 @@ not ask for your location.
 ## Internet
 
 The app has no server and sends nothing over the internet. The links in the app open in your browser.
+
+## Reviews
+
+After some brushings, the app asks your device to show the request of Apple for a rating or a review in the App Store.
+Your device decides if it shows the request, and you can turn off these requests for all apps in its settings. What you
+enter goes to Apple. The app does not learn if you answered.
 
 ## Reports
 
